@@ -1035,10 +1035,147 @@
     }
     .nick-input:focus { border-color: var(--gold); }
     .hof-list { display: flex; flex-direction: column; gap: 6px; }
+
+    /* ===== CELEBRATION FX (confetti canvas + floating score burst) ===== */
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+    .burst-layer {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 61;
+    }
+    .score-burst {
+      position: absolute;
+      left: 50%;
+      top: 42%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      white-space: nowrap;
+      font-family: var(--font-pixel);
+      text-align: center;
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6), 0 0 20px rgba(255, 209, 102, 0.65);
+      animation: burstFloat 1.2s cubic-bezier(0.16, 0.84, 0.3, 1) forwards;
+      will-change: transform, opacity;
+    }
+    .score-burst .sb-score { font-size: 34px; color: var(--gold); letter-spacing: 0.02em; }
+    .score-burst .sb-combo { font-size: 17px; color: #ff6b81; }
+    .score-burst.is-big .sb-score { font-size: 44px; color: #fff3c4; }
+    @keyframes burstFloat {
+      0%   { opacity: 0; transform: translate(-50%, -20%) scale(0.5) rotate(-7deg); }
+      16%  { opacity: 1; transform: translate(-50%, -52%) scale(1.2) rotate(3deg); }
+      36%  { transform: translate(-50%, -64%) scale(1) rotate(0deg); }
+      100% { opacity: 0; transform: translate(-50%, -150%) scale(1.05) rotate(0deg); }
+    }
+
+    /* 정답: 톡 튀는 팝 + 금빛 플래시 */
+    .option-btn.correct { animation: correctPop 0.42s cubic-bezier(0.2, 1.5, 0.4, 1); }
+    @keyframes correctPop {
+      0%   { transform: scale(1); box-shadow: 0 4px 0 #0d0a1a; }
+      32%  { transform: scale(1.05); box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.85), 0 0 30px rgba(22, 193, 114, 0.8); }
+      62%  { transform: scale(0.995); }
+      100% { transform: scale(1); box-shadow: 0 4px 0 #0d0a1a; }
+    }
+    /* 오답: 좌우로 짧게 흔들려서 무음이어도 바로 느껴지게 */
+    .option-btn.wrong { animation: wrongShake 0.46s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+    @keyframes wrongShake {
+      0%, 100% { transform: translateX(0); }
+      10%  { transform: translateX(-9px); }
+      24%  { transform: translateX(8px); }
+      38%  { transform: translateX(-6px); }
+      52%  { transform: translateX(5px); }
+      68%  { transform: translateX(-3px); }
+      84%  { transform: translateX(2px); }
+    }
+    /* 3연속 이상: 캐비닛이 살짝 들썩이며 금빛으로 번쩍 */
+    .panel.celebrate { animation: cabinetCheer 0.66s cubic-bezier(0.25, 0.9, 0.3, 1); }
+    @keyframes cabinetCheer {
+      0%   { transform: translateY(0) rotate(0deg); }
+      18%  { transform: translateY(-4px) rotate(-0.8deg); box-shadow: 0 6px 0 #4a0a18, 0 0 40px rgba(255, 209, 102, 0.65), var(--shadow); }
+      42%  { transform: translateY(-1px) rotate(0.7deg); }
+      66%  { transform: translateY(-3px) rotate(-0.35deg); }
+      100% { transform: translateY(0) rotate(0deg); }
+    }
+    /* 결과 화면: 이모지 팝 */
+    .result-emoji.big-pop { animation: emojiPop 0.72s cubic-bezier(0.16, 1.3, 0.4, 1); }
+    @keyframes emojiPop {
+      0%   { transform: scale(0.35) rotate(-14deg); opacity: 0; }
+      55%  { transform: scale(1.2) rotate(5deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    /* ===== 부스 다음 도전자 동선 (결과 화면 상단 고정 바) ===== */
+    .next-challenger-bar {
+      position: sticky;
+      top: 8px;
+      z-index: 40;
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 8px;
+      margin: 12px 0 10px;
+      padding: 8px;
+      border-radius: 16px;
+      border: 2px solid var(--gold);
+      background: rgba(11, 12, 24, 0.94);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6), 0 0 24px rgba(255, 209, 102, 0.16);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+    }
+    .btn-next-challenger {
+      border: 2px solid #fff3c4;
+      border-radius: 12px;
+      padding: 11px 8px;
+      background: linear-gradient(180deg, #ff3b53 0%, #c90427 100%);
+      color: #fff;
+      font-family: var(--font-pixel);
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.3;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #780016;
+      animation: startPulse 1.9s ease-in-out infinite;
+    }
+    .btn-next-challenger:active { transform: translateY(3px); box-shadow: 0 1px 0 #780016; }
+    @keyframes startPulse {
+      0%, 100% { box-shadow: 0 4px 0 #780016, 0 0 0 rgba(255, 209, 102, 0); }
+      50% { box-shadow: 0 4px 0 #780016, 0 0 18px rgba(255, 209, 102, 0.6); }
+    }
+    .btn-replay-inline {
+      border: 2px solid rgba(255, 209, 102, 0.45);
+      border-radius: 12px;
+      padding: 11px 8px;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text);
+      font-family: var(--font-pixel);
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.3;
+      cursor: pointer;
+    }
+    .btn-replay-inline:active { transform: translateY(2px); }
+    .next-challenger-hint {
+      grid-column: 1 / -1;
+      font-size: 11.5px;
+      color: var(--gold);
+      text-align: center;
+      line-height: 1.35;
+      opacity: 0.92;
+    }
   </style>
 </head>
 <body>
   <canvas id="snow-canvas"></canvas>
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+  <div class="burst-layer" id="burst-layer" aria-hidden="true"></div>
 
   <!-- Side Tree String Lights -->
   <div class="side-lights left" aria-hidden="true">
@@ -1332,6 +1469,13 @@
         <h2 class="result-rank" id="res-rank">산타의 수제자</h2>
         <div class="result-score-big" id="res-score">0점</div>
         <div class="result-sub" id="res-summary">5문제 중 4문제 정답</div>
+      </div>
+
+      <!-- 부스 동선: 다음 도전자가 스크롤 없이 바로 시작 -->
+      <div class="next-challenger-bar" id="next-challenger-bar">
+        <button type="button" class="btn-next-challenger" id="btn-new-challenger">🔄 새 도전자 시작</button>
+        <button type="button" class="btn-replay-inline" id="btn-retry-game-top">🔁 같은 설정으로 다시</button>
+        <div class="next-challenger-hint">다음 분은 닉네임만 입력하고 바로 시작하면 돼요!</div>
       </div>
 
       <div id="nick-saved-msg" style="font-size:13px; color:#ffd166; margin-top:4px; text-align:center; font-family:var(--font-pixel);"></div>
@@ -1683,7 +1827,7 @@
     // 4. SOUND
     // =========================
     let audioCtx = null;
-    function playTone(type) {
+    function playTone(type, opts) {
       if (!state.soundOn) return;
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
@@ -1710,6 +1854,18 @@
           gain.gain.setValueAtTime(0.14, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
           osc.start(now); osc.stop(now + 0.28);
+        } else if (type === "combo") {
+          // 연속 정답용: 콤보가 쌓일수록 반음(step)씩 올라가는 크리스프한 상승 톤
+          const step = Math.min(7, Math.max(0, ((opts && opts.combo) || 2) - 2));
+          const base = 523.25 * Math.pow(2, step / 12);
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(base, now);
+          osc.frequency.setValueAtTime(base * 1.25, now + 0.06);
+          osc.frequency.setValueAtTime(base * 1.5, now + 0.12);
+          osc.frequency.setValueAtTime(base * 2, now + 0.18);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now); osc.stop(now + 0.3);
         } else if (type === "wrong") {
           osc.type = "sawtooth";
           osc.frequency.setValueAtTime(220, now);
@@ -1735,9 +1891,150 @@
     }
 
     // =========================
+    // 4b. CELEBRATION FX (confetti + floating score burst)
+    // =========================
+    const fxCanvas = document.getElementById("fx-canvas");
+    const fxCtx = (fxCanvas && fxCanvas.getContext) ? fxCanvas.getContext("2d") : null;
+    let fxParticles = [];
+    let fxRaf = null;
+    let fxLast = 0;
+    const FX_COLORS = ["#ef233c", "#ffd166", "#16c172", "#38bdf8", "#ffffff", "#ff8fab", "#ffe9a8"];
+    const FX_GOLD = ["#ffd166", "#ffe9a8", "#f5b727", "#fff6d6", "#ff3b53"];
+
+    function fxResize() {
+      if (!fxCanvas || !fxCtx) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = window.innerWidth, h = window.innerHeight;
+      fxCanvas.width = Math.round(w * dpr);
+      fxCanvas.height = Math.round(h * dpr);
+      fxCanvas.style.width = w + "px";
+      fxCanvas.style.height = h + "px";
+      fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function fxClear() {
+      fxParticles = [];
+      if (fxRaf) { cancelAnimationFrame(fxRaf); fxRaf = null; }
+      fxLast = 0;
+      if (fxCtx) fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      const layer = document.getElementById("burst-layer");
+      if (layer) layer.innerHTML = "";
+    }
+
+    function fxTick(ts) {
+      if (!fxCtx) return;
+      if (!fxLast) fxLast = ts;
+      const dt = Math.min(48, ts - fxLast) / 16.667;
+      fxLast = ts;
+      const w = window.innerWidth, h = window.innerHeight;
+      fxCtx.clearRect(0, 0, w, h);
+      for (let i = fxParticles.length - 1; i >= 0; i--) {
+        const p = fxParticles[i];
+        p.vy += p.g * dt;
+        p.vx *= 0.992;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.rot += p.vr * dt;
+        p.life -= p.decay * dt;
+        if (p.life <= 0 || p.y > h + 60) { fxParticles.splice(i, 1); continue; }
+        fxCtx.save();
+        fxCtx.globalAlpha = Math.max(0, Math.min(1, p.life));
+        fxCtx.translate(p.x, p.y);
+        fxCtx.rotate(p.rot);
+        fxCtx.fillStyle = p.color;
+        if (p.shape === "ribbon") {
+          fxCtx.fillRect(-p.size * 0.45, -p.size * 1.15, p.size * 0.9, p.size * 2.3);
+        } else if (p.shape === "star") {
+          fxCtx.beginPath();
+          fxCtx.moveTo(0, -p.size);
+          fxCtx.lineTo(p.size * 0.72, 0);
+          fxCtx.lineTo(0, p.size);
+          fxCtx.lineTo(-p.size * 0.72, 0);
+          fxCtx.closePath();
+          fxCtx.fill();
+        } else {
+          fxCtx.beginPath();
+          fxCtx.arc(0, 0, p.size, 0, Math.PI * 2);
+          fxCtx.fill();
+        }
+        fxCtx.restore();
+      }
+      if (fxParticles.length) {
+        fxRaf = requestAnimationFrame(fxTick);
+      } else {
+        fxCtx.clearRect(0, 0, w, h);
+        fxRaf = null;
+        fxLast = 0;
+      }
+    }
+
+    function fxConfetti(opt) {
+      if (!fxCtx) return;
+      const o = opt || {};
+      const count = o.count || 70;
+      const colors = o.colors || FX_COLORS;
+      const power = o.power || 1;
+      const ox = (o.x === undefined ? 0.5 : o.x) * window.innerWidth;
+      const oy = (o.y === undefined ? 0.45 : o.y) * window.innerHeight;
+      for (let i = 0; i < count; i++) {
+        const ang = (-Math.PI / 2) + (Math.random() - 0.5) * Math.PI * 1.2;
+        const spd = (2.2 + Math.random() * 6.2) * power;
+        fxParticles.push({
+          x: ox + (Math.random() - 0.5) * 46,
+          y: oy + (Math.random() - 0.5) * 26,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - (1.2 + Math.random() * 2.2),
+          g: 0.15 + Math.random() * 0.11,
+          size: 3 + Math.random() * (o.gold ? 6.5 : 4.5),
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * Math.PI,
+          vr: (Math.random() - 0.5) * 0.34,
+          shape: Math.random() < 0.34 ? "ribbon" : (Math.random() < 0.5 ? "star" : "dot"),
+          life: 1,
+          decay: 0.0072 + Math.random() * 0.0055
+        });
+      }
+      if (fxParticles.length > 340) fxParticles = fxParticles.slice(-340);
+      if (!fxRaf) { fxLast = 0; fxRaf = requestAnimationFrame(fxTick); }
+    }
+
+    function showScoreBurst(gained, combo) {
+      const layer = document.getElementById("burst-layer");
+      if (!layer) return;
+      const el = document.createElement("div");
+      el.className = "score-burst" + (combo >= 5 ? " is-big" : "");
+      el.innerHTML = `<span class="sb-score">+${gained.toLocaleString()}</span>` +
+        (combo >= 2 ? `<span class="sb-combo">🔥 ${combo}연속!</span>` : "");
+      el.style.left = (34 + Math.random() * 32) + "%";
+      el.style.top = (36 + Math.random() * 8) + "%";
+      layer.appendChild(el);
+      el.addEventListener("animationend", () => el.remove());
+      setTimeout(() => el.remove(), 1800);
+    }
+
+    function celebrateResult(ratio) {
+      if (!(ratio >= 0.6)) return;
+      const big = ratio >= 0.8;
+      setTimeout(() => fxConfetti({ count: big ? 95 : 65, power: 1.15, y: 0.34 }), 150);
+      setTimeout(() => fxConfetti({ count: 55, power: 1, x: 0.18, y: 0.62 }), big ? 480 : 520);
+      setTimeout(() => fxConfetti({ count: 55, power: 1, x: 0.82, y: 0.62 }), big ? 520 : 560);
+      if (big) {
+        setTimeout(() => fxConfetti({ count: 120, colors: FX_GOLD, gold: true, power: 1.35, y: 0.3 }), 640);
+        setTimeout(() => fxConfetti({ count: 80, colors: FX_GOLD, gold: true, power: 1.2, x: 0.5, y: 0.55 }), 900);
+      }
+      if (ratio >= 1) {
+        setTimeout(() => fxConfetti({ count: 170, colors: FX_GOLD, gold: true, power: 1.5, y: 0.45 }), 1180);
+      }
+    }
+
+    fxResize();
+    window.addEventListener("resize", fxResize);
+
+    // =========================
     // 5. NAVIGATION & CONFIG
     // =========================
     function showScreen(id) {
+      fxClear();
       ["screen-home", "screen-config", "screen-quiz", "screen-result"].forEach(s => {
         document.getElementById(s).classList.toggle("hidden", s !== id);
       });
@@ -2071,7 +2368,27 @@
         const adminMult = state.doubleEvent ? 2 : 1;
         gained = Math.round((LEVEL_INFO[q.l].points + (state.combo - 1) * 50) * econMult * adminMult);
         state.score += gained;
-        playTone("correct");
+
+        // 사운드: 연속 정답이면 콤보가 쌓일수록 한 칸씩 올라가는 크리스프한 톤
+        if (state.combo >= 2) playTone("combo", { combo: state.combo });
+        else playTone("correct");
+
+        // 연출: 떠오르는 +점수/콤보 버스트, 3연속부터는 캐비닛 들썩임 + 미니 폭죽
+        showScoreBurst(gained, state.combo);
+        if (state.combo >= 3) {
+          const panel = document.getElementById("screen-quiz");
+          panel.classList.remove("celebrate");
+          void panel.offsetWidth;
+          panel.classList.add("celebrate");
+          const hitBtn = document.querySelectorAll("#quiz-options .option-btn")[q.a];
+          const r = hitBtn ? hitBtn.getBoundingClientRect() : null;
+          fxConfetti({
+            count: state.combo >= 5 ? 54 : 34,
+            power: 0.75,
+            x: r ? (r.left + r.width / 2) / window.innerWidth : 0.5,
+            y: r ? (r.top + r.height / 2) / window.innerHeight : 0.5
+          });
+        }
       } else {
         state.combo = 0;
         playTone("wrong");
@@ -2140,6 +2457,36 @@
       document.getElementById("nick-saved-msg").textContent = `🏆 "${finalNick}" 이름으로 명예의 전당에 자동 등록됐어요!`;
       saveHofEntry(finalNick, false, rank);
       loadSavedStats();
+
+      // 결과 연출: 60% 이상이면 축하 폭죽, 80%·100%는 금빛 대형 폭죽까지
+      if (ratio >= 0.6) {
+        const emojiEl = document.getElementById("res-emoji");
+        emojiEl.classList.remove("big-pop");
+        void emojiEl.offsetWidth;
+        emojiEl.classList.add("big-pop");
+      }
+      celebrateResult(ratio);
+    }
+
+    // 결과 화면에서 바로 '다음 도전자'로 넘기는 부스용 동선
+    function startNewChallenger() {
+      playTone("start");
+      state.playerNick = "";
+      state.lastEntryId = null;
+      state.questions = [];
+      state.currentIndex = 0;
+      state.score = 0;
+      state.combo = 0;
+      state.maxCombo = 0;
+      state.correctCount = 0;
+      state.answered = false;
+      state.reviews = [];
+      const nickInput = document.getElementById("input-player-nick");
+      if (nickInput) nickInput.value = "";
+      document.getElementById("nick-saved-msg").textContent = "";
+      // 주제·난이도·문제 수 설정은 그대로 두고 닉네임만 비워서 바로 시작할 수 있게
+      renderConfigControls();
+      showScreen("screen-config");
     }
 
     function saveHofEntry(name, replaceLast, rankLabel) {
@@ -2155,7 +2502,7 @@
         hof.push({
           id: entryId,
           name: name || "도전자",
-          mode: state.mode === "ladder" ? "단계도전" : "자유모드",
+          mode: state.mode === "ladder" ? "단계도전" : state.mode === "sangmoon" ? "상문" : "자유모드",
           score: state.score,
           detail: `${state.correctCount}/${total}`,
           rank: rankLabel || ""
@@ -2176,7 +2523,9 @@
       const medals = ["🥇", "🥈", "🥉"];
       let rows = hof.map((row, i) => {
         const who = row.name || row.rank || "도전자";
-        const modeTag = row.mode === "단계도전" ? "단계" : "자유";
+        const modeTag = row.mode === "단계도전" ? "단계"
+          : (row.mode === "상문" || row.mode === "상문고 특별") ? "상문"
+            : "자유";
         return `
           <tr>
             <td class="hof-rank-cell">${medals[i] || (i + 1) + "위"}</td>
@@ -2290,6 +2639,8 @@
     document.getElementById("btn-quit-quiz").onclick = () => showScreen("screen-home");
     document.getElementById("btn-back-home-res").onclick = () => showScreen("screen-home");
     document.getElementById("btn-retry-game").onclick = startGame;
+    document.getElementById("btn-retry-game-top").onclick = startGame;
+    document.getElementById("btn-new-challenger").onclick = startNewChallenger;
     const COOL_NICKS = [
       "루돌프코도둑", "산타썰매드리프트", "상문고상식킹", "청솔제퀴즈헌터",
       "눈사람폭격기", "붕어빵슈크림파", "호두까기주먹", "핫초코마시멜로",
