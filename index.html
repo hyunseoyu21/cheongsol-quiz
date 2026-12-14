@@ -1162,11 +1162,11 @@
     .impact-banner {
       position: absolute;
       left: 50%;
-      top: 33%;
+      top: 21%;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       white-space: nowrap;
       text-align: center;
       transform: translate(-50%, -50%);
@@ -1175,7 +1175,7 @@
     }
     .impact-banner .ib-main {
       font-family: var(--font-arcade);
-      font-size: clamp(21px, 8.2vw, 44px);
+      font-size: clamp(18px, 7.2vw, 38px);
       color: #fff8dc;
       letter-spacing: 0.02em;
       text-shadow: 0 0 10px #fde047, 0 0 26px rgba(245, 158, 11, 0.95), 0 4px 0 #7c2d12, 0 0 60px rgba(255, 209, 102, 0.8);
@@ -1193,8 +1193,8 @@
       0% { opacity: 0; transform: translate(-50%, -50%) scale(2.6) rotate(-9deg); }
       11% { opacity: 1; transform: translate(-50%, -50%) scale(0.9) rotate(2.5deg); }
       19% { transform: translate(-50%, -50%) scale(1.07) rotate(-1.5deg); }
-      27%, 72% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg); }
-      100% { opacity: 0; transform: translate(-50%, -120%) scale(1.03) rotate(0deg); }
+      27%, 68% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+      100% { opacity: 0; transform: translate(-50%, -160%) scale(1.02) rotate(0deg); }
     }
 
     /* 캐비닛이 전류를 받아 흔들리는 느낌 (2X 점화) */
@@ -2399,7 +2399,7 @@
 
       // 80% 이상 / 4,000점 이상 : 금빛 섬광 + 잭팟 배너 + 여러 차례 금빛 폭죽
       flashSurge("gold", 1600);
-      burstBanner("JACKPOT!", "SCORE " + state.score.toLocaleString() + " PTS");
+      setTimeout(() => burstBanner("JACKPOT!", "SCORE " + state.score.toLocaleString() + " PTS"), 220);
       setTimeout(() => fxConfetti({ count: 120, colors: FX_GOLD, gold: true, power: 1.4, y: 0.28 }), 640);
       setTimeout(() => fxConfetti({ count: 90, colors: FX_GOLD, gold: true, power: 1.25, x: 0.26, y: 0.58 }), 1020);
       setTimeout(() => fxConfetti({ count: 90, colors: FX_GOLD, gold: true, power: 1.25, x: 0.74, y: 0.58 }), 1100);
