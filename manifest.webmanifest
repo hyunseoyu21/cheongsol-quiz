@@ -1,0 +1,17 @@
+{
+  "name": "상문고 청솔제 상식 오락실",
+  "short_name": "청솔제 오락실",
+  "description": "상문고등학교 청솔제 상식 오락실 — 크리스마스 아케이드 감성의 상식 퀴즈 게임",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1026",
+  "theme_color": "#0b1026",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
