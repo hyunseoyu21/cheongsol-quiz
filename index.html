@@ -1116,7 +1116,7 @@
     /* ===== 부스 다음 도전자 동선 (결과 화면 상단 고정 바) ===== */
     .next-challenger-bar {
       position: sticky;
-      top: 8px;
+      top: calc(8px + env(safe-area-inset-top));
       z-index: 40;
       display: grid;
       grid-template-columns: 1.25fr 1fr;
@@ -1169,6 +1169,9 @@
       text-align: center;
       line-height: 1.35;
       opacity: 0.92;
+    }
+    @media (max-width: 359px) {
+      .next-challenger-bar { grid-template-columns: 1fr; }
     }
   </style>
 </head>
