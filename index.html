@@ -1113,6 +1113,167 @@
       100% { transform: scale(1) rotate(0deg); }
     }
 
+    /* ===== 2X EVENT / JACKPOT : 파워 서지 플래시 · 임팩트 배너 · 캐비닛 흔들림 ===== */
+    #power-surge {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 59;
+      opacity: 0;
+      overflow: hidden;
+    }
+    #power-surge::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 232, 150, 0.8) 16%, rgba(250, 204, 21, 0.42) 36%, rgba(250, 204, 21, 0) 66%),
+        linear-gradient(180deg, rgba(255, 209, 102, 0.3), rgba(239, 35, 60, 0.16));
+    }
+    #power-surge::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 42%;
+      width: 150vmax;
+      height: 150vmax;
+      margin: -75vmax 0 0 -75vmax;
+      background: repeating-conic-gradient(from 0deg, rgba(255, 246, 214, 0.5) 0deg 1.6deg, rgba(255, 209, 102, 0) 1.6deg 9deg);
+      mix-blend-mode: screen;
+      opacity: 0.85;
+    }
+    #power-surge.active { animation: surgeFlash 1.35s ease-out forwards; }
+    #power-surge.active::after { animation: surgeSpin 1.35s linear forwards; }
+    #power-surge.gold::before {
+      background:
+        radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.98) 0%, rgba(255, 240, 170, 0.88) 18%, rgba(255, 186, 48, 0.52) 40%, rgba(239, 35, 60, 0.2) 66%, rgba(0, 0, 0, 0) 80%);
+    }
+    @keyframes surgeFlash {
+      0% { opacity: 0; }
+      7% { opacity: 1; }
+      20% { opacity: 0.45; }
+      33% { opacity: 0.95; }
+      52% { opacity: 0.3; }
+      70% { opacity: 0.55; }
+      100% { opacity: 0; }
+    }
+    @keyframes surgeSpin { from { transform: rotate(0deg); } to { transform: rotate(42deg); } }
+
+    .impact-banner {
+      position: absolute;
+      left: 50%;
+      top: 33%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      white-space: nowrap;
+      text-align: center;
+      transform: translate(-50%, -50%);
+      animation: impactSlam 2.05s cubic-bezier(0.16, 0.9, 0.24, 1) forwards;
+      will-change: transform, opacity;
+    }
+    .impact-banner .ib-main {
+      font-family: var(--font-arcade);
+      font-size: clamp(21px, 8.2vw, 44px);
+      color: #fff8dc;
+      letter-spacing: 0.02em;
+      text-shadow: 0 0 10px #fde047, 0 0 26px rgba(245, 158, 11, 0.95), 0 4px 0 #7c2d12, 0 0 60px rgba(255, 209, 102, 0.8);
+    }
+    .impact-banner .ib-sub {
+      font-family: var(--font-pixel);
+      font-size: 13px;
+      color: #3b1004;
+      background: linear-gradient(180deg, #fde047, #f59e0b);
+      border-radius: 999px;
+      padding: 4px 13px;
+      box-shadow: 0 0 18px rgba(253, 224, 71, 0.85), 0 4px 0 #92400e;
+    }
+    @keyframes impactSlam {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(2.6) rotate(-9deg); }
+      11% { opacity: 1; transform: translate(-50%, -50%) scale(0.9) rotate(2.5deg); }
+      19% { transform: translate(-50%, -50%) scale(1.07) rotate(-1.5deg); }
+      27%, 72% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+      100% { opacity: 0; transform: translate(-50%, -120%) scale(1.03) rotate(0deg); }
+    }
+
+    /* 캐비닛이 전류를 받아 흔들리는 느낌 (2X 점화) */
+    .app-shell.cabinet-surge { animation: cabinetSurge 0.95s cubic-bezier(0.2, 0.9, 0.3, 1); }
+    @keyframes cabinetSurge {
+      0% { transform: none; }
+      8% { transform: translate(-6px, 2px) rotate(-0.7deg) scale(1.008); }
+      18% { transform: translate(6px, -3px) rotate(0.8deg) scale(1.014); }
+      30% { transform: translate(-5px, 1px) rotate(-0.5deg); }
+      44% { transform: translate(4px, -2px) rotate(0.4deg); }
+      60% { transform: translate(-2px, 1px) rotate(-0.2deg); }
+      78% { transform: translate(1px, 0) rotate(0.1deg); }
+      100% { transform: none; }
+    }
+    .arcade-header.powered { animation: headerPower 1.3s ease-out; }
+    @keyframes headerPower {
+      0% { filter: brightness(1); }
+      10% { filter: brightness(2.15) saturate(1.45); }
+      28% { filter: brightness(1.05); }
+      44% { filter: brightness(1.75) saturate(1.2); }
+      100% { filter: brightness(1.12) saturate(1.05); }
+    }
+
+    /* ===== 결과 단계별 임팩트 (low / mid / high / jackpot) ===== */
+    #screen-result.result-tier-mid { border-color: rgba(56, 189, 248, 0.7); }
+    #screen-result.result-tier-high {
+      border-color: var(--gold);
+      box-shadow: 0 6px 0 #4a0a18, 0 0 40px rgba(255, 209, 102, 0.55), var(--shadow);
+    }
+    #screen-result.result-tier-jackpot {
+      border-color: #fff3c4;
+      animation: jackpotGlow 1.7s ease-in-out 2;
+    }
+    @keyframes jackpotGlow {
+      0%, 100% { box-shadow: 0 6px 0 #4a0a18, var(--shadow); }
+      50% { box-shadow: 0 6px 0 #4a0a18, 0 0 48px rgba(255, 209, 102, 0.95), 0 0 96px rgba(239, 35, 60, 0.45), var(--shadow); }
+    }
+    .result-tier-chip {
+      display: inline-block;
+      margin-bottom: 8px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-family: var(--font-arcade);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      color: #26040a;
+      background: linear-gradient(180deg, #fde047, #f59e0b);
+      animation: chipPop 0.55s cubic-bezier(0.16, 1.4, 0.4, 1);
+    }
+    .result-tier-chip.t-low { background: linear-gradient(180deg, #cbd5e1, #64748b); color: #0b0c18; box-shadow: none; }
+    .result-tier-chip.t-mid { background: linear-gradient(180deg, #bfdbfe, #3b82f6); color: #04122b; box-shadow: 0 0 16px rgba(59, 130, 246, 0.55); }
+    .result-tier-chip.t-high { background: linear-gradient(180deg, #fde68a, #f59e0b); color: #2b1300; box-shadow: 0 0 20px rgba(253, 224, 71, 0.6); }
+    .result-tier-chip.t-jackpot {
+      background: linear-gradient(180deg, #fff7cc, #fbbf24 52%, #f97316);
+      color: #3b0a05;
+      box-shadow: 0 0 26px rgba(255, 209, 102, 0.95), 0 4px 0 #92400e;
+      animation: chipPop 0.55s cubic-bezier(0.16, 1.4, 0.4, 1), chipPulse 1.05s ease-in-out 0.6s infinite;
+    }
+    @keyframes chipPop {
+      0% { opacity: 0; transform: scale(0.3) rotate(-12deg); }
+      60% { opacity: 1; transform: scale(1.18) rotate(4deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    @keyframes chipPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); box-shadow: 0 0 34px rgba(255, 209, 102, 1), 0 4px 0 #92400e; }
+    }
+    .result-emoji.badge-pop { animation: badgePop 0.8s cubic-bezier(0.16, 1.5, 0.4, 1); }
+    .result-rank.badge-pop { display: inline-block; animation: badgePop 0.8s cubic-bezier(0.16, 1.5, 0.4, 1) 0.06s both; }
+    @keyframes badgePop {
+      0% { opacity: 0; transform: scale(0.2) rotate(-22deg); }
+      55% { opacity: 1; transform: scale(1.3) rotate(7deg); }
+      78% { transform: scale(0.95) rotate(-2deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    .result-score-big.counting { color: #fff6d6; text-shadow: 0 0 18px rgba(255, 209, 102, 0.85), 0 0 40px rgba(239, 35, 60, 0.55); }
+    .result-score-big.jackpot-count { animation: scorePulse 0.42s ease-in-out infinite alternate; }
+    @keyframes scorePulse { from { transform: scale(1); } to { transform: scale(1.075); } }
+
     /* ===== 부스 다음 도전자 동선 (결과 화면 상단 고정 바) ===== */
     .next-challenger-bar {
       position: sticky;
@@ -1179,6 +1340,7 @@
   <canvas id="snow-canvas"></canvas>
   <canvas id="fx-canvas" aria-hidden="true"></canvas>
   <div class="burst-layer" id="burst-layer" aria-hidden="true"></div>
+  <div id="power-surge" aria-hidden="true"></div>
 
   <!-- Side Tree String Lights -->
   <div class="side-lights left" aria-hidden="true">
@@ -1468,6 +1630,7 @@
     <!-- SCREEN 4: RESULT -->
     <section id="screen-result" class="panel hidden">
       <div class="result-hero">
+        <div class="result-tier-chip hidden" id="res-tier-chip">NICE PLAY</div>
         <div class="result-emoji" id="res-emoji">🎅</div>
         <h2 class="result-rank" id="res-rank">산타의 수제자</h2>
         <div class="result-score-big" id="res-score">0점</div>
@@ -1829,6 +1992,112 @@
     // =========================
     // 4. SOUND
     // =========================
+    // 아케이드 효과음은 sounds/*.mp3 를 <audio> 로 재생한다.
+    // (아이폰 Pickle 미니앱 화면에는 AudioContext 가 없어도 <audio> 는 소리가 나고,
+    //  Safari/Chrome 에서도 같이 동작한다. 미니앱 폴더에는 mp3 만 실리고,
+    //  웹(PWA) 버전에는 같은 소리의 원본 wav 도 있어 mp3 가 실패하면 wav 로 넘어간다.)
+    const SOUND_SRC = {
+      coin: ["sounds/coin.mp3", "sounds/coin.wav"],
+      powerup: ["sounds/powerup.mp3", "sounds/powerup.wav"],
+      correct: ["sounds/correct.mp3", "sounds/correct.wav"],
+      combo: ["sounds/combo.mp3", "sounds/combo.wav"],
+      wrong: ["sounds/wrong.mp3", "sounds/wrong.wav"],
+      "finish-low": ["sounds/finish-low.mp3", "sounds/finish-low.wav"],
+      "fanfare-mid": ["sounds/fanfare-mid.mp3", "sounds/fanfare-mid.wav"],
+      "fanfare-high": ["sounds/fanfare-high.mp3", "sounds/fanfare-high.wav"],
+      "fanfare-jackpot": ["sounds/fanfare-jackpot.mp3", "sounds/fanfare-jackpot.wav"]
+    };
+    const SOUND_VOLUME = {
+      coin: 0.75, powerup: 0.85, correct: 0.7, combo: 0.75, wrong: 0.6,
+      "finish-low": 0.65, "fanfare-mid": 0.8, "fanfare-high": 0.85, "fanfare-jackpot": 0.9
+    };
+    const SOUND_POOL_SIZE = 2;
+    const soundBank = {};
+    const soundBroken = {};
+    let soundPrimed = false;
+
+    function buildSoundBank() {
+      Object.keys(SOUND_SRC).forEach((name) => {
+        const srcs = SOUND_SRC[name];
+        const pool = [];
+        const count = (name.indexOf("fanfare") === 0 || name === "finish-low") ? 1 : SOUND_POOL_SIZE;
+        for (let i = 0; i < count; i++) {
+          const el = document.createElement("audio");
+          el.dataset.srcIndex = "0";
+          el.src = srcs[0];
+          el.preload = "auto";
+          el.setAttribute("playsinline", "");
+          el.volume = SOUND_VOLUME[name] === undefined ? 0.8 : SOUND_VOLUME[name];
+          el.addEventListener("error", () => {
+            const used = parseInt(el.dataset.srcIndex || "0", 10);
+            if (used + 1 < srcs.length) {
+              el.dataset.srcIndex = String(used + 1);
+              el.src = srcs[used + 1];
+              el.load();
+            } else {
+              soundBroken[name] = true;
+            }
+          });
+          pool.push(el);
+        }
+        soundBank[name] = { pool: pool, idx: 0 };
+      });
+    }
+
+    // 첫 탭에서 모든 오디오를 무음으로 짧게 재생해 iOS 잠금을 풀어 둔다.
+    function primeSounds() {
+      if (soundPrimed) return;
+      soundPrimed = true;
+      Object.keys(soundBank).forEach((name) => {
+        const el = soundBank[name].pool[0];
+        try {
+          el.muted = true;
+          const p = el.play();
+          const reset = () => {
+            el.muted = false;
+            try { el.pause(); el.currentTime = 0; } catch (e) {}
+          };
+          if (p && p.then) p.then(reset).catch(() => { el.muted = false; });
+          else reset();
+        } catch (e) { el.muted = false; }
+      });
+    }
+
+    function playToneFallback(name, opts) {
+      const map = { coin: "coin", correct: "correct", combo: "combo", wrong: "wrong" };
+      if (map[name]) playTone(map[name], opts);
+      else if (name.indexOf("fanfare") === 0) playTone("combo", { combo: 7 });
+      else playTone("start");
+    }
+
+    function playSound(name, opts) {
+      if (!state.soundOn) return false;
+      const o = opts || {};
+      const entry = soundBank[name];
+      if (entry && !soundBroken[name]) {
+        const el = entry.pool[entry.idx % entry.pool.length];
+        entry.idx += 1;
+        try {
+          el.pause();
+          el.currentTime = 0;
+          el.volume = o.volume !== undefined ? o.volume : (SOUND_VOLUME[name] === undefined ? 0.8 : SOUND_VOLUME[name]);
+          const p = el.play();
+          if (p && p.catch) p.catch(() => { playToneFallback(name, o); });
+          return true;
+        } catch (e) {
+          playToneFallback(name, o);
+          return false;
+        }
+      }
+      playToneFallback(name, o);
+      return false;
+    }
+
+    buildSoundBank();
+    document.addEventListener("pointerdown", primeSounds, { once: true, passive: true });
+    document.addEventListener("touchstart", primeSounds, { once: true, passive: true });
+    document.addEventListener("click", primeSounds, { once: true });
+
     let audioCtx = null;
     function playTone(type, opts) {
       if (!state.soundOn) return;
@@ -2015,19 +2284,159 @@
       setTimeout(() => el.remove(), 1800);
     }
 
-    function celebrateResult(ratio) {
-      if (!(ratio >= 0.6)) return;
-      const big = ratio >= 0.8;
-      setTimeout(() => fxConfetti({ count: big ? 95 : 65, power: 1.15, y: 0.34 }), 150);
-      setTimeout(() => fxConfetti({ count: 55, power: 1, x: 0.18, y: 0.62 }), big ? 480 : 520);
-      setTimeout(() => fxConfetti({ count: 55, power: 1, x: 0.82, y: 0.62 }), big ? 520 : 560);
-      if (big) {
-        setTimeout(() => fxConfetti({ count: 120, colors: FX_GOLD, gold: true, power: 1.35, y: 0.3 }), 640);
-        setTimeout(() => fxConfetti({ count: 80, colors: FX_GOLD, gold: true, power: 1.2, x: 0.5, y: 0.55 }), 900);
+    // =========================
+    // 4c. IMPACT FX : 2X 점화 · 점수 단계별 결과 연출
+    // =========================
+    function flashSurge(mode, ms) {
+      const el = document.getElementById("power-surge");
+      if (!el) return;
+      el.classList.remove("active", "gold");
+      void el.offsetWidth;
+      if (mode === "gold") el.classList.add("gold");
+      el.classList.add("active");
+      clearTimeout(flashSurge._timer);
+      flashSurge._timer = setTimeout(() => el.classList.remove("active", "gold"), ms || 1350);
+    }
+
+    function burstBanner(main, sub) {
+      const layer = document.getElementById("burst-layer");
+      if (!layer) return;
+      const el = document.createElement("div");
+      el.className = "impact-banner";
+      el.innerHTML = `<span class="ib-main">${main}</span>` +
+        (sub ? `<span class="ib-sub">${sub}</span>` : "");
+      layer.appendChild(el);
+      el.addEventListener("animationend", () => el.remove());
+      setTimeout(() => el.remove(), 2500);
+    }
+
+    // 관리자 비밀번호(1219)로 2X 이벤트가 켜질 때: 점화음 + 금빛 섬광 + 배너 + 캐비닛 흔들림
+    function triggerDoubleEventFX() {
+      playSound("powerup");
+      flashSurge("gold", 1350);
+      burstBanner("2X EVENT ON!", "SCORE ×2 ACTIVATED");
+      const shell = document.querySelector(".app-shell");
+      if (shell) {
+        shell.classList.remove("cabinet-surge");
+        void shell.offsetWidth;
+        shell.classList.add("cabinet-surge");
       }
-      if (ratio >= 1) {
-        setTimeout(() => fxConfetti({ count: 170, colors: FX_GOLD, gold: true, power: 1.5, y: 0.45 }), 1180);
+      const header = document.querySelector(".arcade-header");
+      if (header) {
+        header.classList.remove("powered");
+        void header.offsetWidth;
+        header.classList.add("powered");
       }
+      setTimeout(() => fxConfetti({ count: 80, colors: FX_GOLD, gold: true, power: 1.3, y: 0.34 }), 90);
+      setTimeout(() => fxConfetti({ count: 55, colors: FX_GOLD, gold: true, power: 1.1, x: 0.2, y: 0.55 }), 300);
+      setTimeout(() => fxConfetti({ count: 55, colors: FX_GOLD, gold: true, power: 1.1, x: 0.8, y: 0.55 }), 380);
+    }
+
+    // 정답률·점수로 결과 단계 결정 (jackpot > high > mid > low)
+    function resultTierFor() {
+      const total = state.questions.length || 1;
+      const ratio = state.correctCount / total;
+      const ultra = ratio >= 1 || state.score >= 6000;
+      if (ratio >= 0.8 || state.score >= 4000) return { tier: "jackpot", ratio: ratio, ultra: ultra };
+      if (ratio >= 0.6 || state.score >= 2000) return { tier: "high", ratio: ratio, ultra: ultra };
+      if (ratio >= 0.4) return { tier: "mid", ratio: ratio, ultra: ultra };
+      return { tier: "low", ratio: ratio, ultra: ultra };
+    }
+
+    const TIER_META = {
+      low: { chip: "GOOD TRY", sound: "finish-low", cls: "t-low" },
+      mid: { chip: "NICE PLAY", sound: "fanfare-mid", cls: "t-mid" },
+      high: { chip: "GREAT!", sound: "fanfare-high", cls: "t-high" },
+      jackpot: { chip: "JACKPOT!!", sound: "fanfare-jackpot", cls: "t-jackpot" }
+    };
+
+    // 점수 카운트업 (high 이상에서 사용, jackpot 은 펄스 효과까지)
+    function countUpResultScore(target, tier, ultra) {
+      const el = document.getElementById("res-score");
+      const jackpot = tier === "jackpot";
+      const dur = ultra ? 1500 : jackpot ? 1250 : (tier === "high" ? 950 : 0);
+      el.classList.toggle("counting", tier === "high" || jackpot);
+      el.classList.toggle("jackpot-count", jackpot);
+      if (!dur) {
+        el.textContent = target.toLocaleString() + "점";
+        return;
+      }
+      const start = performance.now();
+      let last = -1;
+      el.textContent = "0점";
+      function frame(now) {
+        const p = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - p, 3);
+        const val = Math.round(target * eased);
+        if (val !== last) {
+          el.textContent = val.toLocaleString() + "점";
+          last = val;
+        }
+        if (p < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          el.textContent = target.toLocaleString() + "점";
+          if (jackpot) setTimeout(() => el.classList.remove("jackpot-count"), 2600);
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function resultImpact(info) {
+      const t = info.tier;
+      if (t === "low") return;                       // 낮은 점수: 차분한 카드
+      if (t === "mid") {                             // 40~59%: 가벼운 축하
+        setTimeout(() => fxConfetti({ count: 34, power: 0.85, y: 0.36 }), 180);
+        setTimeout(() => fxConfetti({ count: 26, power: 0.8, x: 0.2, y: 0.6 }), 430);
+        setTimeout(() => fxConfetti({ count: 26, power: 0.8, x: 0.8, y: 0.6 }), 480);
+        return;
+      }
+      // 60~79% : 삼방향 색종이 + 점수 카운트업
+      setTimeout(() => fxConfetti({ count: 70, power: 1.1, y: 0.32 }), 150);
+      setTimeout(() => fxConfetti({ count: 55, power: 1.0, x: 0.16, y: 0.62 }), 410);
+      setTimeout(() => fxConfetti({ count: 55, power: 1.0, x: 0.84, y: 0.62 }), 460);
+      if (t !== "jackpot") return;
+
+      // 80% 이상 / 4,000점 이상 : 금빛 섬광 + 잭팟 배너 + 여러 차례 금빛 폭죽
+      flashSurge("gold", 1600);
+      burstBanner("JACKPOT!", "SCORE " + state.score.toLocaleString() + " PTS");
+      setTimeout(() => fxConfetti({ count: 120, colors: FX_GOLD, gold: true, power: 1.4, y: 0.28 }), 640);
+      setTimeout(() => fxConfetti({ count: 90, colors: FX_GOLD, gold: true, power: 1.25, x: 0.26, y: 0.58 }), 1020);
+      setTimeout(() => fxConfetti({ count: 90, colors: FX_GOLD, gold: true, power: 1.25, x: 0.74, y: 0.58 }), 1100);
+      if (info.ultra) {
+        // 100% 또는 6,000점 이상 : 한 번 더 크게
+        setTimeout(() => burstBanner("PERFECT!", "ALL CLEAR · 100%"), 1500);
+        setTimeout(() => fxConfetti({ count: 170, colors: FX_GOLD, gold: true, power: 1.55, y: 0.5 }), 1600);
+        setTimeout(() => fxConfetti({ count: 110, power: 1.3, y: 0.42 }), 2000);
+        setTimeout(() => flashSurge("gold", 1200), 1520);
+      }
+    }
+
+    function applyResultTier(info) {
+      const meta = TIER_META[info.tier];
+      const panel = document.getElementById("screen-result");
+      panel.classList.remove("result-tier-mid", "result-tier-high", "result-tier-jackpot");
+      if (info.tier !== "low") panel.classList.add("result-tier-" + info.tier);
+
+      const chip = document.getElementById("res-tier-chip");
+      chip.className = "result-tier-chip";
+      void chip.offsetWidth;
+      chip.className = "result-tier-chip " + meta.cls;
+      chip.textContent = info.ultra ? "★ PERFECT ★" : meta.chip;
+
+      const emojiEl = document.getElementById("res-emoji");
+      const rankEl = document.getElementById("res-rank");
+      [emojiEl, rankEl].forEach((el) => {
+        el.classList.remove("badge-pop", "big-pop");
+        void el.offsetWidth;
+        el.classList.add("badge-pop");
+      });
+
+      countUpResultScore(state.score, info.tier, info.ultra);
+
+      const delay = info.tier === "low" ? 200 : 330;
+      setTimeout(() => playSound(meta.sound), delay);
+      resultImpact(info);
     }
 
     fxResize();
@@ -2372,9 +2781,9 @@
         gained = Math.round((LEVEL_INFO[q.l].points + (state.combo - 1) * 50) * econMult * adminMult);
         state.score += gained;
 
-        // 사운드: 연속 정답이면 콤보가 쌓일수록 한 칸씩 올라가는 크리스프한 톤
-        if (state.combo >= 2) playTone("combo", { combo: state.combo });
-        else playTone("correct");
+        // 사운드: 정답 차임, 연속 정답이면 더 높고 밝은 콤보 차임
+        if (state.combo >= 2) playSound("combo");
+        else playSound("correct");
 
         // 연출: 떠오르는 +점수/콤보 버스트, 3연속부터는 캐비닛 들썩임 + 미니 폭죽
         showScoreBurst(gained, state.combo);
@@ -2394,7 +2803,7 @@
         }
       } else {
         state.combo = 0;
-        playTone("wrong");
+        playSound("wrong");
       }
 
       document.getElementById("quiz-score-val").textContent = state.score.toLocaleString();
@@ -2461,14 +2870,8 @@
       saveHofEntry(finalNick, false, rank);
       loadSavedStats();
 
-      // 결과 연출: 60% 이상이면 축하 폭죽, 80%·100%는 금빛 대형 폭죽까지
-      if (ratio >= 0.6) {
-        const emojiEl = document.getElementById("res-emoji");
-        emojiEl.classList.remove("big-pop");
-        void emojiEl.offsetWidth;
-        emojiEl.classList.add("big-pop");
-      }
-      celebrateResult(ratio);
+      // 결과 연출: 정답률·최종 점수에 따라 사운드와 임팩트를 단계별로 (low → mid → high → jackpot)
+      applyResultTier(resultTierFor());
     }
 
     // 결과 화면에서 바로 '다음 도전자'로 넘기는 부스용 동선
@@ -2558,7 +2961,7 @@
     // =========================
     let coinCredits = 0;
     function insertCoin(onDone) {
-      playTone("coin");
+      playSound("coin");
       coinCredits += 1;
       document.getElementById("coin-credit-text").textContent = `CREDIT ${coinCredits}`;
       const slot = document.getElementById("btn-coin-slot");
@@ -2612,12 +3015,12 @@
         renderPinDots();
         if (pinBuf.length === 4) {
           if (pinBuf === ADMIN_PIN) {
-            playTone("coin");
             state.doubleEvent = true;
             updateDoubleSwitchUI();
             closePinModal();
+            triggerDoubleEventFX();
           } else {
-            playTone("wrong");
+            playSound("wrong");
             document.getElementById("pin-msg").textContent = "❌ 관리자 비밀번호가 틀렸어요!";
             const modal = document.getElementById("pin-modal");
             modal.classList.remove("shake");
@@ -2668,6 +3071,7 @@
       state.soundOn = !state.soundOn;
       localStorage.setItem(LS_KEYS.sound, state.soundOn ? "1" : "0");
       loadSavedStats();
+      if (state.soundOn) playSound("correct", { volume: 0.45 });
     };
 
     (function initSnow() {
