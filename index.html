@@ -977,6 +977,74 @@
     .feedback-exp { font-size: 13.5px; line-height: 1.5; color: var(--text-muted); }
     @keyframes popIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
+    /* ⏱️ TIMER : 설정 타임어택 칩 + 플레이 중 카운트다운 */
+    .tile-grid-timer {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+    @media (min-width: 600px) {
+      .tile-grid-timer { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .timer-bar {
+      margin-bottom: 14px;
+      padding: 9px 12px 11px;
+      border-radius: 14px;
+      border: 2px solid rgba(56, 189, 248, 0.5);
+      background: rgba(56, 189, 248, 0.1);
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+    .timer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+    .timer-label {
+      font-family: var(--font-pixel);
+      font-size: 12px;
+      color: #7dd3fc;
+      letter-spacing: 0.3px;
+    }
+    .timer-sec { display: inline-flex; align-items: baseline; gap: 2px; }
+    .timer-sec strong {
+      font-family: var(--font-seg);
+      font-size: 24px;
+      line-height: 1;
+      font-weight: 800;
+      color: #7dd3fc;
+    }
+    .timer-unit { font-family: var(--font-pixel); font-size: 11px; color: #7dd3fc; }
+    .timer-track {
+      height: 10px;
+      background: #0b0c18;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #7ef2b0);
+      transition: width 0.1s linear, background 0.18s ease;
+    }
+    .timer-bar.is-danger {
+      border-color: var(--red);
+      background: rgba(239, 35, 60, 0.16);
+      animation: timerPulse 0.72s ease-in-out infinite;
+    }
+    .timer-bar.is-danger .timer-label,
+    .timer-bar.is-danger .timer-sec strong,
+    .timer-bar.is-danger .timer-unit { color: #ff8b9b; }
+    .timer-bar.is-danger .timer-fill { background: linear-gradient(90deg, #ff3b53, #ffb3bf); }
+    @keyframes timerPulse {
+      0%, 100% { box-shadow: 0 0 0 rgba(239, 35, 60, 0); }
+      50% { box-shadow: 0 0 18px rgba(239, 35, 60, 0.65); }
+    }
+    .meta-tag.meta-timer { background: rgba(255, 209, 102, 0.22); color: #fde047; }
+
     /* RESULT SCREEN */
     .result-hero { text-align: center; padding: 8px 0 14px; }
     .result-emoji { font-size: 52px; line-height: 1.1; margin-bottom: 6px; }
@@ -1590,6 +1658,14 @@
         </div>
       </div>
 
+      <div class="config-block" id="timer-config-block">
+        <div class="config-label">
+          <span>⏱️ 타임어택 <span style="font-family:var(--font-body); font-size:11px; color:var(--text-muted);">선택사항</span></span>
+          <span class="config-hint" id="timer-hint">안 골라도 돼요 · 기본은 제한 없음</span>
+        </div>
+        <div class="tile-grid-timer" id="timer-chips"></div>
+      </div>
+
       <button type="button" class="btn-primary" id="btn-start-game">🎁 이 설정으로 게임 시작!</button>
     </section>
 
@@ -1609,6 +1685,15 @@
 
       <div class="progress-track">
         <div class="progress-fill" id="quiz-progress-bar"></div>
+      </div>
+
+      <!-- ⏱️ 타임어택 카운트다운 (타임어택 켰을 때만 보임) -->
+      <div class="timer-bar hidden" id="timer-bar">
+        <div class="timer-head">
+          <span class="timer-label">⏱️ 타임어택</span>
+          <span class="timer-sec"><strong id="timer-count">15</strong><span class="timer-unit">초</span></span>
+        </div>
+        <div class="timer-track"><div class="timer-fill" id="timer-fill"></div></div>
       </div>
 
       <div id="econ-mission-banner" class="hidden" style="margin-bottom:10px; padding:8px 12px; border-radius:10px; background:rgba(46,196,118,0.14); border:1px solid rgba(46,196,118,0.45); color:#7ef2b0; font-size:12.5px; font-weight:700;"></div>
@@ -1979,7 +2064,10 @@
       answered: false,
       reviews: [],
       playerNick: "",
-      lastEntryId: null
+      lastEntryId: null,
+
+      // ⏱️ 타임어택: 0 = 제한 없음(기본), 10 / 15 / 20 = 문제당 제한 초
+      timeAttack: 0
     };
 
     function loadSavedStats() {
@@ -2446,6 +2534,7 @@
     // 5. NAVIGATION & CONFIG
     // =========================
     function showScreen(id) {
+      stopTimer();
       fxClear();
       ["screen-home", "screen-config", "screen-quiz", "screen-result"].forEach(s => {
         document.getElementById(s).classList.toggle("hidden", s !== id);
@@ -2461,6 +2550,7 @@
       state.questionCount = null;
       state.ladderCount = null;
       state.sangmoonCount = null;
+      state.timeAttack = 0;
       state.playerNick = "";
       document.getElementById("input-player-nick").value = "";
       playTone("tick");
@@ -2581,6 +2671,23 @@
         );
       });
 
+      // ⏱️ 타임어택 (선택사항 · 세 모드 공통)
+      const timerWrap = document.getElementById("timer-chips");
+      timerWrap.innerHTML = "";
+      [
+        { sec: 0, icon: "⏱️", title: "제한 없음", sub: "기본 · 자유롭게" },
+        { sec: 10, icon: "⚡", title: "10초", sub: "스피드" },
+        { sec: 15, icon: "🔥", title: "15초", sub: "도전" },
+        { sec: 20, icon: "⏳", title: "20초", sub: "여유" }
+      ].forEach(opt => {
+        timerWrap.appendChild(
+          makeTile(opt.icon, opt.title, opt.sub, (state.timeAttack || 0) === opt.sec, () => {
+            state.timeAttack = opt.sec;
+            renderConfigControls();
+          })
+        );
+      });
+
       // Validate Start Button
       const startBtn = document.getElementById("btn-start-game");
       const nickOk = state.playerNick.trim().length > 0;
@@ -2670,6 +2777,7 @@
     // =========================
     function startGame() {
       playTone("start");
+      stopTimer();
       let chosen = [];
       state.econLevels = [];
       if (state.mode === "sangmoon") {
@@ -2702,6 +2810,63 @@
       renderQuestion();
     }
 
+    // =========================
+    // 5b. TIMER (타임어택 · 선택사항)
+    // =========================
+    let timerId = null;
+    let timerDeadline = 0;
+    let timerTotalMs = 0;
+
+    // 카운트다운만 멈춤 (남은 시간 표시는 그대로 두어 피드백 중에 확인 가능)
+    function clearTimer() {
+      if (timerId !== null) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    // 카운트다운을 멈추고 바를 숨김 (화면 이동·새 게임 시작 때)
+    function stopTimer() {
+      clearTimer();
+      const bar = document.getElementById("timer-bar");
+      if (bar) {
+        bar.classList.add("hidden");
+        bar.classList.remove("is-danger");
+      }
+    }
+
+    function paintTimer(remainMs) {
+      const bar = document.getElementById("timer-bar");
+      const fill = document.getElementById("timer-fill");
+      const count = document.getElementById("timer-count");
+      if (!bar || !fill || !count) return;
+      const ratio = timerTotalMs > 0 ? Math.max(0, Math.min(1, remainMs / timerTotalMs)) : 0;
+      fill.style.width = `${ratio * 100}%`;
+      count.textContent = String(Math.max(0, Math.ceil(remainMs / 1000)));
+      bar.classList.toggle("is-danger", remainMs <= 5000);
+    }
+
+    function startTimer() {
+      stopTimer();
+      const secs = state.timeAttack || 0;
+      if (!secs || !state.questions.length) return;
+      timerTotalMs = secs * 1000;
+      timerDeadline = Date.now() + timerTotalMs;
+      const bar = document.getElementById("timer-bar");
+      if (bar) bar.classList.remove("hidden");
+      paintTimer(timerTotalMs);
+      timerId = setInterval(() => {
+        const remain = timerDeadline - Date.now();
+        if (remain <= 0) {
+          clearTimer();
+          paintTimer(0);
+          handleAnswer(-1, { timeout: true });
+          return;
+        }
+        paintTimer(remain);
+      }, 100);
+    }
+
     function renderQuestion() {
       const q = state.questions[state.currentIndex];
       const total = state.questions.length;
@@ -2726,6 +2891,7 @@
         <span class="meta-tag">${topic.emoji} ${topic.label}</span>
         <span class="meta-tag lv-${q.l}">${lvInfo.name} · ${lvInfo.points}점</span>
         <span class="meta-tag">${state.mode === "sangmoon" ? "🏫 상문고 특별" : state.mode === "ladder" ? "🪜 단계 도전" : "🕹️ 자유 모드"}</span>
+        ${state.timeAttack ? `<span class="meta-tag meta-timer">⏱️ 문제당 ${state.timeAttack}초</span>` : ''}
         ${(state.mode === "custom" && q.t === "economy") ? '<span class="double-badge-live" style="background:linear-gradient(135deg,#2ec476,#059669); color:#fff;">📈 경제 1.5배!</span>' : ''}
         ${state.doubleEvent ? '<span class="double-badge-live">⚡ 2X 이벤트 중</span>' : ''}
       `;
@@ -2757,18 +2923,23 @@
       const fb = document.getElementById("quiz-feedback");
       fb.classList.add("hidden");
       fb.classList.remove("is-correct", "is-wrong");
+
+      // ⏱️ 타임어택: 새 문제마다 카운트다운 재시작 (이전 타이머는 startTimer 안에서 정리)
+      startTimer();
     }
 
-    function handleAnswer(selectedIdx) {
+    function handleAnswer(selectedIdx, opts) {
       if (state.answered) return;
       state.answered = true;
+      clearTimer();
 
+      const isTimeout = !!(opts && opts.timeout);
       const q = state.questions[state.currentIndex];
-      const isCorrect = selectedIdx === q.a;
+      const isCorrect = !isTimeout && selectedIdx === q.a;
       document.querySelectorAll("#quiz-options .option-btn").forEach((btn, idx) => {
         btn.disabled = true;
         if (idx === q.a) btn.classList.add("correct");
-        else if (idx === selectedIdx && !isCorrect) btn.classList.add("wrong");
+        else if (!isTimeout && idx === selectedIdx && !isCorrect) btn.classList.add("wrong");
       });
 
       let gained = 0;
@@ -2804,6 +2975,10 @@
       } else {
         state.combo = 0;
         playSound("wrong");
+        if (isTimeout) {
+          flashSurge("", 900);
+          burstBanner("TIME UP!", "⏰ 시간 초과!");
+        }
       }
 
       document.getElementById("quiz-score-val").textContent = state.score.toLocaleString();
@@ -2814,7 +2989,9 @@
       fb.classList.add(isCorrect ? "is-correct" : "is-wrong");
       document.getElementById("feedback-head").textContent = isCorrect
         ? `⭕ 정답! +${gained.toLocaleString()}점${state.combo >= 2 ? ` (${state.combo}콤보 보너스!)` : ""}`
-        : `❌ 아쉽! 정답은 ${q.a + 1}번 "${q.o[q.a]}"`;
+        : isTimeout
+          ? `⏰ 시간 초과! 정답은 ${q.a + 1}번 "${q.o[q.a]}"`
+          : `❌ 아쉽! 정답은 ${q.a + 1}번 "${q.o[q.a]}"`;
       document.getElementById("feedback-exp").textContent = q.e;
       const isLast = state.currentIndex + 1 >= state.questions.length;
       document.getElementById("btn-next-question").textContent =
@@ -2825,7 +3002,7 @@
 
       state.reviews.push({
         q: q.q, lv: q.l, correct: isCorrect,
-        rightAns: q.o[q.a], userAns: q.o[selectedIdx], exp: q.e
+        rightAns: q.o[q.a], userAns: isTimeout ? "⏰ 시간 초과" : q.o[selectedIdx], exp: q.e
       });
     }
 
@@ -2836,6 +3013,7 @@
     }
 
     function finishGame() {
+      stopTimer();
       document.getElementById("quiz-progress-bar").style.width = "100%";
       showScreen("screen-result");
 
@@ -2851,7 +3029,8 @@
       document.getElementById("res-rank").textContent = rank;
       document.getElementById("res-score").textContent = `${state.score.toLocaleString()}점`;
       document.getElementById("res-summary").textContent =
-        `${total}문제 중 ${state.correctCount}문제 정답 (${Math.round(ratio * 100)}%) · 최대 ${state.maxCombo}콤보`;
+        `${total}문제 중 ${state.correctCount}문제 정답 (${Math.round(ratio * 100)}%) · 최대 ${state.maxCombo}콤보` +
+        (state.timeAttack ? ` · ⏱️ 문제당 ${state.timeAttack}초 타임어택` : "");
 
       const revList = document.getElementById("res-review-list");
       revList.innerHTML = "";
@@ -2909,6 +3088,7 @@
           id: entryId,
           name: name || "도전자",
           mode: state.mode === "ladder" ? "단계도전" : state.mode === "sangmoon" ? "상문" : "자유모드",
+          timer: state.timeAttack || 0,
           score: state.score,
           detail: `${state.correctCount}/${total}`,
           rank: rankLabel || ""
@@ -2935,7 +3115,7 @@
         return `
           <tr>
             <td class="hof-rank-cell">${medals[i] || (i + 1) + "위"}</td>
-            <td><span style="font-size:11px; padding:2px 6px; border-radius:6px; background:rgba(255,255,255,0.08); color:var(--gold); margin-right:5px;">${modeTag}</span>${who}</td>
+            <td><span style="font-size:11px; padding:2px 6px; border-radius:6px; background:rgba(255,255,255,0.08); color:var(--gold); margin-right:5px;">${modeTag}</span>${who}${row.timer ? `<span style="font-size:10.5px; padding:2px 5px; border-radius:6px; background:rgba(255,209,102,0.2); color:#fde047; margin-left:5px; white-space:nowrap;">⏱️${row.timer}초</span>` : ""}</td>
             <td class="num" style="color:var(--text-muted);">${row.detail}</td>
             <td class="num hof-score-cell">${row.score.toLocaleString()}점</td>
           </tr>
