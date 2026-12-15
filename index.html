@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>상문고 청솔제 상식 오락실</title>
   <meta name="description" content="상문고등학교 청솔제 상식 오락실 — 크리스마스 아케이드 감성의 상식 퀴즈 게임 (8개 주제 · Lv.1~5)" />
 
   <!-- 색상 / iOS 홈 화면 앱(PWA) 설정 -->
@@ -42,6 +41,7 @@
       src: url("https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2") format("woff2");
     }
   </style>
+  <title>상문고 청솔제 상식 오락실</title>
   <style>
     :root {
       --bg-deep: #0b0c18;
@@ -83,7 +83,7 @@
     }
 
     body {
-      padding-bottom: calc(32px + env(safe-area-inset-bottom));
+      padding-bottom: calc(22px + env(safe-area-inset-bottom));
       position: relative;
     }
 
@@ -121,7 +121,7 @@
       overflow: hidden;
       line-height: 0;
     }
-    .garland-bar svg { width: 100%; height: 36px; display: block; }
+    .garland-bar svg { width: 100%; height: 26px; display: block; }
     .bulb { animation: twinkle 1.6s infinite ease-in-out; }
     .bulb:nth-child(odd) { animation-delay: 0.4s; }
     .bulb:nth-child(3n) { animation-delay: 0.85s; }
@@ -133,9 +133,9 @@
     /* Side Fairy Lights */
     .side-lights {
       position: fixed;
-      top: 28px;
+      top: 24px;
       bottom: 0;
-      width: 24px;
+      width: 18px;
       pointer-events: none;
       z-index: 1;
       opacity: 0.92;
@@ -155,20 +155,20 @@
     .app-shell {
       position: relative;
       z-index: 2;
-      max-width: 840px;
+      max-width: 600px;
       margin: 0 auto;
-      padding: 8px 18px 24px;
+      padding: 8px 12px 20px;
     }
 
     /* ARCADE MARQUEE HEADER */
     .arcade-header {
       text-align: center;
-      margin-bottom: 16px;
-      padding: 14px 14px 18px;
-      border-radius: 20px;
+      margin-bottom: 11px;
+      padding: 10px 12px 13px;
+      border-radius: 15px;
       background: linear-gradient(180deg, #e01233 0%, #9b0f22 100%);
-      border: 3px solid var(--gold);
-      box-shadow: 0 6px 0 #5e0814, 0 0 28px rgba(239, 35, 60, 0.5);
+      border: 2.5px solid var(--gold);
+      box-shadow: 0 5px 0 #5e0814, 0 0 20px rgba(239, 35, 60, 0.45);
       position: relative;
       overflow: hidden;
     }
@@ -176,7 +176,7 @@
       content: "";
       position: absolute;
       left: 0; right: 0; bottom: 0;
-      height: 6px;
+      height: 5px;
       background: repeating-linear-gradient(
         -45deg,
         #fff 0px, #fff 10px,
@@ -187,37 +187,37 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 12px;
+      padding: 3px 10px;
       border-radius: 999px;
       background: rgba(11, 12, 24, 0.58);
       border: 1.5px solid var(--gold);
       color: var(--gold);
       font-family: var(--font-pixel);
-      font-size: 11.5px;
+      font-size: 10px;
       letter-spacing: 0.04em;
-      margin-bottom: 8px;
+      margin-bottom: 5px;
     }
     .main-title {
       font-family: var(--font-pixel);
-      font-size: clamp(26px, 6.2vw, 40px);
-      line-height: 1.18;
+      font-size: clamp(21px, 3.4vw, 27px);
+      line-height: 1.2;
       margin: 0;
       color: #fff;
-      text-shadow: 0 4px 0 #5e0814, 0 0 18px rgba(255, 209, 102, 0.65);
+      text-shadow: 0 3px 0 #5e0814, 0 0 14px rgba(255, 209, 102, 0.6);
       letter-spacing: 0.04em;
     }
     .sub-title {
-      margin: 7px 0 2px;
+      margin: 5px 0 2px;
       font-family: var(--font-pixel);
-      font-size: 12px;
+      font-size: 11px;
       color: #ffe3e8;
       letter-spacing: 0.03em;
     }
     .insert-coin {
       display: inline-block;
-      margin-top: 6px;
+      margin-top: 4px;
       font-family: var(--font-arcade);
-      font-size: 10px;
+      font-size: 9px;
       color: var(--gold);
       animation: blinkCoin 1.2s steps(2, start) infinite;
     }
@@ -230,10 +230,10 @@
     .panel {
       background: linear-gradient(180deg, var(--bg-cabinet) 0%, #100e20 100%);
       border: 2.5px solid var(--border-red);
-      border-radius: 20px;
-      padding: 18px;
-      box-shadow: 0 6px 0 #4a0a18, var(--shadow);
-      margin-bottom: 18px;
+      border-radius: 16px;
+      padding: 13px;
+      box-shadow: 0 5px 0 #4a0a18, var(--shadow);
+      margin-bottom: 12px;
       position: relative;
     }
 
@@ -242,10 +242,10 @@
     /* HOME: BIG TWO VERSION SPLIT */
     .home-prompt {
       font-family: var(--font-pixel);
-      font-size: 17px;
+      font-size: 14.5px;
       color: var(--gold);
       text-align: center;
-      margin: 0 0 14px;
+      margin: 0 0 10px;
       text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
     }
 
@@ -260,15 +260,15 @@
 
     .version-card {
       position: relative;
-      border-radius: 18px;
-      padding: 18px 16px;
+      border-radius: 14px;
+      padding: 12px 12px;
       color: #fff;
       text-align: left;
       font-family: inherit;
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 7px;
       transition: transform 0.12s ease, box-shadow 0.12s ease;
       overflow: hidden;
     }
@@ -294,40 +294,40 @@
     .version-tag {
       display: inline-block;
       font-family: var(--font-arcade);
-      font-size: 9.5px;
-      padding: 5px 9px;
+      font-size: 8.5px;
+      padding: 4px 7px;
       border-radius: 8px;
       background: rgba(11, 12, 24, 0.55);
       border: 1.5px solid var(--gold);
       color: var(--gold);
     }
-    .version-art { width: 56px; height: 56px; flex-shrink: 0; }
+    .version-art { width: 44px; height: 44px; flex-shrink: 0; }
     .version-title {
       font-family: var(--font-pixel);
-      font-size: 22px;
+      font-size: 18px;
       line-height: 1.2;
       margin: 0;
       color: #fff;
       text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
     }
     .version-desc {
-      font-size: 13px;
-      line-height: 1.5;
+      font-size: 12px;
+      line-height: 1.45;
       color: rgba(255, 255, 255, 0.92);
       margin: 0;
     }
     .version-bullets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
     .v-pill {
       font-family: var(--font-pixel);
-      font-size: 11px;
-      padding: 4px 8px;
+      font-size: 10px;
+      padding: 3px 7px;
       border-radius: 7px;
       background: rgba(0, 0, 0, 0.36);
       color: #fff;
     }
     .version-cta {
       margin-top: auto;
-      padding: 10px 12px;
+      padding: 8px 10px;
       border-radius: 12px;
       background: rgba(11, 12, 24, 0.45);
       border: 1.5px solid rgba(255, 209, 102, 0.65);
@@ -335,7 +335,7 @@
       justify-content: space-between;
       align-items: center;
       font-family: var(--font-pixel);
-      font-size: 14px;
+      font-size: 12.5px;
       color: var(--gold);
     }
 
@@ -344,36 +344,36 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-      padding-bottom: 12px;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 9px;
       border-bottom: 1.5px solid rgba(255, 209, 102, 0.22);
       flex-wrap: wrap;
     }
     .config-mode-title {
       font-family: var(--font-pixel);
-      font-size: 19px;
+      font-size: 16px;
       color: var(--gold);
       margin: 0;
     }
 
     .config-block {
-      margin-top: 16px;
-      padding-top: 16px;
+      margin-top: 13px;
+      padding-top: 13px;
       border-top: 1px dashed rgba(255, 255, 255, 0.16);
     }
     .config-block:first-of-type { margin-top: 0; padding-top: 0; border-top: none; }
     .config-label {
       font-family: var(--font-pixel);
-      font-size: 13.5px;
+      font-size: 12.5px;
       color: var(--text);
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
     }
-    .config-hint { font-family: var(--font-body); font-size: 12px; font-weight: 600; color: var(--gold); }
+    .config-hint { font-family: var(--font-body); font-size: 11.5px; font-weight: 600; color: var(--gold); }
 
     .chip-group { display: flex; flex-wrap: wrap; gap: 8px; }
     .chip {
@@ -428,15 +428,15 @@
       border: 2px solid rgba(255, 255, 255, 0.16);
       background: linear-gradient(180deg, #272146 0%, #1a1533 100%);
       color: var(--text);
-      border-radius: 14px;
-      padding: 12px 10px;
+      border-radius: 12px;
+      padding: 10px 8px;
       cursor: pointer;
       font-family: inherit;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 3px;
       text-align: center;
       box-shadow: 0 4px 0 #0d0a1a;
       transition: transform 0.1s ease, border-color 0.12s ease, box-shadow 0.12s ease;
@@ -472,9 +472,9 @@
       align-items: center;
       justify-content: center;
     }
-    .tile-icon { font-size: 22px; line-height: 1.1; }
-    .tile-title { font-family: var(--font-pixel); font-size: 12.5px; line-height: 1.25; }
-    .tile-sub { font-size: 11px; color: var(--text-muted); }
+    .tile-icon { font-size: 19px; line-height: 1.1; }
+    .tile-title { font-family: var(--font-pixel); font-size: 11.5px; line-height: 1.25; }
+    .tile-sub { font-size: 10.5px; color: var(--text-muted); }
     .pick-tile.selected .tile-sub { color: #ffe3e8; }
 
     .btn-primary:disabled {
@@ -488,24 +488,24 @@
     .btn-primary {
       width: 100%;
       border: 2px solid #fff3c4;
-      border-radius: 16px;
-      padding: 15px 18px;
+      border-radius: 13px;
+      padding: 12px 14px;
       font-family: var(--font-pixel);
-      font-size: 19px;
+      font-size: 16px;
       color: #26040a;
       background: linear-gradient(180deg, #ffe28a 0%, #f5b727 100%);
-      box-shadow: 0 6px 0 #a36a00, 0 12px 24px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 5px 0 #a36a00, 0 10px 20px rgba(0, 0, 0, 0.42);
       cursor: pointer;
-      margin-top: 18px;
+      margin-top: 14px;
     }
     .btn-primary:active { transform: translateY(4px); box-shadow: 0 2px 0 #a36a00; }
     .btn-secondary {
       width: 100%;
       border: 2px solid var(--border-red);
-      border-radius: 14px;
-      padding: 13px 16px;
+      border-radius: 12px;
+      padding: 11px 14px;
       font-family: var(--font-pixel);
-      font-size: 16px;
+      font-size: 14px;
       color: var(--text);
       background: var(--bg-card-2);
       box-shadow: 0 4px 0 #0d0a1a;
@@ -521,11 +521,11 @@
     .double-switch-btn {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       background: linear-gradient(180deg, #272e3f, #141824);
-      border: 3px solid #64748b;
-      border-radius: 16px;
-      padding: 10px 14px;
+      border: 2.5px solid #64748b;
+      border-radius: 13px;
+      padding: 8px 10px;
       color: #cbd5e1;
       cursor: pointer;
       box-shadow: inset 0 2px 6px rgba(0,0,0,0.6), 0 6px 0 #090c14;
@@ -545,12 +545,12 @@
       15%, 45%, 100% { opacity: 1; }
     }
     .rocker-housing {
-      width: 28px;
-      height: 46px;
+      width: 22px;
+      height: 36px;
       background: #0f172a;
       border: 2px solid #475569;
-      border-radius: 7px;
-      padding: 3px;
+      border-radius: 6px;
+      padding: 2px;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
@@ -561,12 +561,12 @@
     }
     .rocker-paddle {
       width: 100%;
-      height: 22px;
+      height: 17px;
       border-radius: 4px;
       background: linear-gradient(180deg, #94a3b8, #475569);
       display: grid;
       place-items: center;
-      font-size: 9px;
+      font-size: 8px;
       font-weight: 900;
       color: #0f172a;
     }
@@ -575,9 +575,9 @@
       box-shadow: 0 0 10px #fde047;
       color: #451a03;
     }
-    .switch-text { text-align: left; line-height: 1.3; }
-    .switch-title { font-size: 12px; font-weight: 800; }
-    .switch-state { font-size: 11px; opacity: 0.85; }
+    .switch-text { text-align: left; line-height: 1.25; }
+    .switch-title { font-size: 11px; font-weight: 800; }
+    .switch-state { font-size: 10px; opacity: 0.85; }
 
     /* Admin PIN Modal */
     .pin-overlay {
@@ -666,19 +666,19 @@
     }
 
     .special-banner-card {
-      margin-top: 12px;
+      margin-top: 10px;
       width: 100%;
       text-align: left;
       background: linear-gradient(135deg, #1b2845 0%, #274060 100%);
       border: 2.5px solid #ffd166;
-      border-radius: 18px;
-      padding: 16px 18px;
+      border-radius: 14px;
+      padding: 12px 13px;
       color: #fff;
       cursor: pointer;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 14px;
+      gap: 10px;
       box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
       transition: transform 0.14s, box-shadow 0.14s;
     }
@@ -689,19 +689,19 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 14px;
+      gap: 8px;
+      margin-bottom: 11px;
       flex-wrap: wrap;
     }
     .coin-slot-btn {
       position: relative;
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 9px;
       background: linear-gradient(180deg, #2d3548, #141824);
-      border: 3px solid #94a3b8;
-      border-radius: 16px;
-      padding: 12px 18px;
+      border: 2.5px solid #94a3b8;
+      border-radius: 13px;
+      padding: 8px 11px;
       color: #fff;
       cursor: pointer;
       box-shadow: inset 0 3px 8px rgba(0,0,0,0.65), 0 6px 0 #090c14, 0 10px 20px rgba(0,0,0,0.45);
@@ -710,26 +710,26 @@
     }
     .coin-slot-btn:active { transform: translateY(3px); box-shadow: inset 0 3px 8px rgba(0,0,0,0.65), 0 3px 0 #090c14; }
     .coin-bezel {
-      width: 44px;
-      height: 64px;
+      width: 34px;
+      height: 50px;
       background: linear-gradient(145deg, #64748b, #1e293b);
-      border: 2.5px solid #cbd5e1;
-      border-radius: 9px;
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       position: relative;
       overflow: visible;
       box-shadow: inset 0 2px 5px rgba(0,0,0,0.6);
     }
     .coin-lamp {
-      width: 24px;
-      height: 11px;
-      border-radius: 3px;
+      width: 18px;
+      height: 8px;
+      border-radius: 2px;
       background: #ef233c;
-      box-shadow: 0 0 12px #ef233c;
+      box-shadow: 0 0 10px #ef233c;
       transition: background 0.15s, box-shadow 0.15s;
     }
     .coin-slot-btn.inserted .coin-lamp {
@@ -746,8 +746,8 @@
     }
     .coin-slot-pocket {
       position: relative;
-      width: 28px;
-      height: 34px;
+      width: 22px;
+      height: 28px;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -757,8 +757,8 @@
     .coin-slit {
       position: relative;
       z-index: 1;
-      width: 9px;
-      height: 30px;
+      width: 7px;
+      height: 22px;
       background: #020307;
       border-radius: 4px;
       border: 1.5px solid #475569;
@@ -766,8 +766,8 @@
     }
     .coin-flying {
       position: absolute;
-      width: 28px;
-      height: 28px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
       background: radial-gradient(circle at 32% 32%, #fffbeb, #fbbf24 58%, #b45309);
       border: 2px solid #fde047;
@@ -779,7 +779,7 @@
       opacity: 0;
       display: grid;
       place-items: center;
-      font-size: 13px;
+      font-size: 11px;
       font-weight: 900;
       color: #78350f;
       transform-style: preserve-3d;
@@ -803,18 +803,18 @@
       72%  { transform: translateZ(-12px) translateY(0px) rotateY(76deg) scale(0.92); opacity: 1; clip-path: inset(0 0 0 42%); }
       100% { transform: translateZ(-36px) translateY(0px) rotateY(78deg) scale(0.75); opacity: 0; clip-path: inset(0 0 0 88%); }
     }
-    .coin-label-wrap { text-align: left; line-height: 1.35; }
-    .coin-title { font-size: 13.5px; color: #ff6b81; letter-spacing: 0.04em; font-weight: 800; }
-    .coin-credit { font-size: 15px; color: #ffd166; font-weight: 800; }
+    .coin-label-wrap { text-align: left; line-height: 1.3; }
+    .coin-title { font-size: 11.5px; color: #ff6b81; letter-spacing: 0.04em; font-weight: 800; }
+    .coin-credit { font-size: 13px; color: #ffd166; font-weight: 800; }
 
     .btn-quick-next {
       border: none;
-      border-radius: 10px;
-      padding: 7px 12px;
+      border-radius: 9px;
+      padding: 6px 10px;
       background: linear-gradient(135deg, #ffd166, #f59e0b);
       color: #2b1300;
       font-family: var(--font-pixel);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 3px 0 #b45309;
@@ -831,9 +831,9 @@
       border: 1.5px solid rgba(255, 209, 102, 0.35);
       background: rgba(255, 255, 255, 0.07);
       color: var(--text);
-      border-radius: 10px;
-      padding: 7px 12px;
-      font-size: 12.5px;
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       font-family: inherit;
@@ -844,37 +844,37 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
+      gap: 7px;
+      margin-bottom: 9px;
       flex-wrap: wrap;
     }
     .quiz-progress-text {
       font-family: var(--font-arcade);
-      font-size: 13px;
+      font-size: 11.5px;
       color: var(--gold);
     }
     .quiz-score-pill {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       background: #0b0c18;
       border: 2px solid var(--red);
-      padding: 6px 13px;
-      border-radius: 12px;
+      padding: 5px 10px;
+      border-radius: 10px;
       font-family: var(--font-pixel);
-      font-size: 14px;
+      font-size: 12.5px;
       box-shadow: inset 0 0 10px rgba(239, 35, 60, 0.25);
     }
-    .combo-badge { color: #ff6b81; font-size: 12.5px; }
+    .combo-badge { color: #ff6b81; font-size: 11.5px; }
 
     .progress-track {
       width: 100%;
-      height: 11px;
+      height: 8px;
       background: #0b0c18;
       border: 1.5px solid rgba(255, 255, 255, 0.18);
       border-radius: 999px;
       overflow: hidden;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
     .progress-fill {
       height: 100%;
@@ -883,12 +883,12 @@
       transition: width 0.3s ease;
     }
 
-    .question-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .question-meta { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 9px; }
     .meta-tag {
       font-family: var(--font-pixel);
-      font-size: 11.5px;
-      padding: 4px 10px;
-      border-radius: 8px;
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 7px;
       background: rgba(255, 255, 255, 0.1);
       color: var(--text);
     }
@@ -902,42 +902,42 @@
     .question-visual {
       background: radial-gradient(circle at 50% 45%, #271f47 0%, #0f0d1c 100%);
       border: 2px solid var(--gold);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 14px;
+      border-radius: 13px;
+      padding: 10px;
+      margin-bottom: 10px;
       display: flex;
       justify-content: center;
       align-items: center;
-      min-height: 138px;
+      min-height: 104px;
       box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.5);
     }
-    .question-visual svg { max-width: 100%; max-height: 150px; display: block; }
+    .question-visual svg { max-width: 100%; max-height: 116px; display: block; }
 
     .question-text {
-      font-size: clamp(18px, 4.2vw, 22px);
+      font-size: clamp(16px, 3.6vw, 19px);
       font-weight: 700;
-      line-height: 1.5;
-      margin: 0 0 16px;
+      line-height: 1.45;
+      margin: 0 0 12px;
       word-break: keep-all;
     }
 
-    .options-list { display: grid; grid-template-columns: 1fr; gap: 11px; }
+    .options-list { display: grid; grid-template-columns: 1fr; gap: 9px; }
     @media (min-width: 640px) { .options-list { grid-template-columns: 1fr 1fr; } }
 
     .option-btn {
       background: linear-gradient(180deg, #2a244b 0%, #1c1736 100%);
       border: 2px solid rgba(255, 255, 255, 0.2);
-      border-radius: 14px;
-      padding: 13px 14px;
+      border-radius: 12px;
+      padding: 10px 12px;
       color: var(--text);
       font-family: inherit;
-      font-size: 15px;
+      font-size: 13.5px;
       font-weight: 700;
       text-align: left;
       cursor: pointer;
       display: flex;
       align-items: flex-start;
-      gap: 10px;
+      gap: 9px;
       line-height: 1.4;
       box-shadow: 0 4px 0 #0d0a1a;
       transition: transform 0.08s ease, border-color 0.12s ease;
@@ -947,15 +947,15 @@
     .option-btn:disabled { cursor: default; }
     .option-num {
       flex-shrink: 0;
-      width: 25px;
-      height: 25px;
-      border-radius: 8px;
+      width: 23px;
+      height: 23px;
+      border-radius: 7px;
       background: var(--red);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       font-family: var(--font-arcade);
-      font-size: 11px;
+      font-size: 10px;
       color: #fff;
       box-shadow: 0 2px 0 var(--red-dark);
     }
@@ -964,32 +964,35 @@
     .option-btn.wrong { background: rgba(239, 35, 60, 0.28); border-color: var(--red); color: #ffd6dc; }
 
     .feedback-box {
-      margin-top: 16px;
-      padding: 14px 16px;
-      border-radius: 14px;
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 12px;
       border: 2px solid var(--border);
       background: rgba(11, 12, 24, 0.72);
       animation: popIn 0.18s ease;
     }
     .feedback-box.is-correct { border-color: var(--green); background: rgba(22, 193, 114, 0.14); }
     .feedback-box.is-wrong { border-color: var(--red); background: rgba(239, 35, 60, 0.16); }
-    .feedback-head { font-family: var(--font-pixel); font-size: 17px; margin-bottom: 5px; }
-    .feedback-exp { font-size: 13.5px; line-height: 1.5; color: var(--text-muted); }
+    .feedback-head { font-family: var(--font-pixel); font-size: 15px; margin-bottom: 4px; }
+    .feedback-exp { font-size: 12.5px; line-height: 1.45; color: var(--text-muted); }
     @keyframes popIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
     /* ⏱️ TIMER : 설정 타임어택 칩 + 플레이 중 카운트다운 */
     .tile-grid-timer {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 9px;
+      gap: 8px;
     }
+    /* 첫 칩(제한 없음)은 기본값이라 모바일에서 한 줄 전체를 쓴다 */
+    .tile-grid-timer .tile-wide { grid-column: 1 / -1; }
     @media (min-width: 600px) {
-      .tile-grid-timer { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .tile-grid-timer { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .tile-grid-timer .tile-wide { grid-column: auto; }
     }
     .timer-bar {
-      margin-bottom: 14px;
-      padding: 9px 12px 11px;
-      border-radius: 14px;
+      margin-bottom: 10px;
+      padding: 7px 10px 9px;
+      border-radius: 12px;
       border: 2px solid rgba(56, 189, 248, 0.5);
       background: rgba(56, 189, 248, 0.1);
       transition: border-color 0.18s ease, background 0.18s ease;
@@ -999,25 +1002,25 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 7px;
+      margin-bottom: 6px;
     }
     .timer-label {
       font-family: var(--font-pixel);
-      font-size: 12px;
+      font-size: 11.5px;
       color: #7dd3fc;
       letter-spacing: 0.3px;
     }
     .timer-sec { display: inline-flex; align-items: baseline; gap: 2px; }
     .timer-sec strong {
       font-family: var(--font-seg);
-      font-size: 24px;
+      font-size: 20px;
       line-height: 1;
       font-weight: 800;
       color: #7dd3fc;
     }
-    .timer-unit { font-family: var(--font-pixel); font-size: 11px; color: #7dd3fc; }
+    .timer-unit { font-family: var(--font-pixel); font-size: 10px; color: #7dd3fc; }
     .timer-track {
-      height: 10px;
+      height: 8px;
       background: #0b0c18;
       border: 1.5px solid rgba(255, 255, 255, 0.16);
       border-radius: 999px;
@@ -1046,59 +1049,59 @@
     .meta-tag.meta-timer { background: rgba(255, 209, 102, 0.22); color: #fde047; }
 
     /* RESULT SCREEN */
-    .result-hero { text-align: center; padding: 8px 0 14px; }
-    .result-emoji { font-size: 52px; line-height: 1.1; margin-bottom: 6px; }
-    .result-rank { font-family: var(--font-pixel); font-size: 24px; color: var(--gold); margin: 0; }
+    .result-hero { text-align: center; padding: 4px 0 10px; }
+    .result-emoji { font-size: 42px; line-height: 1.1; margin-bottom: 4px; }
+    .result-rank { font-family: var(--font-pixel); font-size: 20px; color: var(--gold); margin: 0; }
     .result-score-big {
       font-family: var(--font-seg);
-      font-size: 38px;
+      font-size: 32px;
       font-weight: 800;
       color: #fff;
-      margin: 8px 0;
-      text-shadow: 0 0 14px rgba(239, 35, 60, 0.65);
+      margin: 6px 0;
+      text-shadow: 0 0 12px rgba(239, 35, 60, 0.65);
     }
-    .result-sub { font-size: 14px; color: var(--text-muted); }
+    .result-sub { font-size: 13px; color: var(--text-muted); }
 
-    .review-list { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; max-height: 360px; overflow-y: auto; }
+    .review-list { display: flex; flex-direction: column; gap: 7px; margin-top: 11px; max-height: 320px; overflow-y: auto; }
     .review-item {
       background: var(--bg-card-2);
-      border-radius: 12px;
-      padding: 11px 13px;
+      border-radius: 10px;
+      padding: 9px 11px;
       border-left: 4px solid var(--green);
-      font-size: 13px;
+      font-size: 12.5px;
       line-height: 1.45;
     }
     .review-item.bad { border-left-color: var(--red); }
     .review-q { font-weight: 700; margin-bottom: 4px; }
     .review-a { color: var(--text-muted); font-size: 12.5px; }
 
-    .result-actions { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 16px; }
+    .result-actions { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 13px; }
     @media (min-width: 520px) { .result-actions { grid-template-columns: 1fr 1fr; } }
 
-    .hof-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .hof-table { width: 100%; border-collapse: collapse; font-size: 12px; }
     .hof-table th {
       text-align: left;
       color: var(--gold);
       font-family: var(--font-pixel);
-      font-size: 11.5px;
-      padding: 7px 8px;
+      font-size: 10.5px;
+      padding: 6px 6px;
       border-bottom: 1.5px solid rgba(239, 35, 60, 0.45);
     }
     .hof-table th.num, .hof-table td.num { text-align: right; }
-    .hof-table td { padding: 9px 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
-    .hof-rank-cell { font-family: var(--font-pixel); font-weight: 700; color: var(--gold); width: 46px; }
+    .hof-table td { padding: 7px 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+    .hof-rank-cell { font-family: var(--font-pixel); font-weight: 700; color: var(--gold); width: 34px; }
     .hof-score-cell { font-family: var(--font-mono); font-weight: 700; color: #6ee7b7; white-space: nowrap; }
-    .nick-box { display: flex; gap: 8px; margin-top: 12px; align-items: center; }
+    .nick-box { display: flex; gap: 7px; margin-top: 10px; align-items: center; }
     .nick-input {
       flex: 1;
       min-width: 0;
       background: #0b0c18;
       border: 2px solid var(--border-red);
-      border-radius: 12px;
-      padding: 10px 12px;
+      border-radius: 10px;
+      padding: 9px 11px;
       color: #fff;
       font-family: inherit;
-      font-size: 14px;
+      font-size: 13.5px;
       outline: none;
     }
     .nick-input:focus { border-color: var(--gold); }
@@ -1348,11 +1351,11 @@
       top: calc(8px + env(safe-area-inset-top));
       z-index: 40;
       display: grid;
-      grid-template-columns: 1.25fr 1fr;
-      gap: 8px;
-      margin: 12px 0 10px;
-      padding: 8px;
-      border-radius: 16px;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 7px;
+      margin: 10px 0 8px;
+      padding: 7px;
+      border-radius: 13px;
       border: 2px solid var(--gold);
       background: rgba(11, 12, 24, 0.94);
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6), 0 0 24px rgba(255, 209, 102, 0.16);
@@ -1361,12 +1364,12 @@
     }
     .btn-next-challenger {
       border: 2px solid #fff3c4;
-      border-radius: 12px;
-      padding: 11px 8px;
+      border-radius: 11px;
+      padding: 9px 7px;
       background: linear-gradient(180deg, #ff3b53 0%, #c90427 100%);
       color: #fff;
       font-family: var(--font-pixel);
-      font-size: 14px;
+      font-size: 12.5px;
       font-weight: 800;
       line-height: 1.3;
       cursor: pointer;
@@ -1380,12 +1383,12 @@
     }
     .btn-replay-inline {
       border: 2px solid rgba(255, 209, 102, 0.45);
-      border-radius: 12px;
-      padding: 11px 8px;
+      border-radius: 11px;
+      padding: 9px 7px;
       background: rgba(255, 255, 255, 0.07);
       color: var(--text);
       font-family: var(--font-pixel);
-      font-size: 12.5px;
+      font-size: 11.5px;
       font-weight: 700;
       line-height: 1.3;
       cursor: pointer;
@@ -1393,7 +1396,7 @@
     .btn-replay-inline:active { transform: translateY(2px); }
     .next-challenger-hint {
       grid-column: 1 / -1;
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--gold);
       text-align: center;
       line-height: 1.35;
@@ -1560,11 +1563,11 @@
         <!-- Version 3 / Special Quiz: Sangmoon High School -->
         <button type="button" class="special-banner-card" id="btn-choose-sangmoon">
           <div>
-            <div style="display:inline-block; font-family:var(--font-pixel); font-size:11px; color:#ffd166; margin-bottom:4px;">🏫 SPECIAL QUIZ · 청솔제 한정</div>
-            <h3 style="margin:0; font-size:18px; font-weight:800;">상문고 특별 퀴즈 (역사 &amp; 특징)</h3>
-            <p style="margin:4px 0 0; font-size:12.5px; color:#cbd5e1; line-height:1.4;">교훈·교목·교화부터 상진 정승 문중 유래, 별빛누리천문대까지 상문인이라면 맞혀야 할 10문제!</p>
+            <div style="display:inline-block; font-family:var(--font-pixel); font-size:10.5px; color:#ffd166; margin-bottom:3px;">🏫 SPECIAL QUIZ · 청솔제 한정</div>
+            <h3 style="margin:0; font-size:16px; font-weight:800;">상문고 특별 퀴즈 (역사 &amp; 특징)</h3>
+            <p style="margin:3px 0 0; font-size:12px; color:#cbd5e1; line-height:1.4;">교훈·교목·교화부터 상진 정승 문중 유래, 별빛누리천문대까지 상문인이라면 맞혀야 할 10문제!</p>
           </div>
-          <div style="font-family:var(--font-pixel); font-size:13px; color:#ffd166; white-space:nowrap; background:rgba(0,0,0,0.28); padding:8px 12px; border-radius:10px; border:1px solid rgba(255,209,102,0.5);">
+          <div style="font-family:var(--font-pixel); font-size:12px; color:#ffd166; white-space:nowrap; background:rgba(0,0,0,0.28); padding:7px 10px; border-radius:9px; border:1px solid rgba(255,209,102,0.5);">
             도전 ▶
           </div>
         </button>
@@ -1572,8 +1575,8 @@
 
       <!-- Hall of Fame (Single Unified Leaderboard) -->
       <div class="panel">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px;">
-          <h2 style="font-family:var(--font-display); font-size:19px; color:var(--gold); margin:0;">🏆 청솔제 명예의 전당</h2>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px;">
+          <h2 style="font-family:var(--font-display); font-size:16.5px; color:var(--gold); margin:0;">🏆 청솔제 명예의 전당</h2>
           <button type="button" class="btn-ghost" id="btn-sound-toggle">🔊 효과음 켜짐</button>
         </div>
         <div class="hof-list" id="hof-list"></div>
@@ -1624,7 +1627,7 @@
         </div>
 
         <div class="config-block" style="margin-top:8px;">
-          <div style="padding:10px 12px; border-radius:12px; background:rgba(46,196,118,0.12); border:1px solid rgba(46,196,118,0.4); font-size:13px; color:#7ef2b0; line-height:1.5;">
+          <div style="padding:9px 11px; border-radius:11px; background:rgba(46,196,118,0.12); border:1px solid rgba(46,196,118,0.4); font-size:12px; color:#7ef2b0; line-height:1.45;">
             📈 <strong>경제·금융 1.5배 보너스!</strong><br>
             주제에 <strong>경제·금융</strong>을 포함하면 해당 문제 정답 점수와 콤보 보너스가 <strong>1.5배</strong>로 들어가요! (관리자 2배 스위치 켜면 총 3배!)
           </div>
@@ -1636,8 +1639,8 @@
           <span>🔢 단계별 문제 수</span>
           <span class="config-hint">Lv.1 → Lv.5 순서대로 출제!</span>
         </div>
-        <div class="tile-grid-counts" id="ladder-count-chips" style="margin-bottom:10px;"></div>
-        <div style="font-size:13px; color:var(--text-muted); line-height:1.55;">
+        <div class="tile-grid-counts" id="ladder-count-chips" style="margin-bottom:8px;"></div>
+        <div style="font-size:12px; color:var(--text-muted); line-height:1.5;">
           <strong style="color:#7ef2b0;">Lv.1(100점)</strong> →
           <strong style="color:#7dd3fc;">Lv.2(200점)</strong> →
           <strong style="color:#fde047;">Lv.3(300점)</strong> →
@@ -1652,8 +1655,8 @@
           <span>🏫 상문고 특별 퀴즈 문제 수</span>
           <span class="config-hint">상문고의 역사와 특징 문제!</span>
         </div>
-        <div class="tile-grid-counts" id="sangmoon-count-chips" style="margin-bottom:10px;"></div>
-        <div style="font-size:13px; color:var(--text-muted); line-height:1.55;">
+        <div class="tile-grid-counts" id="sangmoon-count-chips" style="margin-bottom:8px;"></div>
+        <div style="font-size:12px; color:var(--text-muted); line-height:1.5;">
           교훈(智·誠), 1973년 개교 역사, 문중 땅 유래, 상문별빛누리천문대 등 상문고만의 이야기 총 10문제가 준비되어 있어요!
         </div>
       </div>
@@ -2096,7 +2099,7 @@
       "fanfare-jackpot": ["sounds/fanfare-jackpot.mp3", "sounds/fanfare-jackpot.wav"]
     };
     const SOUND_VOLUME = {
-      coin: 0.75, powerup: 0.85, correct: 0.7, combo: 0.75, wrong: 0.6,
+      coin: 0.45, powerup: 0.85, correct: 0.7, combo: 0.75, wrong: 0.6,
       "finish-low": 0.65, "fanfare-mid": 0.8, "fanfare-high": 0.85, "fanfare-jackpot": 0.9
     };
     const SOUND_POOL_SIZE = 2;
@@ -2203,7 +2206,7 @@
           osc.type = "square";
           osc.frequency.setValueAtTime(987.77, now);
           osc.frequency.setValueAtTime(1318.51, now + 0.075);
-          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.setValueAtTime(0.06, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
           osc.start(now); osc.stop(now + 0.34);
         } else if (type === "correct") {
@@ -2558,10 +2561,10 @@
       showScreen("screen-config");
     }
 
-    function makeTile(icon, title, sub, selected, onClick) {
+    function makeTile(icon, title, sub, selected, onClick, extraClass) {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "pick-tile" + (selected ? " selected" : "");
+      btn.className = "pick-tile" + (selected ? " selected" : "") + (extraClass ? " " + extraClass : "");
       btn.innerHTML = `
         ${icon ? `<span class="tile-icon">${icon}</span>` : ""}
         <span class="tile-title">${title}</span>
@@ -2676,15 +2679,21 @@
       timerWrap.innerHTML = "";
       [
         { sec: 0, icon: "⏱️", title: "제한 없음", sub: "기본 · 자유롭게" },
-        { sec: 10, icon: "⚡", title: "10초", sub: "스피드" },
-        { sec: 15, icon: "🔥", title: "15초", sub: "도전" },
+        { sec: 5, icon: "⚡", title: "5초", sub: "초스피드" },
+        { sec: 10, icon: "🔥", title: "10초", sub: "스피드" },
+        { sec: 15, icon: "⏱️", title: "15초", sub: "도전" },
         { sec: 20, icon: "⏳", title: "20초", sub: "여유" }
       ].forEach(opt => {
         timerWrap.appendChild(
-          makeTile(opt.icon, opt.title, opt.sub, (state.timeAttack || 0) === opt.sec, () => {
-            state.timeAttack = opt.sec;
-            renderConfigControls();
-          })
+          makeTile(
+            opt.icon, opt.title, opt.sub,
+            (state.timeAttack || 0) === opt.sec,
+            () => {
+              state.timeAttack = opt.sec;
+              renderConfigControls();
+            },
+            opt.sec === 0 ? "tile-wide" : ""
+          )
         );
       });
 
@@ -2845,7 +2854,9 @@
       const ratio = timerTotalMs > 0 ? Math.max(0, Math.min(1, remainMs / timerTotalMs)) : 0;
       fill.style.width = `${ratio * 100}%`;
       count.textContent = String(Math.max(0, Math.ceil(remainMs / 1000)));
-      bar.classList.toggle("is-danger", remainMs <= 5000);
+      // 5초 모드에서 시작하자마자 빨간 경고가 켜지지 않도록 기준을 줄인다.
+      const dangerMs = timerTotalMs <= 5000 ? 3000 : 5000;
+      bar.classList.toggle("is-danger", remainMs <= dangerMs);
     }
 
     function startTimer() {
