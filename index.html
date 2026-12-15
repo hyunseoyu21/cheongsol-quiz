@@ -1110,6 +1110,35 @@
     .nick-input:focus { border-color: var(--gold); }
     .hof-list { display: flex; flex-direction: column; gap: 6px; }
 
+    /* ===== 명예의 전당: 실시간 연동 상태 · 기록 관리 ===== */
+    .hof-status { display: flex; align-items: center; justify-content: space-between; gap: 7px; flex-wrap: wrap; margin: 0 0 8px; }
+    .hof-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; white-space: nowrap;
+      background: rgba(110, 231, 183, 0.13); color: #6ee7b7;
+      border: 1px solid rgba(110, 231, 183, 0.32);
+    }
+    .hof-badge.busy { background: rgba(255, 209, 102, 0.13); color: #fde047; border-color: rgba(253, 224, 71, 0.3); }
+    .hof-badge.off { background: rgba(248, 113, 113, 0.14); color: #fca5a5; border-color: rgba(248, 113, 113, 0.34); }
+    .hof-badge.local { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.3); }
+    .hof-tools { display: flex; gap: 6px; flex-wrap: wrap; }
+    .hof-tools .btn-ghost { font-size: 11px; padding: 5px 9px; }
+    .hof-more { width: 100%; margin-top: 8px; font-size: 11.5px; padding: 8px; }
+    .hof-foot { margin-top: 8px; font-size: 10.5px; line-height: 1.5; color: var(--text-muted); word-break: break-all; }
+    .hof-admin { margin-top: 10px; padding-top: 9px; border-top: 1px dashed rgba(255, 255, 255, 0.13); }
+    .hof-admin > .btn-ghost { font-size: 11px; padding: 5px 9px; }
+    .hof-admin-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 8px; font-size: 11.5px; color: var(--text-muted); }
+    .hof-admin-row .btn-ghost { font-size: 11px; padding: 5px 9px; }
+    .hof-confirm { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 8px; font-size: 11.5px; color: #fca5a5; }
+    .hof-confirm .btn-ghost { font-size: 11px; padding: 5px 9px; }
+    .hof-pin {
+      width: 72px; padding: 5px 8px; border-radius: 8px;
+      background: #0b0c18; border: 1.5px solid rgba(255, 255, 255, 0.22);
+      color: #fff; font-family: var(--font-mono); font-size: 12px; letter-spacing: 3px; text-align: center;
+    }
+    .hof-msg { margin-top: 7px; font-size: 11px; color: #fca5a5; min-height: 0; }
+
     /* ===== CELEBRATION FX (confetti canvas + floating score burst) ===== */
     #fx-canvas {
       position: fixed;
@@ -1582,7 +1611,33 @@
           <h2 style="font-family:var(--font-display); font-size:16.5px; color:var(--gold); margin:0;">🏆 청솔제 명예의 전당</h2>
           <button type="button" class="btn-ghost" id="btn-sound-toggle">🔊 효과음 켜짐</button>
         </div>
+        <div class="hof-status">
+          <span class="hof-badge" id="hof-badge">🌐 전체 기기 실시간 연동 중</span>
+          <div class="hof-tools">
+            <button type="button" class="btn-ghost" id="btn-hof-refresh">🔄 새로고침</button>
+          </div>
+        </div>
         <div class="hof-list" id="hof-list"></div>
+        <button type="button" class="btn-ghost hof-more" id="btn-hof-more">전체 순위 보기</button>
+        <div class="hof-foot" id="hof-foot"></div>
+
+        <div class="hof-admin">
+          <button type="button" class="btn-ghost" id="btn-hof-admin">⚙️ 기록 관리</button>
+          <div id="hof-admin-body" class="hidden">
+            <div class="hof-admin-row">
+              <span>부스 시작 전 테스트 기록 정리</span>
+              <button type="button" class="btn-ghost" id="btn-hof-reset-local">이 기기 기록 지우기</button>
+              <button type="button" class="btn-ghost" id="btn-hof-reset-all">전체 순위표 초기화</button>
+            </div>
+            <div class="hof-confirm hidden" id="hof-confirm-row">
+              <span id="hof-confirm-text">정말 모든 기록을 지울까요?</span>
+              <input type="text" class="hof-pin hidden" id="hof-pin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="비번" />
+              <button type="button" class="btn-ghost" id="btn-hof-reset-go">지우기</button>
+              <button type="button" class="btn-ghost" id="btn-hof-reset-cancel">취소</button>
+            </div>
+            <div class="hof-msg" id="hof-msg"></div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -2049,6 +2104,31 @@
     const LS_KEYS = {
       hof: "cheongsol_hof_list",
       sound: "cheongsol_sound_on"
+    };
+
+    // =========================
+    // ☁️ 전체 기기 공용 순위표 (Firebase Realtime Database REST)
+    // =========================
+    // 기기마다 따로 쌓이던 기록을 모든 기기가 하나의 순위표로 함께 본다.
+    // · 기록 저장:  PUT  {base}/{path}/{기록id}.json   (id가 같으면 덮어쓰기 → 중복 없음)
+    // · 순위표 읽기: GET  {base}/{path}.json
+    // · 저장이 실패하면 이 기기(localStorage)에 남겨 두고 다음 갱신 때 다시 올린다.
+    const SYNC = {
+      // GitHub Pages 웹앱에서는 true. 미니앱 페이지는 외부 네트워크가 막혀 있어 false 로 둔다.
+      enabled: true,
+      base: "https://cheongsol-quiz-default-rtdb.asia-southeast1.firebasedatabase.app",
+      path: "hof",
+      pollMs: 12000,
+      timeoutMs: 7000,
+      topN: 10,
+      maxN: 50
+    };
+
+    const hofState = {
+      view: "top",      // "top" = 상위 10, "all" = 상위 50
+      list: [],         // 화면에 보여 줄 통합 목록
+      loading: false,
+      pendingReset: null // "local" | "all"
     };
 
     let state = {
@@ -2546,6 +2626,10 @@
         document.getElementById(s).classList.toggle("hidden", s !== id);
       });
       window.scrollTo({ top: 0, behavior: "smooth" });
+      // 명예의 전당 화면으로 돌아올 때마다 최신 순위표를 받아 온다.
+      if ((id === "screen-home" || id === "screen-result") && typeof refreshHof === "function") {
+        refreshHof({ quiet: true });
+      }
     }
 
     function openConfig(mode) {
@@ -3090,53 +3174,239 @@
       showScreen("screen-config");
     }
 
-    function saveHofEntry(name, replaceLast, rankLabel) {
-      let hof = [];
-      try { hof = JSON.parse(localStorage.getItem(LS_KEYS.hof) || "[]"); } catch (e) { hof = []; }
-      const total = state.questions.length;
-      const entryId = Date.now();
-      if (replaceLast && state.lastEntryId) {
-        const idx = hof.findIndex(x => x.id === state.lastEntryId);
-        if (idx !== -1) hof[idx].name = name || "도전자";
-      } else {
-        state.lastEntryId = entryId;
-        hof.push({
-          id: entryId,
-          name: name || "도전자",
-          mode: state.mode === "ladder" ? "단계도전" : state.mode === "sangmoon" ? "상문" : "자유모드",
-          timer: state.timeAttack || 0,
-          score: state.score,
-          detail: `${state.correctCount}/${total}`,
-          rank: rankLabel || ""
-        });
-      }
-      hof.sort((a, b) => b.score - a.score);
-      localStorage.setItem(LS_KEYS.hof, JSON.stringify(hof.slice(0, 10)));
+    // ---------- 순위표 데이터 유틸 ----------
+    function loadLocalHof() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(LS_KEYS.hof) || "[]");
+        return Array.isArray(raw) ? raw.map(normalizeHofRow) : [];
+      } catch (e) { return []; }
     }
 
+    function saveLocalHof(list) {
+      try { localStorage.setItem(LS_KEYS.hof, JSON.stringify((list || []).slice(0, 200))); } catch (e) {}
+    }
+
+    function normalizeHofRow(row) {
+      const score = Number(row.score) || 0;
+      const createdAt = Number(row.createdAt) || Number(row.id) || 0;
+      return {
+        id: String(row.id || (createdAt ? "local-" + createdAt : "local-" + Math.random().toString(36).slice(2, 8))),
+        name: String(row.name || ""),
+        mode: String(row.mode || ""),
+        timer: Number(row.timer) || 0,
+        score,
+        detail: String(row.detail || ""),
+        rank: String(row.rank || ""),
+        createdAt,
+        pending: !!row.pending
+      };
+    }
+
+    function sortHof(list) {
+      return (list || []).sort((a, b) => (b.score - a.score) || (b.createdAt - a.createdAt));
+    }
+
+    function mergeHof(...groups) {
+      const map = new Map();
+      groups.forEach(group => (group || []).forEach(row => {
+        const r = normalizeHofRow(row);
+        if (!map.has(r.id)) map.set(r.id, r);
+      }));
+      return sortHof(Array.from(map.values()));
+    }
+
+    function markLocalHof(id, patch) {
+      const local = loadLocalHof();
+      const idx = local.findIndex(r => r.id === String(id));
+      if (idx === -1) return;
+      Object.assign(local[idx], patch);
+      saveLocalHof(sortHof(local));
+    }
+
+    // ---------- 서버 통신 ----------
+    async function hofRequest(url, options) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), SYNC.timeoutMs);
+      try {
+        const res = await fetch(url, Object.assign({ cache: "no-store", signal: ctrl.signal }, options || {}));
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function fetchRemoteHof() {
+      const res = await hofRequest(`${SYNC.base}/${SYNC.path}.json?t=${Date.now()}`);
+      const data = await res.json();
+      if (!data || typeof data !== "object") return [];
+      return Object.keys(data).map(key => Object.assign({ id: key }, data[key] || {}));
+    }
+
+    async function pushHofEntry(entry) {
+      if (!SYNC.enabled) return false;
+      const payload = Object.assign({}, normalizeHofRow(entry));
+      delete payload.pending;
+      try {
+        await hofRequest(`${SYNC.base}/${SYNC.path}/${encodeURIComponent(payload.id)}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    // ---------- 상태 배지 ----------
+    function setHofStatus(kind, extra) {
+      const badge = document.getElementById("hof-badge");
+      if (!badge) return;
+      badge.className = "hof-badge";
+      if (kind === "online") {
+        badge.textContent = extra ? `🌐 전체 기기 실시간 연동 중 · ${extra}` : "🌐 전체 기기 실시간 연동 중";
+      } else if (kind === "saving") {
+        badge.classList.add("busy");
+        badge.textContent = "📡 기록 저장 중…";
+      } else if (kind === "loading") {
+        badge.classList.add("busy");
+        badge.textContent = "⏳ 순위표 불러오는 중…";
+      } else if (kind === "offline") {
+        badge.classList.add("off");
+        badge.textContent = "⚠️ 서버 연결 안 됨 · 이 기기 기록만 표시";
+      } else {
+        badge.classList.add("local");
+        badge.textContent = "💾 이 기기에만 저장 중";
+      }
+    }
+
+    function renderHofFoot() {
+      const foot = document.getElementById("hof-foot");
+      if (!foot) return;
+      foot.textContent = SYNC.enabled
+        ? "같은 주소(hyunseoyu21.github.io/cheongsol-quiz)를 연 모든 기기가 이 순위표를 함께 써요. 12초마다 자동으로 새로고침돼요."
+        : "이 화면은 이 기기에만 저장돼요. 여러 기기가 함께 쓰는 실시간 순위표는 웹앱 hyunseoyu21.github.io/cheongsol-quiz 에서 동작해요.";
+    }
+
+    // ---------- 새로고침 (서버 + 이 기기 미전송분 합치기) ----------
+    async function refreshHof(opts) {
+      const quiet = !!(opts && opts.quiet);
+      if (hofState.loading) return;
+      hofState.loading = true;
+      const local = loadLocalHof();
+      if (!SYNC.enabled) {
+        hofState.list = mergeHof(local);
+        setHofStatus("local");
+        renderHallOfFame();
+        hofState.loading = false;
+        return;
+      }
+      if (!quiet) setHofStatus("loading");
+      try {
+        const remote = await fetchRemoteHof();
+        const pending = local.filter(r => r.pending);
+        // 이 기기에서 아직 못 올린 기록은 먼저 다시 올려 본다.
+        for (const entry of pending) {
+          const ok = await pushHofEntry(entry);
+          if (ok) markLocalHof(entry.id, { pending: false });
+        }
+        hofState.list = mergeHof(remote, loadLocalHof().filter(r => r.pending));
+        setHofStatus("online", `${hofState.list.length}개 기록`);
+      } catch (e) {
+        hofState.list = mergeHof(local);
+        setHofStatus("offline");
+      }
+      hofState.loading = false;
+      renderHallOfFame();
+    }
+
+    // ---------- 기록 저장 ----------
+    function saveHofEntry(name, replaceLast, rankLabel) {
+      const local = loadLocalHof();
+      const total = state.questions.length;
+
+      // 닉네임을 고쳐 다시 저장하는 경우: 같은 id로 이름만 바꾼다.
+      if (replaceLast && state.lastEntryId) {
+        const idx = local.findIndex(x => String(x.id) === String(state.lastEntryId));
+        if (idx !== -1) {
+          local[idx].name = name || "도전자";
+          saveLocalHof(sortHof(local));
+          const changed = local[idx];
+          hofState.list = mergeHof(hofState.list, [changed]);
+          renderHallOfFame();
+          pushHofEntry(changed).then(ok => {
+            if (ok) { markLocalHof(changed.id, { pending: false }); refreshHof({ quiet: true }); }
+          });
+          return;
+        }
+      }
+
+      const now = Date.now();
+      const entryId = "g" + now + "-" + Math.floor(Math.random() * 1000);
+      state.lastEntryId = entryId;
+      const entry = normalizeHofRow({
+        id: entryId,
+        name: name || "도전자",
+        mode: state.mode === "ladder" ? "단계도전" : state.mode === "sangmoon" ? "상문" : "자유모드",
+        timer: state.timeAttack || 0,
+        score: state.score,
+        detail: `${state.correctCount}/${total}`,
+        rank: rankLabel || "",
+        createdAt: now,
+        pending: true
+      });
+
+      local.push(entry);
+      saveLocalHof(sortHof(local));
+      hofState.list = mergeHof(hofState.list, [entry]);
+      renderHallOfFame();
+
+      if (!SYNC.enabled) { setHofStatus("local"); return; }
+      setHofStatus("saving");
+      pushHofEntry(entry).then(ok => {
+        if (ok) {
+          markLocalHof(entry.id, { pending: false });
+          setHofStatus("online");
+          refreshHof({ quiet: true });
+        } else {
+          setHofStatus("offline");
+        }
+      });
+    }
+
+    // ---------- 순위표 그리기 ----------
     function renderHallOfFame() {
       const list = document.getElementById("hof-list");
-      let hof = [];
-      try { hof = JSON.parse(localStorage.getItem(LS_KEYS.hof) || "[]"); } catch (e) { hof = []; }
-      if (!hof.length) {
+      if (!list) return;
+      const all = hofState.list.length ? hofState.list : mergeHof(loadLocalHof());
+      const limit = hofState.view === "all" ? SYNC.maxN : SYNC.topN;
+      const shown = all.slice(0, limit);
+
+      updateHofMoreButton(all.length);
+
+      if (!shown.length) {
         list.innerHTML = `<div style="font-size:13px; color:var(--text-muted); padding:10px 4px; text-align:center;">아직 등록된 기록이 없어요. 첫 1등에 도전해 보세요!</div>`;
         return;
       }
+
       const medals = ["🥇", "🥈", "🥉"];
-      let rows = hof.map((row, i) => {
+      const rows = shown.map((row, i) => {
         const who = row.name || row.rank || "도전자";
         const modeTag = row.mode === "단계도전" ? "단계"
           : (row.mode === "상문" || row.mode === "상문고 특별") ? "상문"
             : "자유";
+        const dot = row.pending ? `<span title="이 기기에만 저장됨" style="font-size:10px; color:#fca5a5; margin-left:4px;">•</span>` : "";
         return `
           <tr>
             <td class="hof-rank-cell">${medals[i] || (i + 1) + "위"}</td>
-            <td><span style="font-size:11px; padding:2px 6px; border-radius:6px; background:rgba(255,255,255,0.08); color:var(--gold); margin-right:5px;">${modeTag}</span>${who}${row.timer ? `<span style="font-size:10.5px; padding:2px 5px; border-radius:6px; background:rgba(255,209,102,0.2); color:#fde047; margin-left:5px; white-space:nowrap;">⏱️${row.timer}초</span>` : ""}</td>
+            <td><span style="font-size:11px; padding:2px 6px; border-radius:6px; background:rgba(255,255,255,0.08); color:var(--gold); margin-right:5px;">${modeTag}</span>${who}${row.timer ? `<span style="font-size:10.5px; padding:2px 5px; border-radius:6px; background:rgba(255,209,102,0.2); color:#fde047; margin-left:5px; white-space:nowrap;">⏱️${row.timer}초</span>` : ""}${dot}</td>
             <td class="num" style="color:var(--text-muted);">${row.detail}</td>
             <td class="num hof-score-cell">${row.score.toLocaleString()}점</td>
           </tr>
         `;
       }).join("");
+
       list.innerHTML = `
         <table class="hof-table">
           <thead>
@@ -3150,6 +3420,19 @@
           <tbody>${rows}</tbody>
         </table>
       `;
+    }
+
+    function updateHofMoreButton(total) {
+      const btn = document.getElementById("btn-hof-more");
+      if (!btn) return;
+      if (total <= SYNC.topN) {
+        btn.classList.add("hidden");
+        return;
+      }
+      btn.classList.remove("hidden");
+      btn.textContent = hofState.view === "all"
+        ? `상위 ${SYNC.topN}만 보기`
+        : `전체 순위 보기 (${Math.min(total, SYNC.maxN)}개)`;
     }
 
     // =========================
@@ -3339,8 +3622,127 @@
       draw();
     })();
 
-    loadSavedStats();
-  </script>
+    // =========================
+    // ☁️ 공용 순위표 UI (새로고침 · 전체 보기 · 기록 관리)
+    // =========================
+    function initHofUi() {
+      renderHofFoot();
 
+      const more = document.getElementById("btn-hof-more");
+      if (more) {
+        more.onclick = () => {
+          hofState.view = hofState.view === "all" ? "top" : "all";
+          playTone("tick");
+          renderHallOfFame();
+        };
+      }
+
+      const refresh = document.getElementById("btn-hof-refresh");
+      if (refresh) {
+        refresh.onclick = () => {
+          playTone("tick");
+          refreshHof();
+        };
+      }
+
+      const adminBtn = document.getElementById("btn-hof-admin");
+      const adminBody = document.getElementById("hof-admin-body");
+      if (adminBtn && adminBody) {
+        adminBtn.onclick = () => {
+          const hidden = adminBody.classList.toggle("hidden");
+          adminBtn.textContent = hidden ? "⚙️ 기록 관리" : "⚙️ 기록 관리 닫기";
+        };
+      }
+
+      const confirmRow = document.getElementById("hof-confirm-row");
+      const confirmText = document.getElementById("hof-confirm-text");
+      const pin = document.getElementById("hof-pin");
+      const msg = document.getElementById("hof-msg");
+
+      function closeConfirm() {
+        hofState.pendingReset = null;
+        if (confirmRow) confirmRow.classList.add("hidden");
+        if (pin) { pin.classList.add("hidden"); pin.value = ""; }
+        if (msg) msg.textContent = "";
+      }
+
+      const resetLocal = document.getElementById("btn-hof-reset-local");
+      if (resetLocal) {
+        resetLocal.onclick = () => {
+          hofState.pendingReset = "local";
+          if (confirmRow) confirmRow.classList.remove("hidden");
+          if (confirmText) confirmText.textContent = "이 기기에 남은 기록을 지울까요?";
+          if (pin) { pin.classList.add("hidden"); pin.value = ""; }
+          if (msg) msg.textContent = "";
+        };
+      }
+
+      const resetAll = document.getElementById("btn-hof-reset-all");
+      if (resetAll) {
+        if (!SYNC.enabled) {
+          resetAll.classList.add("hidden");
+        } else {
+          resetAll.onclick = () => {
+            hofState.pendingReset = "all";
+            if (confirmRow) confirmRow.classList.remove("hidden");
+            if (confirmText) confirmText.textContent = "정말 모든 기기의 순위표를 지울까요? 관리자 비번";
+            if (pin) { pin.classList.remove("hidden"); pin.value = ""; pin.focus(); }
+            if (msg) msg.textContent = "";
+          };
+        }
+      }
+
+      const cancel = document.getElementById("btn-hof-reset-cancel");
+      if (cancel) cancel.onclick = closeConfirm;
+
+      const go = document.getElementById("btn-hof-reset-go");
+      if (go) {
+        go.onclick = async () => {
+          if (hofState.pendingReset === "local") {
+            saveLocalHof([]);
+            closeConfirm();
+            await refreshHof({ quiet: true });
+            if (msg) msg.textContent = "";
+            return;
+          }
+          if (hofState.pendingReset === "all") {
+            if (!pin || pin.value.trim() !== ADMIN_PIN) {
+              if (msg) msg.textContent = "관리자 비번이 달라요.";
+              return;
+            }
+            if (msg) msg.textContent = "지우는 중…";
+            try {
+              await hofRequest(`${SYNC.base}/${SYNC.path}.json`, { method: "DELETE" });
+              saveLocalHof([]);
+              hofState.list = [];
+              closeConfirm();
+              renderHallOfFame();
+              setHofStatus("online", "0개 기록");
+            } catch (e) {
+              if (msg) msg.textContent = "지우지 못했어요. 잠시 뒤 다시 시도해 주세요.";
+            }
+          }
+        };
+      }
+
+      // 12초마다 자동 새로고침 (명예의 전당 화면이 보이고, 탭이 활성일 때만)
+      if (SYNC.enabled) {
+        setInterval(() => {
+          if (document.hidden) return;
+          const home = document.getElementById("screen-home");
+          if (!home || home.classList.contains("hidden")) return;
+          refreshHof({ quiet: true });
+        }, SYNC.pollMs);
+
+        document.addEventListener("visibilitychange", () => {
+          if (!document.hidden) refreshHof({ quiet: true });
+        });
+      }
+    }
+
+    loadSavedStats();
+    initHofUi();
+    refreshHof();
+  </script>
 </body>
 </html>
