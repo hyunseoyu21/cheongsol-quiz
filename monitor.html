@@ -1049,6 +1049,39 @@
       return idx >= 0 ? idx + 1 : 0;
     }
 
+    // 통과한 단계 수(passedStages, 0~5). 도전자 화면(index.html)과 같은 규칙으로 기존 기록도 되돌린다.
+    // · 새 기록은 저장할 때 passedStages가 함께 온다.
+    // · 기존 기록 호환: passedStages가 없으면 prize>0일 때 정산 단계,
+    //   prize===0일 때 detail의 "❌ N단계 실패"에서 N-1을 되돌린다.
+    function inferPassedStages(row, prize) {
+      if (row && row.passedStages !== undefined && row.passedStages !== null && row.passedStages !== "") {
+        const ps = Number(row.passedStages);
+        if (Number.isFinite(ps) && ps >= 0) return Math.max(0, Math.min(STAGE_PRIZES.length, Math.floor(ps)));
+      }
+      if (prize === null || prize === undefined) return null;
+      if (Number(prize) > 0) {
+        const idx = STAGE_PRIZES.indexOf(Number(prize));
+        return idx >= 0 ? idx + 1 : 0;
+      }
+      const m = String((row && row.detail) || "").match(/(\d+)\s*단계\s*(?:실패|탈락)/);
+      return m ? Math.max(0, Math.min(STAGE_PRIZES.length - 1, Number(m[1]) - 1)) : 0;
+    }
+
+    function passedStagesOfRecord(row) {
+      if (!row) return 0;
+      const prize = row.prize !== null && row.prize !== undefined && row.prize !== "" ? Number(row.prize) : null;
+      return Number(inferPassedStages(row, prize)) || 0;
+    }
+
+    // 기록의 최종 결과 표시(성공 명단 칩 도움말): "3단계 정산" / "4단계 탈락" / "5단계 올클리어"
+    function stageResultLabel(row) {
+      const prize = Number(row && row.prize) || 0;
+      if (prize >= STAGE_PRIZES[STAGE_PRIZES.length - 1]) return `${STAGE_PRIZES.length}단계 올클리어`;
+      if (prize > 0) return `${stageOfRecord(row)}단계 정산`;
+      const passed = passedStagesOfRecord(row);
+      return `${Math.min(passed + 1, STAGE_PRIZES.length)}단계 탈락`;
+    }
+
     async function fetchHof() {
       const res = await fetch(`${CFG.base}/${CFG.hofPath}.json`, { cache: "no-store" });
       if (!res.ok) throw new Error("HTTP " + res.status);
@@ -1071,23 +1104,26 @@
       if (!box) return;
       const byStage = { 1: [], 2: [], 3: [], 4: [], 5: [] };
       hofRows.forEach((row) => {
-        const s = stageOfRecord(row);
-        if (s >= 1 && s <= 5) byStage[s].push(row);
+        // 도전자가 통과한 모든 단계(1~passedStages)의 성공 명단에 이름을 올린다.
+        const passed = passedStagesOfRecord(row);
+        for (let s = 1; s <= passed && s <= 5; s++) byStage[s].push(row);
       });
-      const successCount = hofRows.filter((r) => stageOfRecord(r) > 0).length;
-      const paid = hofRows.reduce((sum, r) => sum + (stageOfRecord(r) > 0 ? Number(r.prize) || 0 : 0), 0);
+      const successCount = hofRows.filter((r) => passedStagesOfRecord(r) > 0).length;
+      const paid = hofRows.reduce((sum, r) => sum + (Number(r.prize) || 0), 0);
       const sum = $("stages-sum");
       if (sum) sum.innerHTML = `도전 <b>${hofRows.length}</b>회 · 성공 <b>${successCount}</b>건 · 총 정산 <b>${prizeText(paid)}</b>`;
 
       box.innerHTML = [5, 4, 3, 2, 1].map((stage) => {
         const rows = byStage[stage];
         const names = [];
+        const labels = {};
         rows.forEach((r) => {
           const n = String(r.name || "").trim() || "도전자";
           if (!names.includes(n)) names.push(n);
+          if (!labels[n]) labels[n] = stageResultLabel(r);
         });
         const chips = names.length
-          ? names.map((n) => `<span class="stage-box-chip">${esc(n)}</span>`).join("")
+          ? names.map((n) => `<span class="stage-box-chip" title="${esc(labels[n])}">${esc(n)}</span>`).join("")
           : `<span class="stage-box-none">아직 없음</span>`;
         return `<div class="stage-box s${stage}">
             <div class="stage-box-head">
@@ -1102,13 +1138,13 @@
       const foot = $("stages-foot");
       if (foot) {
         foot.textContent = hofRows.length
-          ? `실패(0원) 기록은 명단에 넣지 않고 1문제 원샷은 저장하지 않아요 · ${hofFetchedAt ? "최근 갱신 " + timeAgo(hofFetchedAt) : ""}`
+          ? `도전자가 통과한 모든 단계의 성공 명단에 이름이 올라요(예: 3단계까지 통과 후 4단계 탈락 → 1·2·3단계 명단) · 1문제 원샷은 저장하지 않아요 · ${hofFetchedAt ? "최근 갱신 " + timeAgo(hofFetchedAt) : ""}`
           : "아직 5단계 상금 도전 기록이 없어요. 도전자가 결과 화면에 들어오면 여기에 바로 쌓여요.";
       }
     }
 
     function renderIfChangedStages() {
-      const sig = hofRows.map((r) => r.id + ":" + (r.name || "") + ":" + r.prize).join("|");
+      const sig = hofRows.map((r) => r.id + ":" + (r.name || "") + ":" + r.prize + ":" + passedStagesOfRecord(r)).join("|");
       if (sig === stageSig) return;
       stageSig = sig;
       renderStages();
