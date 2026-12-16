@@ -212,7 +212,7 @@
       margin: 0 auto;
       padding: 14px 14px calc(30px + env(safe-area-inset-bottom));
     }
-    .grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start; }
     @media (min-width: 780px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (min-width: 1200px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
@@ -229,22 +229,32 @@
       padding: 16px 16px 15px;
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.38);
     }
-    /* 홀로그램 아크 포인트 */
+    /* 홀로그램 아크 포인트 (참고 위젯의 무지개 빛깔 불꽃 모양) */
+    .card::before,
     .card::after {
       content: "";
       position: absolute;
-      top: -104px; right: -74px;
-      width: 236px; height: 236px;
       pointer-events: none;
-      background: conic-gradient(from 150deg, transparent 0deg, #ff8fb1 28deg, #ffd66b 56deg, #4ade80 86deg, #59c2ff 116deg, #b388ff 148deg, transparent 184deg);
-      filter: blur(16px) saturate(1.3);
-      opacity: 0.42;
-      -webkit-mask-image: radial-gradient(closest-side, transparent 60%, #000 65%, #000 76%, transparent 80%);
-      mask-image: radial-gradient(closest-side, transparent 60%, #000 65%, #000 76%, transparent 80%);
+      background: conic-gradient(from 150deg, transparent 0deg, #ff8fb1 26deg, #ffd66b 52deg, #4ade80 80deg, #59c2ff 108deg, #b388ff 138deg, transparent 178deg);
+      filter: blur(11px) saturate(1.35);
+      -webkit-mask-image: radial-gradient(closest-side, transparent 63%, #000 68%, #000 73%, transparent 79%);
+      mask-image: radial-gradient(closest-side, transparent 63%, #000 68%, #000 73%, transparent 79%);
     }
-    .card.st-answered-ok::after { opacity: 0.5; }
+    .card::before {
+      top: -98px; right: -62px;
+      width: 208px; height: 208px;
+      transform: rotate(-14deg);
+      opacity: 0.52;
+    }
+    .card::after {
+      top: -54px; right: -30px;
+      width: 148px; height: 148px;
+      transform: rotate(26deg);
+      opacity: 0.34;
+    }
+    .card.st-answered-ok::before, .card.st-answered-ok::after { opacity: 0.6; }
     .card.st-stale { opacity: 0.5; }
-    .card.st-stale::after { opacity: 0.2; }
+    .card.st-stale::before, .card.st-stale::after { opacity: 0.16; }
 
     .card-top {
       position: relative;
