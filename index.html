@@ -1440,6 +1440,22 @@
       background: rgba(148, 163, 184, 0.22);
       color: #fca5a5;
     }
+    /* 거처 간 하위 단계: 이름 + 작은 '통과' 태그만 */
+    .stage-chip.is-pass {
+      border-color: rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.05);
+      color: #c6cad6;
+    }
+    .stage-chip.is-pass .chip-name { font-weight: 600; }
+    .stage-chip .chip-pass {
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-muted);
+      letter-spacing: 0.01em;
+    }
     .stage-empty { font-size: 11.5px; color: var(--text-muted); }
     .stage-blank { font-size: 13px; color: var(--text-muted); padding: 12px 6px; text-align: center; line-height: 1.5; }
     .stage-total { margin-top: 9px; font-size: 11.5px; color: var(--text-muted); text-align: center; }
@@ -4854,19 +4870,30 @@
       updateHofMoreButton(all.length);
 
       const byStage = { 1: [], 2: [], 3: [], 4: [], 5: [] };
+      // 같은 이름은 가장 최근 기록 하나로 묶는다.
+      const seenNames = {};
       all.forEach((row) => {
-        // 통과한 모든 단계(1~passedStages)의 성공 명단에 이름을 올린다.
+        const name = String(row.name || "").trim() || "도전자";
+        if (seenNames[name]) return;
+        seenNames[name] = true;
+        // 이름은 통과한 모든 단계(1~passedStages)에 올리되, 결과 배지는 최종 단계에만 붙인다.
+        // · 상금을 받았으면 정산·올클리어한 단계, 중도 탈락이면 마지막으로 통과한 단계.
         const passed = passedStagesOfRecord(row);
-        for (let s = 1; s <= passed && s <= LADDER_STAGES; s++) byStage[s].push(row);
+        const prize = paidAmountOfRow(row);
+        const finalStage = prize > 0 ? stageOfRecord(row) || passed : passed;
+        const person = { name: name, prize: prize, finalStage: finalStage, result: stageResultLabel(row) };
+        for (let s = 1; s <= Math.max(passed, finalStage) && s <= LADDER_STAGES; s++) {
+          byStage[s].push({ stage: s, name: person.name, prize: person.prize, finalStage: person.finalStage, result: person.result });
+        }
       });
 
-      const successCount = all.filter(r => passedStagesOfRecord(r) > 0).length;
+      // 성공 건수는 실제로 상금을 지급한 건수로 통일한다(아래 지급 현황과 같은 기준).
       const paidRows = all.filter(r => paidAmountOfRow(r) > 0);
       const paid = paidRows.reduce((sum, r) => sum + paidAmountOfRow(r), 0);
       const totalEl = document.getElementById("hof-total");
       if (totalEl) {
         totalEl.innerHTML = all.length
-          ? `도전 <strong>${all.length}</strong>회 · 성공 <strong>${successCount}</strong>건 · 💰 총 <strong>${prizeText(paid)}</strong> 지급`
+          ? `도전 <strong>${all.length}</strong>회 · 상금 지급 <strong>${paidRows.length}</strong>건 · 💰 총 <strong>${prizeText(paid)}</strong> 지급`
           : "";
       }
       const paySum = document.getElementById("payout-summary");
@@ -4889,17 +4916,14 @@
       }
 
       list.innerHTML = [5, 4, 3, 2, 1].map((stage) => {
-        const rows = byStage[stage] || [];
-        const people = [];
-        const seen = {};
-        rows.forEach((r) => {
-          const name = String(r.name || "").trim() || "도전자";
-          if (seen[name]) return;
-          seen[name] = true;
-          people.push({ name: name, prize: paidAmountOfRow(r), result: stageResultLabel(r) });
-        });
+        const people = byStage[stage] || [];
         const chips = people.length
           ? people.map((p) => {
+              // 최종 결과 단계가 아니면 이름 + 작은 '통과' 태그만 남긴다.
+              if (p.stage !== p.finalStage) {
+                const passTip = `${p.result} · ${p.stage}단계 통과`;
+                return `<span class="stage-chip is-pass" title="${escHof(passTip)}"><span class="chip-name">${escHof(p.name)}</span><span class="chip-pass">통과</span></span>`;
+              }
               const isPaid = p.prize > 0;
               const payLabel = isPaid ? `${prizeText(p.prize)} 지급` : "0원(탈락)";
               const tip = `${p.result} · ${payLabel}`;
