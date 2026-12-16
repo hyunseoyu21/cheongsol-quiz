@@ -3420,13 +3420,9 @@
       const idx = all.findIndex(r => String(r.id) === String(state.lastEntryId));
       if (idx === -1) { hideResultRank(); return; }
       const total = all.length;
-      const wholeBoard = SYNC.enabled && hofState.online !== false;
-      const scope = wholeBoard ? "전체" : "이 기기";
-      const note = wholeBoard
-        ? (idx === 0 ? `총 ${total}명 중 1등! 🎉` : `총 ${total}명 중`)
-        : (SYNC.enabled ? "서버 연결되면 전체 순위로 갱신돼요" : `이 기기 기록 · 총 ${total}명 중`);
+      const note = idx === 0 ? `총 ${total}명 중 1등! 🎉` : `총 ${total}명 중`;
       el.innerHTML =
-        `<span>🏆 현재 <strong class="ror-num">${scope} ${idx + 1}위</strong>!</span>` +
+        `<span>🏆 현재 <strong class="ror-num">${idx + 1}위</strong>!</span>` +
         `<span class="ror-sub">${note}</span>`;
       el.classList.remove("hidden");
     }
