@@ -234,6 +234,7 @@
     .card::after {
       content: "";
       position: absolute;
+      z-index: 0;
       pointer-events: none;
       background: conic-gradient(from 150deg, transparent 0deg, #ff8fb1 26deg, #ffd66b 52deg, #4ade80 80deg, #59c2ff 108deg, #b388ff 138deg, transparent 178deg);
       filter: blur(11px) saturate(1.35);
@@ -255,6 +256,12 @@
     .card.st-answered-ok::before, .card.st-answered-ok::after { opacity: 0.6; }
     .card.st-stale { opacity: 0.5; }
     .card.st-stale::before, .card.st-stale::after { opacity: 0.16; }
+    /* 카드 내용은 아크 위에 올라간다(점수·버튼이 가려지지 않도록) */
+    .card > * { position: relative; z-index: 1; }
+    @media (max-width: 480px) {
+      .card::before { opacity: 0.4; }
+      .card::after { opacity: 0.24; }
+    }
 
     .card-top {
       position: relative;
