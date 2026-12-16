@@ -1238,6 +1238,41 @@
       border-color: #fee2e2;
       box-shadow: 0 0 24px rgba(239, 68, 68, 0.65);
     }
+    /* 💰 최종 지급 상금 배지: 도전자가 실제로 받는 금액을 한눈에 */
+    .result-payout {
+      display: flex;
+      width: fit-content;
+      max-width: 100%;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 0 auto 10px;
+      padding: 10px 18px;
+      border-radius: 16px;
+      border: 2.5px solid #ffd166;
+      background: linear-gradient(180deg, rgba(255, 209, 102, 0.3), rgba(255, 209, 102, 0.08));
+      color: #fff6d6;
+      font-family: var(--font-pixel);
+      font-size: clamp(17px, 2.2vw + 10px, 23px);
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+      box-shadow: 0 0 24px rgba(255, 209, 102, 0.5), inset 0 0 16px rgba(255, 209, 102, 0.16);
+      word-break: keep-all;
+      animation: payoutPop 0.5s cubic-bezier(0.16, 1.4, 0.4, 1);
+    }
+    .result-payout.zero {
+      border-color: rgba(248, 113, 113, 0.92);
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.3), rgba(127, 29, 29, 0.1));
+      color: #fee2e2;
+      box-shadow: 0 0 20px rgba(239, 68, 68, 0.38), inset 0 0 14px rgba(239, 68, 68, 0.14);
+    }
+    .result-payout.hidden { display: none; }
+    @keyframes payoutPop {
+      0% { opacity: 0; transform: scale(0.55) translateY(6px); }
+      60% { opacity: 1; transform: scale(1.08) translateY(0); }
+      100% { opacity: 1; transform: scale(1); }
+    }
     .result-emoji { font-size: 42px; line-height: 1.1; margin-bottom: 4px; }
     .result-rank { font-family: var(--font-pixel); font-size: 20px; color: var(--gold); margin: 0; }
     .result-score-big {
@@ -1335,6 +1370,7 @@
     .hof-score-cell { font-family: var(--font-mono); font-weight: 700; color: #6ee7b7; white-space: nowrap; }
     .hof-prize { font-family: var(--font-display); font-weight: 900; font-size: 13px; color: var(--text-muted); white-space: nowrap; }
     .hof-prize.won { color: #ffe074; text-shadow: 0 0 10px rgba(255, 209, 102, 0.45); }
+    .hof-prize.zero { color: #fca5a5; font-weight: 800; }
     .hof-detail { white-space: nowrap; }
     .hof-detail-pass { color: #86efac; font-weight: 700; }
     .hof-detail-fail { color: #fca5a5; font-weight: 700; }
@@ -1364,18 +1400,76 @@
     }
     .stage-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
     .stage-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       font-size: 11.5px;
-      padding: 3px 8px;
+      padding: 2px 4px 2px 9px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.08);
+      border: 1px solid transparent;
       color: #e5e7eb;
       white-space: nowrap;
+    }
+    .stage-chip .chip-name { font-weight: 700; }
+    .stage-chip .chip-sep { color: var(--text-muted); font-size: 10px; }
+    .stage-chip .chip-pay {
+      font-size: 10.5px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+    .stage-chip.is-paid {
+      border-color: rgba(255, 209, 102, 0.55);
+      background: rgba(255, 209, 102, 0.13);
+      color: #fff3c4;
+    }
+    .stage-chip.is-paid .chip-pay {
+      background: linear-gradient(135deg, #fff3c4, #f5b301);
+      color: #3b2500;
+      box-shadow: 0 0 10px rgba(255, 209, 102, 0.45);
+    }
+    .stage-chip.is-zero {
+      border-color: rgba(248, 113, 113, 0.38);
+      background: rgba(248, 113, 113, 0.08);
+      color: #e5e7eb;
+    }
+    .stage-chip.is-zero .chip-pay {
+      background: rgba(148, 163, 184, 0.22);
+      color: #fca5a5;
     }
     .stage-empty { font-size: 11.5px; color: var(--text-muted); }
     .stage-blank { font-size: 13px; color: var(--text-muted); padding: 12px 6px; text-align: center; line-height: 1.5; }
     .stage-total { margin-top: 9px; font-size: 11.5px; color: var(--text-muted); text-align: center; }
     .stage-total strong { color: #ffe074; font-family: var(--font-pixel); }
-    .hof-history { margin-top: 9px; max-height: 280px; overflow-y: auto; border-top: 1px dashed rgba(255, 255, 255, 0.13); padding-top: 8px; }
+    .payout-summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px 8px;
+      margin: 0 0 9px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 209, 102, 0.36);
+      background: linear-gradient(180deg, rgba(255, 209, 102, 0.13), rgba(255, 209, 102, 0.03));
+    }
+    .payout-summary.hidden { display: none; }
+    .payout-summary .ps-total { font-size: 12px; font-weight: 800; color: #fff3c4; white-space: nowrap; }
+    .payout-summary .ps-total strong { color: var(--gold); font-family: var(--font-pixel); font-size: 15px; }
+    .payout-summary .ps-list { display: flex; flex-wrap: wrap; gap: 4px; }
+    .payout-summary .ps-chip {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 209, 102, 0.16);
+      border: 1px solid rgba(255, 209, 102, 0.34);
+      color: #ffe9a3;
+      white-space: nowrap;
+    }
+    .hof-history { margin-top: 9px; max-height: 280px; overflow-y: auto; overflow-x: auto; border-top: 1px dashed rgba(255, 255, 255, 0.13); padding-top: 8px; }
     .nick-box { display: flex; gap: 7px; margin-top: 10px; align-items: center; }
     .nick-input {
       flex: 1;
@@ -1746,7 +1840,7 @@
       /* 단계별 성공 명단: 2열, 5단계 카드는 한 줄 전체 */
       .stage-list { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
       .stage-card.stage-5 { grid-column: 1 / -1; }
-      .stage-chip { font-size: 12px; padding: 4px 9px; }
+      .stage-chip { font-size: 12px; padding: 3px 5px 3px 10px; }
       .hof-table { font-size: 12.5px; }
       .hof-table td { padding: 8px 7px; }
     }
@@ -1939,6 +2033,7 @@
             <button type="button" class="btn-ghost" id="btn-hof-refresh">🔄 새로고침</button>
           </div>
         </div>
+        <div class="payout-summary hidden" id="payout-summary"></div>
         <div class="hof-list stage-list" id="hof-list"></div>
         <div class="stage-total" id="hof-total"></div>
         <button type="button" class="btn-ghost hof-more" id="btn-hof-more">📜 실패 포함 전체 도전 이력 보기</button>
@@ -2098,6 +2193,7 @@
     <section id="screen-result" class="panel hidden">
       <div class="result-hero">
         <div class="result-stamp" id="res-stamp"></div>
+        <div class="result-payout hidden" id="res-payout"></div>
         <div class="result-tier-chip hidden" id="res-tier-chip">NICE PLAY</div>
         <div class="result-emoji" id="res-emoji">🎅</div>
         <h2 class="result-rank" id="res-rank">산타의 수제자</h2>
@@ -4281,6 +4377,24 @@
         if (status.pass && status.complete && state.mode === "ladder") hero.classList.add("is-complete");
       }
       if (stamp) stamp.textContent = status.stamp || "";
+      // 💰 최종 지급 상금: 도전자가 실제로 받는 금액(0원이면 전액 몰수)을 크게 표시한다.
+      const payout = document.getElementById("res-payout");
+      if (payout) {
+        payout.classList.remove("hidden", "paid", "zero");
+        if (state.mode === "ladder") {
+          const prize = Number(status.prize) || 0;
+          if (prize > 0) {
+            payout.textContent = `💰 최종 지급 상금: ${prizeText(prize)}`;
+            payout.classList.add("paid");
+          } else {
+            payout.textContent = "💸 최종 지급 상금: 0원 (전액 몰수)";
+            payout.classList.add("zero");
+          }
+        } else {
+          payout.textContent = "";
+          payout.classList.add("hidden");
+        }
+      }
     }
 
     function finishGame() {
@@ -4405,6 +4519,17 @@
       if (!row) return 0;
       const prize = row.prize !== null && row.prize !== undefined && row.prize !== "" ? Number(row.prize) : null;
       return Number(inferPassedStages(row, prize)) || 0;
+    }
+
+    // 기록의 실제 지급액(만원). 0이면 탈락으로 미지급.
+    function paidAmountOfRow(row) {
+      return Math.max(0, Number(row && row.prize) || 0);
+    }
+
+    function escHof(s) {
+      return String(s === null || s === undefined ? "" : s)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
 
     function normalizeHofRow(row) {
@@ -4613,6 +4738,12 @@
       if (hero) hero.classList.remove("is-pass", "is-fail", "is-complete");
       const stamp = document.getElementById("res-stamp");
       if (stamp) stamp.textContent = "";
+      const payout = document.getElementById("res-payout");
+      if (payout) {
+        payout.classList.add("hidden");
+        payout.classList.remove("paid", "zero");
+        payout.textContent = "";
+      }
     }
 
     function renderResultRank() {
@@ -4730,12 +4861,25 @@
       });
 
       const successCount = all.filter(r => passedStagesOfRecord(r) > 0).length;
-      const paid = all.reduce((sum, r) => sum + (Number(r.prize) || 0), 0);
+      const paidRows = all.filter(r => paidAmountOfRow(r) > 0);
+      const paid = paidRows.reduce((sum, r) => sum + paidAmountOfRow(r), 0);
       const totalEl = document.getElementById("hof-total");
       if (totalEl) {
         totalEl.innerHTML = all.length
-          ? `도전 <strong>${all.length}</strong>회 · 성공 <strong>${successCount}</strong>건 · 정산 <strong>${prizeText(paid)}</strong>`
+          ? `도전 <strong>${all.length}</strong>회 · 성공 <strong>${successCount}</strong>건 · 💰 총 <strong>${prizeText(paid)}</strong> 지급`
           : "";
+      }
+      const paySum = document.getElementById("payout-summary");
+      if (paySum) {
+        if (paidRows.length) {
+          paySum.classList.remove("hidden");
+          paySum.innerHTML =
+            `<span class="ps-total">💰 총 <strong>${prizeText(paid)}</strong> 지급</span>` +
+            `<span class="ps-list">${paidRows.map(r => `<span class="ps-chip">${escHof(String(r.name || "").trim() || "도전자")} ${prizeText(paidAmountOfRow(r))}</span>`).join("")}</span>`;
+        } else {
+          paySum.classList.add("hidden");
+          paySum.innerHTML = "";
+        }
       }
 
       if (!all.length) {
@@ -4746,22 +4890,28 @@
 
       list.innerHTML = [5, 4, 3, 2, 1].map((stage) => {
         const rows = byStage[stage] || [];
-        const names = [];
-        const labels = {};
+        const people = [];
+        const seen = {};
         rows.forEach((r) => {
           const name = String(r.name || "").trim() || "도전자";
-          if (!names.includes(name)) names.push(name);
-          if (!labels[name]) labels[name] = stageResultLabel(r);
+          if (seen[name]) return;
+          seen[name] = true;
+          people.push({ name: name, prize: paidAmountOfRow(r), result: stageResultLabel(r) });
         });
-        const chips = names.length
-          ? names.map((n) => `<span class="stage-chip" title="${labels[n]}">${n}</span>`).join("")
+        const chips = people.length
+          ? people.map((p) => {
+              const isPaid = p.prize > 0;
+              const payLabel = isPaid ? `${prizeText(p.prize)} 지급` : "0원(탈락)";
+              const tip = `${p.result} · ${payLabel}`;
+              return `<span class="stage-chip ${isPaid ? "is-paid" : "is-zero"}" title="${escHof(tip)}"><span class="chip-name">${escHof(p.name)}</span><span class="chip-sep">·</span><span class="chip-pay">${payLabel}</span></span>`;
+            }).join("")
           : `<span class="stage-empty">아직 ${stage}단계 성공자가 없어요</span>`;
         return `
           <div class="stage-card stage-${stage}">
             <div class="stage-head">
               <span class="stage-title">${stage}단계 성공</span>
               <span class="stage-prize">${prizeText(LADDER_PRIZES[stage - 1])}</span>
-              <span class="stage-count">${names.length}명</span>
+              <span class="stage-count">${people.length}명</span>
             </div>
             <div class="stage-chips">${chips}</div>
           </div>
@@ -4785,9 +4935,10 @@
         const s = stageOfRecord(row);
         const detail = row.detail || (s > 0 ? `⭕ ${s}단계 성공` : "❌ 실패");
         const detailCls = s > 0 ? " hof-detail-pass" : /^❌/.test(detail) ? " hof-detail-fail" : "";
-        const prizeCell = s > 0
-          ? `<span class="hof-prize won">${prizeText(row.prize)}</span>`
-          : `<span class="hof-prize">0원</span>`;
+        const paidRow = paidAmountOfRow(row) > 0;
+        const prizeCell = paidRow
+          ? `<span class="hof-prize won">💰 ${prizeText(row.prize)} 지급</span>`
+          : `<span class="hof-prize zero">0원 (탈락)</span>`;
         const dot = row.pending ? `<span title="이 기기에만 저장됨" style="font-size:10px; color:#fca5a5; margin-left:4px;">•</span>` : "";
         return `<tr>
             <td>${row.name || "도전자"}${dot}</td>
@@ -4799,7 +4950,7 @@
       box.innerHTML = `
         <table class="hof-table">
           <thead>
-            <tr><th>도전자</th><th class="num">결과</th><th class="num">정산</th><th class="num">시간</th></tr>
+            <tr><th>도전자</th><th class="num">결과</th><th class="num">지급 상금</th><th class="num">시간</th></tr>
           </thead>
           <tbody>${body}</tbody>
         </table>

@@ -507,6 +507,16 @@
     .banner.left { background: rgba(148, 163, 184, 0.12); border: 1px solid rgba(148, 163, 184, 0.35); }
     .banner.left .mark { color: #cbd5e1; font-size: clamp(18px, 1.2vw + 13px, 23px); }
     .banner.left .sub { color: #cbd5e1; }
+    .banner.done .pay-final {
+      font-size: clamp(20px, 1.6vw + 13px, 27px);
+      font-weight: 900;
+      line-height: 1.18;
+      letter-spacing: -0.035em;
+      word-break: keep-all;
+    }
+    .banner.done .pay-final.paid { color: var(--amber); text-shadow: 0 0 14px rgba(255, 209, 102, 0.45); }
+    .banner.done .pay-final.zero { color: var(--coral); }
+    .banner.done.pay-zero { background: rgba(242, 139, 130, 0.12); border: 1px solid rgba(242, 139, 130, 0.42); }
 
     .exp {
       margin: 0;
@@ -633,8 +643,39 @@
     .stage-box-prize { font-size: 11.5px; font-weight: 800; color: var(--amber); }
     .stage-box-num { margin-left: auto; font-size: 11px; font-weight: 800; color: var(--mint); }
     .stage-box-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
-    .stage-box-chip { font-size: 11px; padding: 3px 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.09); color: #e8e9ee; white-space: nowrap; }
+    .stage-box-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11px; padding: 2px 4px 2px 8px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.09); border: 1px solid transparent;
+      color: #e8e9ee; white-space: nowrap;
+    }
+    .stage-box-chip .chip-name { font-weight: 700; }
+    .stage-box-chip .chip-sep { color: var(--dim); font-size: 10px; }
+    .stage-box-chip .chip-pay { font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 999px; line-height: 1.2; letter-spacing: -0.01em; }
+    .stage-box-chip.is-paid { border-color: rgba(255, 209, 102, 0.55); background: rgba(255, 209, 102, 0.14); color: #fff3c4; }
+    .stage-box-chip.is-paid .chip-pay { background: linear-gradient(135deg, #fff3c4, #f5b301); color: #3b2500; box-shadow: 0 0 8px rgba(255, 209, 102, 0.4); }
+    .stage-box-chip.is-zero { border-color: rgba(242, 139, 130, 0.36); background: rgba(242, 139, 130, 0.08); color: #e8e9ee; }
+    .stage-box-chip.is-zero .chip-pay { background: rgba(148, 163, 184, 0.22); color: #fca5a5; }
     .stage-box-none { font-size: 11px; color: var(--dim-2); }
+    /* 💰 지급 현황 요약 바 */
+    .payout-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+      margin-top: 11px; padding: 9px 11px; border-radius: 14px;
+      border: 1px solid rgba(255, 209, 102, 0.4);
+      background: linear-gradient(180deg, rgba(255, 209, 102, 0.14), rgba(255, 209, 102, 0.03));
+    }
+    .payout-bar.is-empty { border-color: var(--line); background: var(--card-soft); }
+    .payout-total { font-size: 13px; font-weight: 800; color: #ffe9b3; white-space: nowrap; }
+    .payout-total b { color: var(--amber); font-size: 17px; font-weight: 900; margin: 0 1px; }
+    .payout-total .pt-sub { font-size: 11px; font-weight: 600; color: var(--dim); margin-left: 5px; }
+    .payout-list { display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 220px; }
+    .payout-chip {
+      font-size: 11.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      background: rgba(255, 209, 102, 0.16); border: 1px solid rgba(255, 209, 102, 0.36);
+      color: #fff3c4; white-space: nowrap;
+    }
+    .payout-chip b { color: var(--amber); font-weight: 900; margin-left: 3px; }
+    .payout-none { font-size: 11.5px; color: var(--dim-2); font-weight: 600; }
     .stages-foot { margin-top: 10px; font-size: 11.5px; color: var(--dim-2); line-height: 1.5; }
 
     /* ---------- 크게 보기 ---------- */
@@ -661,6 +702,7 @@
     #zoom-inner .answer .v { font-size: clamp(19px, 1.5vw + 12px, 26px); }
     #zoom-inner .banner .mark { font-size: clamp(26px, 2vw + 16px, 38px); }
     #zoom-inner .banner .sub { font-size: 15px; }
+    #zoom-inner .banner .pay-final { font-size: clamp(24px, 2vw + 16px, 34px); }
     #zoom-inner .opt { font-size: 15.5px; padding: 10px 12px; }
     #zoom-inner .exp { font-size: 14.5px; }
     #zoom-inner .card-top-right .icon-btn { width: 40px; height: 40px; }
@@ -783,8 +825,9 @@
       <section class="stages" id="stages">
         <div class="stages-head">
           <h2>📋 단계별 성공 명단</h2>
-          <span class="stages-sum" id="stages-sum">도전 <b>0</b>회 · 성공 <b>0</b>건 · 총 정산 <b>0원</b></span>
+          <span class="stages-sum" id="stages-sum">도전 <b>0</b>회 · 성공 <b>0</b>건 · 💰 총 <b>0원</b> 지급</span>
         </div>
+        <div class="payout-bar" id="payout-bar"></div>
         <div class="stage-cards" id="stage-cards"></div>
         <div class="stages-foot" id="stages-foot">아직 5단계 상금 도전 기록이 없어요.</div>
       </section>
@@ -1109,27 +1152,43 @@
         for (let s = 1; s <= passed && s <= 5; s++) byStage[s].push(row);
       });
       const successCount = hofRows.filter((r) => passedStagesOfRecord(r) > 0).length;
-      const paid = hofRows.reduce((sum, r) => sum + (Number(r.prize) || 0), 0);
+      const paidRows = hofRows.filter((r) => (Number(r.prize) || 0) > 0);
+      const paid = paidRows.reduce((sum, r) => sum + (Number(r.prize) || 0), 0);
       const sum = $("stages-sum");
-      if (sum) sum.innerHTML = `도전 <b>${hofRows.length}</b>회 · 성공 <b>${successCount}</b>건 · 총 정산 <b>${prizeText(paid)}</b>`;
+      if (sum) sum.innerHTML = `도전 <b>${hofRows.length}</b>회 · 성공 <b>${successCount}</b>건 · 💰 총 <b>${prizeText(paid)}</b> 지급`;
+
+      const payBar = $("payout-bar");
+      if (payBar) {
+        payBar.classList.toggle("is-empty", paidRows.length === 0);
+        payBar.innerHTML =
+          `<span class="payout-total">💰 총 <b>${prizeText(paid)}</b> 지급${paidRows.length ? `<span class="pt-sub">지급 완료 ${paidRows.length}건</span>` : ""}</span>` +
+          (paidRows.length
+            ? `<span class="payout-list">${paidRows.map((r) => `<span class="payout-chip">${esc(String(r.name || "").trim() || "도전자")}<b>${prizeText(Number(r.prize) || 0)}</b></span>`).join("")}</span>`
+            : `<span class="payout-none">아직 상금을 지급한 도전자가 없어요</span>`);
+      }
 
       box.innerHTML = [5, 4, 3, 2, 1].map((stage) => {
         const rows = byStage[stage];
-        const names = [];
-        const labels = {};
+        const people = [];
+        const seen = {};
         rows.forEach((r) => {
           const n = String(r.name || "").trim() || "도전자";
-          if (!names.includes(n)) names.push(n);
-          if (!labels[n]) labels[n] = stageResultLabel(r);
+          if (seen[n]) return;
+          seen[n] = true;
+          people.push({ name: n, prize: Number(r.prize) || 0, result: stageResultLabel(r) });
         });
-        const chips = names.length
-          ? names.map((n) => `<span class="stage-box-chip" title="${esc(labels[n])}">${esc(n)}</span>`).join("")
+        const chips = people.length
+          ? people.map((p) => {
+              const isPaid = p.prize > 0;
+              const payLabel = isPaid ? `${prizeText(p.prize)} 지급` : "0원(탈락)";
+              return `<span class="stage-box-chip ${isPaid ? "is-paid" : "is-zero"}" title="${esc(`${p.result} · ${payLabel}`)}"><span class="chip-name">${esc(p.name)}</span><span class="chip-sep">·</span><span class="chip-pay">${payLabel}</span></span>`;
+            }).join("")
           : `<span class="stage-box-none">아직 없음</span>`;
         return `<div class="stage-box s${stage}">
             <div class="stage-box-head">
               <span class="stage-box-title">${stage}단계 성공</span>
               <span class="stage-box-prize">${prizeText(STAGE_PRIZES[stage - 1])}</span>
-              <span class="stage-box-num">${names.length}명</span>
+              <span class="stage-box-num">${people.length}명</span>
             </div>
             <div class="stage-box-chips">${chips}</div>
           </div>`;
@@ -1138,7 +1197,7 @@
       const foot = $("stages-foot");
       if (foot) {
         foot.textContent = hofRows.length
-          ? `도전자가 통과한 모든 단계의 성공 명단에 이름이 올라요(예: 3단계까지 통과 후 4단계 탈락 → 1·2·3단계 명단) · 1문제 원샷은 저장하지 않아요 · ${hofFetchedAt ? "최근 갱신 " + timeAgo(hofFetchedAt) : ""}`
+          ? `칩 배지 = 실제 지급 상금(정산·올클리어는 N만원 지급, 중도 탈락은 0원) · 도전자가 통과한 모든 단계의 성공 명단에 이름이 올라요 · 1문제 원샷은 저장하지 않아요 · ${hofFetchedAt ? "최근 갱신 " + timeAgo(hofFetchedAt) : ""}`
           : "아직 5단계 상금 도전 기록이 없어요. 도전자가 결과 화면에 들어오면 여기에 바로 쌓여요.";
       }
     }
@@ -1277,6 +1336,14 @@
         const scoreLine = isPrize
           ? `최종 <b>${prizeText(finalPrize)}</b> · 정답 ${row.correctCount || 0}/${row.totalQ || 0}`
           : `최종 <b>${Number(row.score || 0).toLocaleString()}점</b> · 정답 ${row.correctCount || 0}/${row.totalQ || 0}`;
+        if (isPrize) {
+          const paid = finalPrize > 0;
+          return `<div class="banner done${paid ? "" : " pay-zero"}">
+            <span class="mark">완료</span>
+            <span class="pay-final ${paid ? "paid" : "zero"}">${paid ? `💰 지급 상금: ${prizeText(finalPrize)}` : "💸 지급 상금: 0원 (탈락)"}</span>
+            <span class="sub">${scoreLine}</span>
+          </div>`;
+        }
         return `<div class="banner done">
           <span class="mark">완료</span>
           <span class="sub">${scoreLine}</span>
