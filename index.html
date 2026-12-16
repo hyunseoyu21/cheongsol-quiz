@@ -112,6 +112,9 @@
       pointer-events: none;
       z-index: 0;
       opacity: 0.85;
+      will-change: transform;
+      transform: translateZ(0);
+      contain: strict;
     }
 
     .garland-bar {
@@ -122,12 +125,12 @@
       line-height: 0;
     }
     .garland-bar svg { width: 100%; height: 26px; display: block; }
-    .bulb { animation: twinkle 1.6s infinite ease-in-out; }
+    .bulb { filter: drop-shadow(0 0 7px currentColor); animation: twinkle 1.6s infinite ease-in-out; }
     .bulb:nth-child(odd) { animation-delay: 0.4s; }
     .bulb:nth-child(3n) { animation-delay: 0.85s; }
     @keyframes twinkle {
-      0%, 100% { opacity: 1; filter: drop-shadow(0 0 7px currentColor); }
-      50% { opacity: 0.35; filter: none; }
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
     }
 
     /* Side Fairy Lights */
@@ -143,13 +146,13 @@
     .side-lights.left { left: 0; }
     .side-lights.right { right: 0; transform: scaleX(-1); }
     .side-lights svg { width: 100%; height: 100%; display: block; }
-    .side-bulb { animation: sideGlow 2.0s infinite ease-in-out; }
+    .side-bulb { filter: drop-shadow(0 0 8px currentColor); animation: sideGlow 2.0s infinite ease-in-out; }
     .side-bulb:nth-child(2n) { animation-delay: 0.5s; }
     .side-bulb:nth-child(3n) { animation-delay: 1.0s; }
     .side-bulb:nth-child(5n) { animation-delay: 1.5s; }
     @keyframes sideGlow {
-      0%, 100% { opacity: 1; filter: drop-shadow(0 0 9px currentColor); }
-      50% { opacity: 0.28; filter: drop-shadow(0 0 2px currentColor); }
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.32; }
     }
 
     .app-shell {
@@ -586,8 +589,7 @@
     .pin-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(5, 7, 16, 0.78);
-      backdrop-filter: blur(5px);
+      background: rgba(5, 7, 16, 0.9);
       z-index: 9999;
       display: grid;
       place-items: center;
@@ -681,19 +683,24 @@
       background: linear-gradient(135deg, #fde047 0%, #fbbf24 55%, #f59e0b 100%);
       color: #3b1503;
       border: 2.5px solid #fef3c7;
-      box-shadow: 0 0 20px rgba(250, 204, 21, 0.5), 0 4px 0 #92400e;
+      box-shadow: 0 0 26px rgba(250, 204, 21, 0.62), 0 4px 0 #92400e;
       font-family: var(--font-pixel);
       font-size: 12.5px;
       font-weight: 900;
       line-height: 1.35;
       letter-spacing: 0.2px;
       text-align: center;
-      animation: doubleBannerPulse 1.5s ease-in-out infinite;
     }
-    .double-event-banner .deb-bolt { font-size: 15px; line-height: 1; }
-    @keyframes doubleBannerPulse {
-      0%, 100% { box-shadow: 0 0 16px rgba(250, 204, 21, 0.42), 0 4px 0 #92400e; }
-      50% { box-shadow: 0 0 32px rgba(250, 204, 21, 0.85), 0 4px 0 #92400e; }
+    /* 무한 box-shadow 펄스 제거 → 번개 이모지만 transform 으로 (리페인트 없음) */
+    .double-event-banner .deb-bolt {
+      display: inline-block;
+      font-size: 15px;
+      line-height: 1;
+      animation: boltPulse 1.5s ease-in-out infinite;
+    }
+    @keyframes boltPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.18); }
     }
 
     .special-banner-card {
@@ -1067,16 +1074,12 @@
     .timer-bar.is-danger {
       border-color: var(--red);
       background: rgba(239, 35, 60, 0.16);
-      animation: timerPulse 0.72s ease-in-out infinite;
+      box-shadow: 0 0 16px rgba(239, 35, 60, 0.55);
     }
     .timer-bar.is-danger .timer-label,
     .timer-bar.is-danger .timer-sec strong,
     .timer-bar.is-danger .timer-unit { color: #ff8b9b; }
     .timer-bar.is-danger .timer-fill { background: linear-gradient(90deg, #ff3b53, #ffb3bf); }
-    @keyframes timerPulse {
-      0%, 100% { box-shadow: 0 0 0 rgba(239, 35, 60, 0); }
-      50% { box-shadow: 0 0 18px rgba(239, 35, 60, 0.65); }
-    }
     .meta-tag.meta-timer { background: rgba(255, 209, 102, 0.22); color: #fde047; }
 
     /* RESULT SCREEN */
@@ -1420,7 +1423,7 @@
     }
     @keyframes chipPulse {
       0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.06); box-shadow: 0 0 34px rgba(255, 209, 102, 1), 0 4px 0 #92400e; }
+      50% { transform: scale(1.06); }
     }
     .result-emoji.badge-pop { animation: badgePop 0.8s cubic-bezier(0.16, 1.5, 0.4, 1); }
     .result-rank.badge-pop { display: inline-block; animation: badgePop 0.8s cubic-bezier(0.16, 1.5, 0.4, 1) 0.06s both; }
@@ -1446,10 +1449,8 @@
       padding: 7px;
       border-radius: 13px;
       border: 2px solid var(--gold);
-      background: rgba(11, 12, 24, 0.94);
+      background: rgba(5, 7, 16, 0.92);
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6), 0 0 24px rgba(255, 209, 102, 0.16);
-      -webkit-backdrop-filter: blur(8px);
-      backdrop-filter: blur(8px);
     }
     .btn-next-challenger {
       border: 2px solid #fff3c4;
@@ -1462,13 +1463,14 @@
       font-weight: 800;
       line-height: 1.3;
       cursor: pointer;
-      box-shadow: 0 4px 0 #780016;
+      box-shadow: 0 4px 0 #780016, 0 0 16px rgba(255, 209, 102, 0.45);
       animation: startPulse 1.9s ease-in-out infinite;
+      will-change: transform;
     }
-    .btn-next-challenger:active { transform: translateY(3px); box-shadow: 0 1px 0 #780016; }
+    .btn-next-challenger:active { animation: none; transform: translateY(3px); box-shadow: 0 1px 0 #780016; }
     @keyframes startPulse {
-      0%, 100% { box-shadow: 0 4px 0 #780016, 0 0 0 rgba(255, 209, 102, 0); }
-      50% { box-shadow: 0 4px 0 #780016, 0 0 18px rgba(255, 209, 102, 0.6); }
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
     }
     .btn-replay-inline {
       border: 2px solid rgba(255, 209, 102, 0.45);
@@ -2203,7 +2205,6 @@
     let state = {
       mode: "custom",
       selectedTopics: Object.keys(TOPICS),
-      ladderTopic: "all",
       selectedLevels: [1, 2, 3, 4, 5],
       questionCount: 10,
       soundOn: true,
@@ -2418,7 +2419,7 @@
 
     function fxResize() {
       if (!fxCanvas || !fxCtx) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const w = window.innerWidth, h = window.innerHeight;
       fxCanvas.width = Math.round(w * dpr);
       fxCanvas.height = Math.round(h * dpr);
@@ -2486,7 +2487,7 @@
     function fxConfetti(opt) {
       if (!fxCtx) return;
       const o = opt || {};
-      const count = o.count || 70;
+      const count = o.count || 48;
       const colors = o.colors || FX_COLORS;
       const power = o.power || 1;
       const ox = (o.x === undefined ? 0.5 : o.x) * window.innerWidth;
@@ -2509,7 +2510,7 @@
           decay: 0.0072 + Math.random() * 0.0055
         });
       }
-      if (fxParticles.length > 340) fxParticles = fxParticles.slice(-340);
+      if (fxParticles.length > 240) fxParticles = fxParticles.slice(-240);
       if (!fxRaf) { fxLast = 0; fxRaf = requestAnimationFrame(fxTick); }
     }
 
@@ -2570,9 +2571,9 @@
         void header.offsetWidth;
         header.classList.add("powered");
       }
-      setTimeout(() => fxConfetti({ count: 80, colors: FX_GOLD, gold: true, power: 1.3, y: 0.34 }), 90);
-      setTimeout(() => fxConfetti({ count: 55, colors: FX_GOLD, gold: true, power: 1.1, x: 0.2, y: 0.55 }), 300);
-      setTimeout(() => fxConfetti({ count: 55, colors: FX_GOLD, gold: true, power: 1.1, x: 0.8, y: 0.55 }), 380);
+      setTimeout(() => fxConfetti({ count: 55, colors: FX_GOLD, gold: true, power: 1.3, y: 0.34 }), 90);
+      setTimeout(() => fxConfetti({ count: 36, colors: FX_GOLD, gold: true, power: 1.1, x: 0.2, y: 0.55 }), 300);
+      setTimeout(() => fxConfetti({ count: 36, colors: FX_GOLD, gold: true, power: 1.1, x: 0.8, y: 0.55 }), 380);
     }
 
     // 정답률·점수로 결과 단계 결정 (jackpot > high > mid > low)
@@ -2629,28 +2630,28 @@
       const t = info.tier;
       if (t === "low") return;                       // 낮은 점수: 차분한 카드
       if (t === "mid") {                             // 40~59%: 가벼운 축하
-        setTimeout(() => fxConfetti({ count: 34, power: 0.85, y: 0.36 }), 180);
-        setTimeout(() => fxConfetti({ count: 26, power: 0.8, x: 0.2, y: 0.6 }), 430);
-        setTimeout(() => fxConfetti({ count: 26, power: 0.8, x: 0.8, y: 0.6 }), 480);
+        setTimeout(() => fxConfetti({ count: 22, power: 0.85, y: 0.36 }), 180);
+        setTimeout(() => fxConfetti({ count: 18, power: 0.8, x: 0.2, y: 0.6 }), 430);
+        setTimeout(() => fxConfetti({ count: 18, power: 0.8, x: 0.8, y: 0.6 }), 480);
         return;
       }
       // 60~79% : 삼방향 색종이 + 점수 카운트업
-      setTimeout(() => fxConfetti({ count: 70, power: 1.1, y: 0.32 }), 150);
-      setTimeout(() => fxConfetti({ count: 55, power: 1.0, x: 0.16, y: 0.62 }), 410);
-      setTimeout(() => fxConfetti({ count: 55, power: 1.0, x: 0.84, y: 0.62 }), 460);
+      setTimeout(() => fxConfetti({ count: 48, power: 1.1, y: 0.32 }), 150);
+      setTimeout(() => fxConfetti({ count: 36, power: 1.0, x: 0.16, y: 0.62 }), 410);
+      setTimeout(() => fxConfetti({ count: 36, power: 1.0, x: 0.84, y: 0.62 }), 460);
       if (t !== "jackpot") return;
 
       // 80% 이상 / 4,000점 이상 : 금빛 섬광 + 잭팟 배너 + 여러 차례 금빛 폭죽
       flashSurge("gold", 1600);
       setTimeout(() => burstBanner("JACKPOT!", "SCORE " + state.score.toLocaleString() + " PTS"), 220);
-      setTimeout(() => fxConfetti({ count: 120, colors: FX_GOLD, gold: true, power: 1.4, y: 0.28 }), 640);
-      setTimeout(() => fxConfetti({ count: 90, colors: FX_GOLD, gold: true, power: 1.25, x: 0.26, y: 0.58 }), 1020);
-      setTimeout(() => fxConfetti({ count: 90, colors: FX_GOLD, gold: true, power: 1.25, x: 0.74, y: 0.58 }), 1100);
+      setTimeout(() => fxConfetti({ count: 80, colors: FX_GOLD, gold: true, power: 1.4, y: 0.28 }), 640);
+      setTimeout(() => fxConfetti({ count: 60, colors: FX_GOLD, gold: true, power: 1.25, x: 0.26, y: 0.58 }), 1020);
+      setTimeout(() => fxConfetti({ count: 60, colors: FX_GOLD, gold: true, power: 1.25, x: 0.74, y: 0.58 }), 1100);
       if (info.ultra) {
         // 100% 또는 6,000점 이상 : 한 번 더 크게
         setTimeout(() => burstBanner("PERFECT!", "ALL CLEAR · 100%"), 1500);
-        setTimeout(() => fxConfetti({ count: 170, colors: FX_GOLD, gold: true, power: 1.55, y: 0.5 }), 1600);
-        setTimeout(() => fxConfetti({ count: 110, power: 1.3, y: 0.42 }), 2000);
+        setTimeout(() => fxConfetti({ count: 120, colors: FX_GOLD, gold: true, power: 1.55, y: 0.5 }), 1600);
+        setTimeout(() => fxConfetti({ count: 75, power: 1.3, y: 0.42 }), 2000);
         setTimeout(() => flashSurge("gold", 1200), 1520);
       }
     }
@@ -2704,7 +2705,6 @@
     function openConfig(mode) {
       state.mode = mode;
       state.selectedTopics = [];
-      state.ladderTopic = null;
       state.selectedLevels = [];
       state.questionCount = null;
       state.ladderCount = null;
@@ -2733,6 +2733,7 @@
     function renderConfigControls() {
       const isCustom = state.mode === "custom";
       const isSangmoon = state.mode === "sangmoon";
+      const isLadderMode = !isCustom && !isSangmoon;
       document.getElementById("config-mode-title").textContent = isSangmoon
         ? "🏫 상문고 특별 퀴즈 설정"
         : isCustom
@@ -2744,41 +2745,32 @@
       document.getElementById("topic-chips").closest(".config-block").classList.toggle("hidden", isSangmoon);
       document.getElementById("topic-hint").innerHTML = isCustom
         ? '1개 이상 선택 · <strong style="color:#7ef2b0;">📈 경제·금융 문제 점수 1.5배!</strong>'
-        : '1개 선택 · <strong style="color:#7ef2b0;">Lv.3·4·5 중 2개는 무조건 📈 경제!</strong>';
+        : '1개 이상 선택 · <strong style="color:#7ef2b0;">고른 주제에서 단계별로 출제!</strong>';
 
       // Topics
       const topicWrap = document.getElementById("topic-chips");
       topicWrap.innerHTML = "";
-      if (!isCustom) {
-        topicWrap.appendChild(
-          makeTile("🎲", "전체 랜덤", "8개 테마 믹스", state.ladderTopic === "all", () => {
-            state.ladderTopic = state.ladderTopic === "all" ? null : "all";
-            renderConfigControls();
-          })
-        );
-      } else {
-        const allSel = state.selectedTopics.length === Object.keys(TOPICS).length;
-        topicWrap.appendChild(
-          makeTile("🎲", "전체 선택", "8개 테마 모두", allSel, () => {
-            state.selectedTopics = allSel ? [] : Object.keys(TOPICS);
-            renderConfigControls();
-          })
-        );
-      }
+      // 자유 모드·단계별 도전 모드 모두 주제를 여러 개 고를 수 있다.
+      const allSel = state.selectedTopics.length === Object.keys(TOPICS).length;
+      topicWrap.appendChild(
+        makeTile("🎲", "전체 선택", "8개 테마 모두", allSel, () => {
+          state.selectedTopics = allSel ? [] : Object.keys(TOPICS);
+          renderConfigControls();
+        })
+      );
 
       Object.entries(TOPICS).forEach(([key, info]) => {
-        const isSel = isCustom ? state.selectedTopics.includes(key) : state.ladderTopic === key;
+        const isSel = state.selectedTopics.includes(key);
         const cnt = QUIZ_BANK.filter(q => q.t === key).length;
+        const subText = (isCustom && key === "economy")
+          ? `${cnt}문제 · 1.5배!`
+          : (isLadderMode && key === "economy") ? `${cnt}문제 · 단계 고정!` : `${cnt}문제`;
         topicWrap.appendChild(
-          makeTile(info.emoji, info.label, (isCustom && key === "economy") ? `${cnt}문제 · 1.5배!` : `${cnt}문제`, isSel, () => {
-            if (isCustom) {
-              if (state.selectedTopics.includes(key)) {
-                state.selectedTopics = state.selectedTopics.filter(t => t !== key);
-              } else {
-                state.selectedTopics.push(key);
-              }
+          makeTile(info.emoji, info.label, subText, isSel, () => {
+            if (state.selectedTopics.includes(key)) {
+              state.selectedTopics = state.selectedTopics.filter(t => t !== key);
             } else {
-              state.ladderTopic = state.ladderTopic === key ? null : key;
+              state.selectedTopics.push(key);
             }
             renderConfigControls();
           })
@@ -2911,9 +2903,9 @@
           startBtn.textContent = `🏫 READY! 상문고 ${state.sangmoonCount}문제 시작 ▶`;
         }
       } else {
-        if (!state.ladderTopic) {
+        if (state.selectedTopics.length === 0) {
           startBtn.disabled = true;
-          startBtn.textContent = "🎯 도전할 주제를 골라 주세요!";
+          startBtn.textContent = "🎯 도전할 주제를 1개 이상 골라 주세요!";
         } else if (!state.ladderCount) {
           startBtn.disabled = true;
           startBtn.textContent = "🔢 단계별 문제 수를 골라 주세요!";
@@ -2953,13 +2945,23 @@
         const pool = shuffle(getFilteredPool());
         chosen = pool.slice(0, Math.min(state.questionCount, pool.length));
       } else {
-        const perLevel = Math.max(1, (state.ladderCount || 5) / 5);
-        state.econLevels = shuffle([3, 4, 5]).slice(0, 2).sort((a, b) => a - b);
+        // 단계별 도전: 고른 주제(여러 개 가능)에서 Lv.1~5 를 단계당 perLevel 문제씩 뽑는다.
+        const perLevel = Math.max(1, Math.round((state.ladderCount || 5) / 5));
+        const picks = state.selectedTopics.length ? state.selectedTopics : Object.keys(TOPICS);
+        // 📈 경제를 골랐을 때만 Lv.3·4·5 중 2개 단계를 경제 문제로 고정한다.
+        state.econLevels = picks.includes("economy")
+          ? shuffle([3, 4, 5]).slice(0, 2).sort((a, b) => a - b)
+          : [];
         for (let lv = 1; lv <= 5; lv++) {
           const forceEcon = state.econLevels.includes(lv);
-          const candidates = shuffle(QUIZ_BANK.filter(q =>
-            q.l === lv && (forceEcon ? q.t === "economy" : (state.ladderTopic === "all" || q.t === state.ladderTopic))
+          let candidates = shuffle(QUIZ_BANK.filter(q =>
+            q.l === lv && picks.includes(q.t) && (!forceEcon || q.t === "economy")
           ));
+          if (candidates.length < perLevel) {
+            // 고른 주제에 그 단계 문제가 모자라면 같은 단계의 다른 주제로 채운다.
+            const fillers = QUIZ_BANK.filter(q => q.l === lv && !picks.includes(q.t));
+            candidates = candidates.concat(shuffle(fillers));
+          }
           chosen.push(...candidates.slice(0, perLevel));
         }
       }
@@ -3137,7 +3139,7 @@
           const hitBtn = document.querySelectorAll("#quiz-options .option-btn")[q.a];
           const r = hitBtn ? hitBtn.getBoundingClientRect() : null;
           fxConfetti({
-            count: state.combo >= 5 ? 54 : 34,
+            count: state.combo >= 5 ? 32 : 22,
             power: 0.75,
             x: r ? (r.left + r.width / 2) / window.innerWidth : 0.5,
             y: r ? (r.top + r.height / 2) / window.innerHeight : 0.5
@@ -3548,14 +3550,27 @@
     // =========================
     let coinCredits = 0;
     function insertCoin(onDone) {
+      if (onDone) {
+        // 모드 선택: 동전 연출을 360ms 기다리지 않고 곧바로 설정 화면으로 넘어간다.
+        // (연달아 두 번 눌려도 설정 화면은 한 번만 열린다)
+        if (insertCoin._navLock) return;
+        insertCoin._navLock = true;
+        setTimeout(() => { insertCoin._navLock = false; }, 400);
+        playSound("coin");
+        coinCredits += 1;
+        document.getElementById("coin-credit-text").textContent = `CREDIT ${coinCredits}`;
+        onDone();
+        return;
+      }
       playSound("coin");
       coinCredits += 1;
       document.getElementById("coin-credit-text").textContent = `CREDIT ${coinCredits}`;
+      // 동전 슬롯 자체를 눌렀을 때만 슬롯 연출 (강제 리플로우 없이 다음 프레임에 재생)
       const slot = document.getElementById("btn-coin-slot");
-      slot.classList.remove("inserted");
-      void slot.offsetWidth;
-      slot.classList.add("inserted");
-      if (onDone) setTimeout(onDone, 360);
+      if (slot) {
+        slot.classList.remove("inserted");
+        requestAnimationFrame(() => requestAnimationFrame(() => slot.classList.add("inserted")));
+      }
     }
 
     // Admin 2X Event Switch (PIN: 1219)
@@ -3707,7 +3722,7 @@
       const MAX_PILE = 28;
       let pile = new Float32Array(BINS).fill(2);
 
-      const flakes = Array.from({ length: 58 }, () => ({
+      const flakes = Array.from({ length: 30 }, () => ({
         x: Math.random(), y: Math.random(),
         r: 1.2 + Math.random() * 2.5,
         s: 0.45 + Math.random() * 1.0,
@@ -3718,7 +3733,16 @@
       window.addEventListener("resize", resize);
       resize();
 
-      function draw() {
+      let lastDraw = 0;
+      function draw(now) {
+        if (typeof now !== "number") now = performance.now();
+        // 약 30fps 로 제한하고, 탭이 가려져 있으면 그리지 않는다 (배터리·발열 절약)
+        if (document.hidden || now - lastDraw < 32) {
+          lastDraw = now;
+          requestAnimationFrame(draw);
+          return;
+        }
+        lastDraw = now;
         ctx.clearRect(0, 0, w, h);
 
         // Draw accumulated snow at the bottom
@@ -3765,7 +3789,7 @@
         ctx.fill();
         requestAnimationFrame(draw);
       }
-      draw();
+      requestAnimationFrame(draw);
     })();
 
     // =========================
