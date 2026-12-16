@@ -4514,7 +4514,7 @@
     }
 
     // 통과한 단계 수(passedStages, 0~5). 상금 도전에서 도전자가 몇 단계까지 성공했는지 보관한다.
-    // · 새 기록: 저장할 때 state.correctCount를 그대로 넣는다(1~passedStages 모든 단계 성공 명단에 이름을 올림).
+    // · 새 기록: 저장할 때 state.correctCount를 그대로 넣는다(성공 명단에는 이 값으로 정해진 최종 단계 한 곳에만 이름을 올림).
     // · 기존 기록 호환: passedStages가 없으면 prize>0일 때 정산 단계, prize===0일 때
     //   detail의 "❌ N단계 실패"에서 N-1을 되돌린다.
     function inferPassedStages(row, prize) {
@@ -4671,7 +4671,7 @@
       const foot = document.getElementById("hof-foot");
       if (!foot) return;
       foot.textContent = SYNC.enabled
-        ? "같은 주소(hyunseoyu21.github.io/cheongsol-quiz)를 연 모든 기기가 이 명단을 함께 써요. 5단계 상금 도전에서 통과한 모든 단계(1~N단계)의 성공 명단에 이름을 올리고, 상금·탈락 배지는 최종 단계에만 붙어요. 12초마다 자동으로 새로고침돼요."
+        ? "같은 주소(hyunseoyu21.github.io/cheongsol-quiz)를 연 모든 기기가 이 명단을 함께 써요. 5단계 상금 도전에서 도전자당 최종 성공·정산한 단계 한 곳에만 이름이 올라가요. 12초마다 자동으로 새로고침돼요."
         : "이 화면은 이 기기에만 저장돼요. 여러 기기가 함께 쓰는 단계별 성공 명단은 웹앱 hyunseoyu21.github.io/cheongsol-quiz 에서 동작해요.";
     }
 
@@ -4876,14 +4876,14 @@
         const name = String(row.name || "").trim() || "도전자";
         if (seenNames[name]) return;
         seenNames[name] = true;
-        // 이름은 통과한 모든 단계(1~passedStages)에 올리되, 결과 배지는 최종 단계에만 붙인다.
+        // 도전자당 최종 도달·정산한 단계 한 곳에만 이름을 올린다.
         // · 상금을 받았으면 정산·올클리어한 단계, 중도 탈락이면 마지막으로 통과한 단계.
+        // · 어느 단계도 통과하지 못했으면(0) 어느 명단에도 넣지 않는다.
         const passed = passedStagesOfRecord(row);
         const prize = paidAmountOfRow(row);
-        const finalStage = prize > 0 ? stageOfRecord(row) || passed : passed;
-        const person = { name: name, prize: prize, finalStage: finalStage, result: stageResultLabel(row) };
-        for (let s = 1; s <= Math.max(passed, finalStage) && s <= LADDER_STAGES; s++) {
-          byStage[s].push({ stage: s, name: person.name, prize: person.prize, finalStage: person.finalStage, result: person.result });
+        const targetStage = prize > 0 ? stageOfRecord(row) || passed : passed;
+        if (targetStage >= 1 && targetStage <= LADDER_STAGES) {
+          byStage[targetStage].push({ name: name, prize: prize, result: stageResultLabel(row) });
         }
       });
 
@@ -4919,11 +4919,7 @@
         const people = byStage[stage] || [];
         const chips = people.length
           ? people.map((p) => {
-              // 최종 결과 단계가 아니면 이름 + 작은 '통과' 태그만 남긴다.
-              if (p.stage !== p.finalStage) {
-                const passTip = `${p.result} · ${p.stage}단계 통과`;
-                return `<span class="stage-chip is-pass" title="${escHof(passTip)}"><span class="chip-name">${escHof(p.name)}</span><span class="chip-pass">통과</span></span>`;
-              }
+              // 이름은 최종 단계 한 곳에만 올라가므로 칩에는 최종 결과 배지만 붙인다.
               const isPaid = p.prize > 0;
               const payLabel = isPaid ? `${prizeText(p.prize)} 지급` : "0원(탈락)";
               const tip = `${p.result} · ${payLabel}`;

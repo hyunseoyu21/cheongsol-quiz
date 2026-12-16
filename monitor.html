@@ -1156,14 +1156,14 @@
         const name = String(row.name || "").trim() || "도전자";
         if (seenNames[name]) return;
         seenNames[name] = true;
-        // 이름은 통과한 모든 단계(1~passedStages)에 올리되, 결과 배지는 최종 단계에만 붙인다.
+        // 도전자당 최종 도달·정산한 단계 한 곳에만 이름을 올린다.
         // · 상금을 받았으면 정산·올클리어한 단계, 중도 탈락이면 마지막으로 통과한 단계.
+        // · 어느 단계도 통과하지 못했으면(0) 어느 명단에도 넣지 않는다.
         const passed = passedStagesOfRecord(row);
         const prize = Number(row.prize) || 0;
-        const finalStage = prize > 0 ? stageOfRecord(row) || passed : passed;
-        const person = { name, prize, finalStage, result: stageResultLabel(row) };
-        for (let s = 1; s <= Math.max(passed, finalStage) && s <= 5; s++) {
-          byStage[s].push({ stage: s, name: person.name, prize: person.prize, finalStage: person.finalStage, result: person.result });
+        const targetStage = prize > 0 ? stageOfRecord(row) || passed : passed;
+        if (targetStage >= 1 && targetStage <= 5) {
+          byStage[targetStage].push({ name, prize, result: stageResultLabel(row) });
         }
       });
       // 성공 건수는 실제로 상금을 지급한 건수로 통일한다(아래 지급 현황 바와 같은 기준).
@@ -1186,10 +1186,7 @@
         const people = byStage[stage];
         const chips = people.length
           ? people.map((p) => {
-              // 최종 결과 단계가 아니면 이름 + 작은 '통과' 태그만 남긴다.
-              if (p.stage !== p.finalStage) {
-                return `<span class="stage-box-chip is-pass" title="${esc(`${p.result} · ${p.stage}단계 통과`)}"><span class="chip-name">${esc(p.name)}</span><span class="chip-pass">통과</span></span>`;
-              }
+              // 이름은 최종 단계 한 곳에만 올라가므로 칩에는 최종 결과 배지만 붙인다.
               const isPaid = p.prize > 0;
               const payLabel = isPaid ? `${prizeText(p.prize)} 지급` : "0원(탈락)";
               return `<span class="stage-box-chip ${isPaid ? "is-paid" : "is-zero"}" title="${esc(`${p.result} · ${payLabel}`)}"><span class="chip-name">${esc(p.name)}</span><span class="chip-sep">·</span><span class="chip-pay">${payLabel}</span></span>`;
@@ -1208,7 +1205,7 @@
       const foot = $("stages-foot");
       if (foot) {
         foot.textContent = hofRows.length
-          ? `도전자가 통과한 모든 단계에 이름이 올라가고, 상금·탈락 배지는 최종 단계에만 붙어요 · 1문제 원샷은 저장하지 않아요 · ${hofFetchedAt ? "최근 갱신 " + timeAgo(hofFetchedAt) : ""}`
+          ? `도전자가 최종 성공·정산한 단계 한 곳에만 기록돼요 · 1문제 원샷은 저장하지 않아요 · ${hofFetchedAt ? "최근 갱신 " + timeAgo(hofFetchedAt) : ""}`
           : "아직 5단계 상금 도전 기록이 없어요. 도전자가 결과 화면에 들어오면 여기에 바로 쌓여요.";
       }
     }
