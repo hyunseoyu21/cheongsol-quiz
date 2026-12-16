@@ -1334,7 +1334,9 @@
     }
     .result-sub { font-size: 13px; color: var(--text-muted); }
 
-    /* 결과 화면: 지금 내 기록의 전체 순위 강조 */
+    /* 결과 화면: 성공/실패 + 몇 단계 성공인지 강조 */
+    .result-rank.is-pass { color: #ffe9a3; }
+    .result-rank.is-fail { color: #fca5a5; text-shadow: 0 0 12px rgba(239, 35, 60, 0.45); }
     .res-overall-rank {
       display: inline-flex;
       flex-direction: column;
@@ -1343,25 +1345,48 @@
       margin: 10px auto 0;
       padding: 8px 18px;
       border-radius: 14px;
-      background: linear-gradient(135deg, rgba(250, 204, 21, 0.24), rgba(239, 35, 60, 0.22));
-      border: 2.5px solid rgba(253, 224, 71, 0.8);
-      box-shadow: 0 0 18px rgba(250, 204, 21, 0.4), inset 0 0 12px rgba(250, 204, 21, 0.18);
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.26), rgba(250, 204, 21, 0.26));
+      border: 2.5px solid rgba(134, 239, 172, 0.9);
+      box-shadow: 0 0 18px rgba(74, 222, 128, 0.45), inset 0 0 12px rgba(250, 204, 21, 0.2);
       font-family: var(--font-pixel);
       font-size: 13.5px;
-      color: #ffe9a3;
+      color: #dcfce7;
       line-height: 1.3;
     }
+    .res-overall-rank .ror-main,
     .res-overall-rank .ror-num {
-      font-size: 22px;
-      color: #fff6c2;
-      text-shadow: 0 0 12px rgba(250, 204, 21, 0.8);
+      font-size: 20px;
+      color: #f0fdf4;
+      text-shadow: 0 0 12px rgba(134, 239, 172, 0.9);
     }
     .res-overall-rank .ror-sub {
       font-family: var(--font-body);
       font-size: 11.5px;
       font-weight: 600;
-      color: #d7dee9;
+      color: #d1fae5;
     }
+    .res-overall-rank.is-pass {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.26), rgba(250, 204, 21, 0.26));
+      border-color: rgba(134, 239, 172, 0.9);
+      box-shadow: 0 0 18px rgba(74, 222, 128, 0.45), inset 0 0 12px rgba(250, 204, 21, 0.2);
+      color: #dcfce7;
+    }
+    .res-overall-rank.is-pass .ror-main {
+      color: #f0fdf4;
+      text-shadow: 0 0 12px rgba(134, 239, 172, 0.9);
+    }
+    .res-overall-rank.is-pass .ror-sub { color: #d1fae5; }
+    .res-overall-rank.is-fail {
+      background: linear-gradient(135deg, rgba(239, 35, 60, 0.34), rgba(127, 29, 29, 0.34));
+      border-color: rgba(248, 113, 113, 0.85);
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.4), inset 0 0 12px rgba(239, 68, 68, 0.18);
+      color: #fecaca;
+    }
+    .res-overall-rank.is-fail .ror-main {
+      color: #fee2e2;
+      text-shadow: 0 0 12px rgba(248, 113, 113, 0.85);
+    }
+    .res-overall-rank.is-fail .ror-sub { color: #fecaca; }
 
     .review-list { display: flex; flex-direction: column; gap: 7px; margin-top: 11px; max-height: 320px; overflow-y: auto; }
     .review-item {
@@ -1394,6 +1419,9 @@
     .hof-score-cell { font-family: var(--font-mono); font-weight: 700; color: #6ee7b7; white-space: nowrap; }
     .hof-prize { font-family: var(--font-display); font-weight: 900; font-size: 13px; color: var(--text-muted); white-space: nowrap; }
     .hof-prize.won { color: #ffe074; text-shadow: 0 0 10px rgba(255, 209, 102, 0.45); }
+    .hof-detail { white-space: nowrap; }
+    .hof-detail-pass { color: #86efac; font-weight: 700; }
+    .hof-detail-fail { color: #fca5a5; font-weight: 700; }
     .nick-box { display: flex; gap: 7px; margin-top: 10px; align-items: center; }
     .nick-input {
       flex: 1;
@@ -1974,7 +2002,8 @@
           <div class="prize-step ps-5"><span class="ps-stage">5단계</span><span class="ps-prize">30만원</span><span class="ps-lv">Lv.5</span></div>
         </div>
         <div class="prize-note">
-          정답을 맞히면 그 단계 상금을 확보하고 <strong>스태프가 다음 단계로 갈지, 여기서 정산할지 결정</strong>해요. 5단계까지 모두 맞히면 <strong style="color:#ffd166;">30만원</strong>!
+          정답을 맞히면 그 단계 상금을 확보하고 <strong>스태프가 다음 단계로 갈지, 여기서 정산할지 결정</strong>해요. 5단계까지 모두 맞히면 <strong style="color:#ffd166;">30만원</strong>!<br>
+          3·4·5단계 중 무작위 2단계는 <strong>경제·금융</strong> 문제로 나와요.
         </div>
       </div>
 
@@ -2446,8 +2475,11 @@
       storageKey: "cheongsol_live_client_id",
       clientId: "",
       queue: null,
-      busy: false
+      busy: false,
+      status: "idle",    // 마지막으로 보낸 live status (solving/answered/finished/left)
+      heartbeat: null
     };
+    const LIVE_HEARTBEAT_MS = 8000;
     if (!SYNC.enabled) LIVE.enabled = false;
 
     function liveClientId() {
@@ -2460,6 +2492,70 @@
       }
       LIVE.clientId = id;
       return id;
+    }
+
+    function liveSessionUrl() {
+      return `${SYNC.base}/live/${encodeURIComponent(liveClientId())}.json`;
+    }
+
+    function stopLiveHeartbeat() {
+      if (LIVE.heartbeat) {
+        clearInterval(LIVE.heartbeat);
+        LIVE.heartbeat = null;
+      }
+    }
+
+    // 퀴즈를 푸는 중(solving)에는 8초마다 가벼운 heartbeat PATCH 로 실제 진행 중임을 알린다.
+    function startLiveHeartbeat() {
+      stopLiveHeartbeat();
+      if (!LIVE.enabled || !SYNC.enabled) return;
+      LIVE.heartbeat = setInterval(() => {
+        const quiz = document.getElementById("screen-quiz");
+        if (!quiz || quiz.classList.contains("hidden") || LIVE.status !== "solving") {
+          stopLiveHeartbeat();
+          return;
+        }
+        try {
+          fetch(liveSessionUrl(), {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ updatedAt: Date.now() }),
+            keepalive: true
+          }).catch(() => { /* 조용히 무시 */ });
+        } catch (e) { /* 조용히 무시 */ }
+      }, LIVE_HEARTBEAT_MS);
+    }
+
+    function liveInProgress() {
+      return LIVE.status === "solving" || LIVE.status === "answered" || !!state.waitingStaff;
+    }
+
+    // 퀴즈를 중간에 나갈 때(나가기·모드 변경·새 도전자·창 닫기) 관제 화면에 중단/나감을 즉시 알린다.
+    function liveSendLeft() {
+      stopLiveHeartbeat();
+      if (!LIVE.enabled || !SYNC.enabled) { LIVE.status = "left"; return; }
+      if (LIVE.status === "left") return;
+      if (!liveInProgress()) return;
+      LIVE.status = "left";
+      LIVE.queue = null;
+      const payload = {
+        id: liveClientId(),
+        status: "left",
+        awaitingStaffDecision: false,
+        updatedAt: Date.now()
+      };
+      try {
+        fetch(liveSessionUrl(), {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          keepalive: true
+        }).catch(() => { /* 조용히 무시 */ });
+      } catch (e) { /* 조용히 무시 */ }
+    }
+
+    function leaveLiveIfActive() {
+      if (liveInProgress()) liveSendLeft();
     }
 
     function liveModeLabel() {
@@ -2517,6 +2613,11 @@
     // 스태프가 써 둔 staffAction 같은 다른 필드를 지우지 않는다.
     function liveSend(payload, opts) {
       if (!LIVE.enabled || !SYNC.enabled) return;
+      if (payload && typeof payload.status === "string" && payload.status !== "left") {
+        LIVE.status = payload.status;
+        if (payload.status === "solving") startLiveHeartbeat();
+        else stopLiveHeartbeat();
+      }
       LIVE.queue = { payload: payload, patch: !!(opts && opts.patch) };
       if (LIVE.busy) return;
       drainLiveQueue();
@@ -2537,6 +2638,17 @@
         }).catch(() => { /* 실패는 조용히 무시 */ }).then(() => {
           LIVE.busy = false;
           drainLiveQueue();
+          // 전송 중에 화면을 나갔으면 나감 표시가 덮이지 않도록 한 번 더 알린다.
+          if (LIVE.status === "left" && job.payload && job.payload.status && job.payload.status !== "left") {
+            try {
+              fetch(liveSessionUrl(), {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id: liveClientId(), status: "left", awaitingStaffDecision: false, updatedAt: Date.now() }),
+                keepalive: true
+              }).catch(() => {});
+            } catch (e) { /* 조용히 무시 */ }
+          }
         });
       } catch (e) {
         LIVE.busy = false;
@@ -3068,6 +3180,13 @@
     function showScreen(id) {
       stopTimer();
       fxClear();
+      // 퀴즈 화면을 벗어나면 관제 화면에 중단/나감을 알리고 heartbeat 를 멈춘다.
+      const quizEl = document.getElementById("screen-quiz");
+      const wasQuiz = !!quizEl && !quizEl.classList.contains("hidden");
+      if (id !== "screen-quiz") {
+        if (wasQuiz) leaveLiveIfActive();
+        stopLiveHeartbeat();
+      }
       // 퀴즈 화면을 벗어나면 스태프 결정 대기는 끝난 것으로 본다(관제 화면 표시도 지운다).
       if (id !== "screen-quiz" && state.waitingStaff) clearStaffWait();
       ["screen-home", "screen-config", "screen-quiz", "screen-result"].forEach(s => {
@@ -3081,6 +3200,7 @@
     }
 
     function openConfig(mode) {
+      leaveLiveIfActive();
       state.mode = mode === "one" ? "one" : "ladder";
       state.selectedTopics = [];
       // 두 모드 모두 Lv.1~5 범위를 그대로 쓰고, 난이도는 모드가 정한다(상금 단계 / 원샷 랜덤).
@@ -3250,27 +3370,51 @@
     // 같은 문제가 두 번 나오지 않는다(예: 상문고 특별만 골라도 안전).
     function buildLadderRun() {
       const picks = state.selectedTopics.slice();
-      const pool = picks.length ? BANK_ALL.filter(q => picks.includes(q.t)) : BANK_ALL.slice();
+      const selectedPool = picks.length ? BANK_ALL.filter(q => picks.includes(q.t)) : BANK_ALL.slice();
+      const nonEconPool = selectedPool.filter(q => q.t !== "economy");
+      const economyPool = BANK_ALL.filter(q => q.t === "economy");
       const used = new Set();
-      const run = [];
-      for (let stage = 1; stage <= LADDER_STAGES; stage++) {
-        let cands = pool.filter(q => q.l === stage && !used.has(q));
+      const run = new Array(LADDER_STAGES).fill(null);
+
+      // 해당 난이도(level) 문제를 우선 뽑고, 없으면 가까운 난이도로 대체한다.
+      function pickFromPool(pool, level) {
+        let cands = pool.filter(q => q.l === level && !used.has(q));
         if (!cands.length) {
           let best = Infinity;
           pool.forEach(q => {
-            if (!used.has(q)) best = Math.min(best, Math.abs(q.l - stage));
+            if (!used.has(q)) best = Math.min(best, Math.abs(q.l - level));
           });
           if (Number.isFinite(best)) {
-            cands = pool.filter(q => !used.has(q) && Math.abs(q.l - stage) === best);
+            cands = pool.filter(q => !used.has(q) && Math.abs(q.l - level) === best);
           }
         }
-        if (!cands.length) cands = BANK_ALL.filter(q => !used.has(q));
-        const pick = cands.length ? shuffle(cands)[0] : null;
+        return cands.length ? shuffle(cands)[0] : null;
+      }
+
+      // 3·4·5단계 중 무작위 2단계는 무조건 경제·금융 문제(해당 Lv)로 출제한다.
+      const econStages = shuffle([3, 4, 5]).slice(0, 2);
+      econStages.forEach((stage) => {
+        const pick = pickFromPool(economyPool, stage)
+          || pickFromPool(BANK_ALL, stage);
+        if (pick) {
+          used.add(pick);
+          run[stage - 1] = pick;
+        }
+      });
+
+      // 나머지 3자리(1·2단계 + 3~5단계 중 남은 1자리): 선택 주제에서 해당 난이도 우선.
+      // 다른 주제가 함께 선택돼 있으면 비경제 주제를 우선해 경제 문제가 정확히 2개만 나오게 한다.
+      for (let stage = 1; stage <= LADDER_STAGES; stage++) {
+        if (run[stage - 1]) continue;
+        const primaryPool = nonEconPool.length ? nonEconPool : selectedPool;
+        let pick = pickFromPool(primaryPool, stage);
+        if (!pick) pick = pickFromPool(selectedPool, stage);
+        if (!pick) pick = pickFromPool(BANK_ALL, stage);
         if (!pick) break;
         used.add(pick);
-        run.push(pick);
+        run[stage - 1] = pick;
       }
-      return run;
+      return run.filter(Boolean);
     }
 
     // =========================
@@ -3782,6 +3926,65 @@
       }
     }
 
+    // 💰 상금 모드: 몇 단계까지 갔는지(1~5)
+    function ladderStageReached() {
+      const total = state.questions.length;
+      return Math.min(state.currentIndex + 1, LADDER_STAGES, total || LADDER_STAGES);
+    }
+
+    // 결과 화면·명예의 전당이 함께 쓰는 성공/실패 + 단계 성공 요약
+    function resultStatus() {
+      const taSuffix = state.timeAttack ? ` · ⏱️ 문제당 ${state.timeAttack}초 타임어택` : "";
+      if (state.mode === "ladder") {
+        const prize = Number(state.finalPrize) || 0;
+        const stageReached = ladderStageReached();
+        const correct = state.correctCount;
+        if (prize >= LADDER_PRIZES[LADDER_STAGES - 1]) {
+          return {
+            pass: true, complete: true, prize, stageReached,
+            emoji: "🏆",
+            rank: `⭕ ${LADDER_STAGES}단계 모두 성공!`,
+            badgeMain: `⭕ 성공! ${LADDER_STAGES}단계 올클리어`,
+            badgeSub: `전 단계 통과 · ${prizeText(prize)} 획득`,
+            summary: `${LADDER_STAGES}단계 중 ${correct}문제 정답 · 전 단계 통과 · ${prizeText(prize)} 획득${taSuffix}`,
+            detail: `🏆 ${LADDER_STAGES}단계 성공`
+          };
+        }
+        if (prize > 0) {
+          return {
+            pass: true, complete: false, prize, stageReached,
+            emoji: "⭕",
+            rank: `⭕ ${correct}단계 성공!`,
+            badgeMain: `⭕ 성공! ${correct}단계 통과`,
+            badgeSub: `스태프 정산 완료 · ${prizeText(prize)} 확보`,
+            summary: `${correct}단계까지 통과 · ${prizeText(prize)} 확보 · 스태프 정산 완료${taSuffix}`,
+            detail: `⭕ ${correct}단계 성공`
+          };
+        }
+        const failNote = correct > 0 ? `${correct}단계까지 성공 후 탈락` : "1단계에서 아쉽게 탈락";
+        return {
+          pass: false, complete: false, prize: 0, stageReached,
+          emoji: "❌",
+          rank: `❌ ${stageReached}단계 도전 실패`,
+          badgeMain: `❌ 실패 · ${stageReached}단계에서 탈락`,
+          badgeSub: `${failNote} · 상금 0원`,
+          summary: `${failNote} · 상금 0원${taSuffix}`,
+          detail: `❌ ${stageReached}단계 실패`
+        };
+      }
+      const total = state.questions.length || 1;
+      const passed = state.correctCount > 0;
+      return {
+        pass: passed, complete: passed, prize: null, stageReached: 1,
+        emoji: passed ? "⭕" : "❌",
+        rank: passed ? "⭕ 1문제 원샷 성공!" : "❌ 1문제 원샷 실패",
+        badgeMain: passed ? "⭕ 성공!" : "❌ 실패",
+        badgeSub: passed ? "1문제 원샷 클리어" : "다음 기회에 다시 도전해 보세요!",
+        summary: `${total}문제 중 ${state.correctCount}문제 정답 (${Math.round((state.correctCount / total) * 100)}%) · 최대 ${state.maxCombo}콤보${taSuffix}`,
+        detail: `${state.correctCount}/${total}`
+      };
+    }
+
     function finishGame() {
       stopTimer();
       clearStaffWait();
@@ -3791,40 +3994,19 @@
       liveSend(livePayload("finished", null, null, state.questions.length - 1));
       showScreen("screen-result");
 
-      const total = state.questions.length;
       const isLadder = state.mode === "ladder";
       if (isLadder && state.finalPrize === null) state.finalPrize = Number(state.securedPrize) || 0;
-      // 💰 상금 모드: 몇 단계까지 갔는지(1~5)
-      const stageReached = Math.min(state.currentIndex + 1, LADDER_STAGES, total || LADDER_STAGES);
-      const ratio = state.correctCount / total;
-      let emoji = "⛄", rank = "눈사람 도전자";
-      if (ratio === 1) { emoji = "🎅"; rank = "전설의 산타 마스터!"; }
-      else if (ratio >= 0.8) { emoji = "🦌"; rank = "황금 뿔 루돌프 에이스"; }
-      else if (ratio >= 0.6) { emoji = "🎄"; rank = "반짝이는 크리스마스 트리"; }
-      else if (ratio >= 0.4) { emoji = "🧦"; rank = "산타 양말 기대주"; }
+      const status = resultStatus();
 
-      document.getElementById("res-emoji").textContent = emoji;
-      document.getElementById("res-rank").textContent = rank;
-
-      if (isLadder) {
-        const prize = Number(state.finalPrize) || 0;
-        const won = prize > 0;
-        document.getElementById("res-emoji").textContent = prize >= LADDER_PRIZES[LADDER_STAGES - 1] ? "🏆" : (won ? "💰" : "💸");
-        document.getElementById("res-rank").textContent = prize >= LADDER_PRIZES[LADDER_STAGES - 1]
-          ? `🏆 5단계 완주 · ${prizeText(prize)} 대상!`
-          : won ? `💰 ${stageReached}단계에서 정산 · ${prizeText(prize)}`
-            : `💸 ${stageReached}단계에서 탈락 · 0원`;
-        document.getElementById("res-score").textContent = prizeText(prize);
-        document.getElementById("res-summary").textContent =
-          `${LADDER_STAGES}단계 중 ${state.correctCount}문제 정답` +
-          (won ? ` · ${prizeText(prize)} 확보` : " · 상금 전액 몰수") +
-          (state.timeAttack ? ` · ⏱️ 문제당 ${state.timeAttack}초 타임어택` : "");
-      } else {
-        document.getElementById("res-score").textContent = `${state.score.toLocaleString()}점`;
-        document.getElementById("res-summary").textContent =
-          `${total}문제 중 ${state.correctCount}문제 정답 (${Math.round(ratio * 100)}%) · 최대 ${state.maxCombo}콤보` +
-          (state.timeAttack ? ` · ⏱️ 문제당 ${state.timeAttack}초 타임어택` : "");
-      }
+      document.getElementById("res-emoji").textContent = status.emoji;
+      const rankEl = document.getElementById("res-rank");
+      rankEl.textContent = status.rank;
+      rankEl.classList.toggle("is-pass", status.pass);
+      rankEl.classList.toggle("is-fail", !status.pass);
+      document.getElementById("res-score").textContent = isLadder
+        ? prizeText(status.prize)
+        : `${state.score.toLocaleString()}점`;
+      document.getElementById("res-summary").textContent = status.summary;
 
       const revList = document.getElementById("res-review-list");
       revList.innerHTML = "";
@@ -3840,10 +4022,12 @@
 
       const finalNick = state.playerNick.trim() || "도전자";
       document.getElementById("nick-saved-msg").textContent = isLadder
-        ? `💰 "${finalNick}" · ${prizeText(Number(state.finalPrize) || 0)} 로 기록을 저장했어요!`
-        : `🏆 "${finalNick}" 이름으로 기록을 저장했어요!`;
+        ? (status.pass
+          ? `${status.complete ? "🏆" : "⭕"} "${finalNick}" · ${prizeText(status.prize)} 기록을 저장했어요!`
+          : `❌ "${finalNick}" · ${status.stageReached}단계 도전 실패 기록을 저장했어요!`)
+        : `${status.pass ? "⭕ 성공" : "❌ 실패"} · "${finalNick}" 이름으로 기록을 저장했어요!`;
       hideResultRank();
-      saveHofEntry(finalNick, false, rank);
+      saveHofEntry(finalNick, false, status.rank);
       loadSavedStats();
 
       // 결과 연출: 정답률·최종 점수(상금 모드는 최종 상금)에 따라 사운드와 임팩트를 단계별로
@@ -3852,6 +4036,7 @@
 
     // 결과 화면에서 바로 '다음 도전자'로 넘기는 부스용 동선
     function startNewChallenger() {
+      leaveLiveIfActive();
       playTone("start");
       state.playerNick = "";
       state.lastEntryId = null;
@@ -4086,27 +4271,26 @@
       renderResultRank();
     }
 
-    // ---------- 결과 화면: 지금 내 기록이 전체 몇 위인지 ----------
+    // ---------- 결과 화면: 성공/실패 + 몇 단계 성공했는지 배지 ----------
     function hideResultRank() {
       const el = document.getElementById("res-overall-rank");
-      if (el) { el.classList.add("hidden"); el.innerHTML = ""; }
+      if (el) {
+        el.classList.add("hidden");
+        el.classList.remove("is-pass", "is-fail");
+        el.innerHTML = "";
+      }
     }
 
     function renderResultRank() {
       const el = document.getElementById("res-overall-rank");
       if (!el) return;
       if (!state.lastEntryId) { hideResultRank(); return; }
-      const all = getHofRows();
-      const idx = all.findIndex(r => String(r.id) === String(state.lastEntryId));
-      if (idx === -1) { hideResultRank(); return; }
-      const total = all.length;
-      const provisional = SYNC.enabled && (hofState.online !== true || all.some(r => r.pending));
-      const note = provisional
-        ? `동기화 전 예상 순위 · ${total}개 기록`
-        : idx === 0 ? `총 ${total}명 중 1등! 🎉` : `총 ${total}명 중`;
+      const status = resultStatus();
+      el.classList.remove("is-pass", "is-fail");
+      el.classList.add(status.pass ? "is-pass" : "is-fail");
       el.innerHTML =
-        `<span>🏆 현재 <strong class="ror-num">${idx + 1}위</strong>!</span>` +
-        `<span class="ror-sub">${note}</span>`;
+        `<span class="ror-main">${status.badgeMain}</span>` +
+        `<span class="ror-sub">${status.badgeSub}</span>`;
       el.classList.remove("hidden");
     }
 
@@ -4139,7 +4323,7 @@
           score: state.score,
           prize: state.mode === "ladder" ? (Number(state.finalPrize) || 0) : null,
           detail: state.mode === "ladder"
-            ? `${Math.min(state.currentIndex + 1, LADDER_STAGES)}/5`
+            ? resultStatus().detail
             : `${state.correctCount}/${total}`,
           rank: rankLabel || "",
           createdAt: now,
@@ -4186,11 +4370,14 @@
         const scoreCell = hasPrize
           ? `<span class="hof-prize${row.prize > 0 ? " won" : ""}">${prizeText(row.prize)}</span>`
           : `${row.score.toLocaleString()}점`;
+        const detailText = row.detail || "";
+        const detailCls = /^(🏆|⭕)/.test(detailText) ? " hof-detail-pass"
+          : /^❌/.test(detailText) ? " hof-detail-fail" : "";
         return `
           <tr>
             <td class="hof-rank-cell">${medals[i] || (i + 1) + "위"}</td>
             <td><span style="font-size:11px; padding:2px 6px; border-radius:6px; background:rgba(255,255,255,0.08); color:var(--gold); margin-right:5px;">${modeTag}</span>${who}${row.timer ? `<span style="font-size:10.5px; padding:2px 5px; border-radius:6px; background:rgba(255,209,102,0.2); color:#fde047; margin-left:5px; white-space:nowrap;">⏱️${row.timer}초</span>` : ""}${dot}</td>
-            <td class="num" style="color:var(--text-muted);">${row.detail}</td>
+            <td class="num" style="color:var(--text-muted);"><span class="hof-detail${detailCls}">${detailText}</span></td>
             <td class="num hof-score-cell">${scoreCell}</td>
           </tr>
         `;
@@ -4361,12 +4548,15 @@
       const stage = Math.min(state.currentIndex + 1, LADDER_STAGES);
       settleAfterStaff(stage);
     };
-    document.getElementById("btn-back-home").onclick = () => showScreen("screen-home");
+    document.getElementById("btn-back-home").onclick = () => { leaveLiveIfActive(); showScreen("screen-home"); };
     document.getElementById("btn-start-game").onclick = startGame;
     document.getElementById("btn-next-question").onclick = nextQuestion;
     document.getElementById("btn-quick-next").onclick = nextQuestion;
-    document.getElementById("btn-quit-quiz").onclick = () => showScreen("screen-home");
-    document.getElementById("btn-back-home-res").onclick = () => showScreen("screen-home");
+    document.getElementById("btn-quit-quiz").onclick = () => { leaveLiveIfActive(); showScreen("screen-home"); };
+    document.getElementById("btn-back-home-res").onclick = () => { leaveLiveIfActive(); showScreen("screen-home"); };
+    // 창을 닫거나 탭을 떠날 때도 관제 화면에 중단/나감을 즉시 알린다.
+    window.addEventListener("pagehide", () => { leaveLiveIfActive(); stopLiveHeartbeat(); });
+    window.addEventListener("beforeunload", () => { leaveLiveIfActive(); stopLiveHeartbeat(); });
     document.getElementById("btn-retry-game").onclick = startGame;
     document.getElementById("btn-retry-game-top").onclick = startGame;
     document.getElementById("btn-new-challenger").onclick = startNewChallenger;

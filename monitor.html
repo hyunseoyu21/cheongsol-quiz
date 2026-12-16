@@ -287,7 +287,19 @@
     .card-top .who .dot.ok { background: var(--mint); box-shadow: 0 0 9px rgba(30, 215, 96, 0.9); }
     .card-top .who .dot.bad { background: var(--coral); box-shadow: 0 0 9px rgba(242, 139, 130, 0.9); }
     .card-top .who .dot.done { background: var(--amber); box-shadow: 0 0 9px rgba(255, 209, 102, 0.85); }
+    .card-top .who .dot.left { background: #64748b; box-shadow: none; }
     .card-top .who .state { font-weight: 700; color: var(--dim); font-size: 12px; letter-spacing: 0.02em; }
+    .card-top .who .state-badge {
+      display: inline-flex; align-items: center;
+      padding: 2px 8px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 800; letter-spacing: 0;
+      white-space: nowrap;
+    }
+    .state-badge.left, .state-badge.disconnected {
+      background: rgba(148, 163, 184, 0.2);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+    }
     .badge2x {
       font-size: 10px;
       font-weight: 800;
@@ -421,6 +433,19 @@
       word-break: keep-all;
       overflow-wrap: anywhere;
     }
+    /* 정답 미리 보기 콜아웃: 문제가 뜨자마자 크고 선명하게 */
+    .ans-callout {
+      background: rgba(30, 215, 96, 0.16);
+      border: 1.5px solid rgba(30, 215, 96, 0.55);
+      box-shadow: 0 0 22px rgba(30, 215, 96, 0.14);
+      align-items: center;
+    }
+    .ans-callout .k { white-space: nowrap; letter-spacing: 0.02em; }
+    .ans-callout .v {
+      font-size: clamp(19px, 1.3vw + 13px, 25px);
+      color: #d9ffe6;
+      text-shadow: 0 0 12px rgba(30, 215, 96, 0.35);
+    }
 
     /* 판정 배너 */
     .banner {
@@ -457,6 +482,9 @@
     .banner.wait { background: rgba(125, 211, 252, 0.08); border: 1px dashed rgba(125, 211, 252, 0.32); }
     .banner.wait .mark { color: #cfe9ff; font-size: clamp(18px, 1.2vw + 13px, 23px); }
     .banner.wait .sub { color: #a7c4d8; }
+    .banner.left { background: rgba(148, 163, 184, 0.12); border: 1px solid rgba(148, 163, 184, 0.35); }
+    .banner.left .mark { color: #cbd5e1; font-size: clamp(18px, 1.2vw + 13px, 23px); }
+    .banner.left .sub { color: #cbd5e1; }
 
     .exp {
       margin: 0;
@@ -660,6 +688,8 @@
       pollMs: 1000,
       // 이 시간이 지난 세션은 '지난 세션'으로 흐리게 표시한다.
       recentMs: 3 * 60 * 1000,
+      // 푸는 중(solving) 세션이 이 시간 넘게 heartbeat 가 없으면 '연결 끊김'으로 본다.
+      disconnectMs: 25 * 1000,
       // 이 시간이 지난 세션은 화면에서 숨긴다(정리 버튼으로 삭제도 가능).
       hideMs: 20 * 60 * 1000
     };
@@ -845,7 +875,7 @@
     // =========================
     // 그리기
     // =========================
-    const MARKS = ["A", "B", "C", "D", "E"];
+    const MARKS = ["1", "2", "3", "4"];
 
     // 💰 상금 모드 카드인지 / 몇 단계인지
     function isLadderRow(row) {
@@ -856,30 +886,44 @@
       return n > 0 ? n + "만원" : "0원";
     }
 
+    // 세션 상태 구분: left(중단/나감) · waiting(결정 대기) · disconnected(연결 끊김) · live(진행 중) · answered · finished
+    function statusKey(row, now) {
+      const t = typeof now === "number" ? now : Date.now();
+      if (row.status === "left") return "left";
+      if (row.awaitingStaffDecision === true) return "waiting";
+      const age = t - Number(row.updatedAt || 0);
+      if (row.status === "solving") return age >= CFG.disconnectMs ? "disconnected" : "live";
+      if (row.status === "answered") return "answered";
+      if (row.status === "finished") return "finished";
+      return age >= CFG.disconnectMs ? "disconnected" : "live";
+    }
+
     function statusMeta(row) {
-      if (row.awaitingStaffDecision === true) return { cls: "st-waiting", dot: "done", state: "결정 대기" };
-      const st = row.status;
-      if (st === "finished") return { cls: "st-finished", dot: "done", state: "완료" };
-      if (st === "answered") {
+      const key = statusKey(row);
+      if (key === "waiting") return { cls: "st-waiting", dot: "done", state: "결정 대기" };
+      if (key === "left") return { cls: "st-left st-stale", dot: "left", state: "중단/나감", badge: "left" };
+      if (key === "disconnected") return { cls: "st-disconnected st-stale", dot: "left", state: "연결 끊김", badge: "disconnected" };
+      if (key === "finished") return { cls: "st-finished", dot: "done", state: "완료" };
+      if (key === "answered") {
         return row.isCorrect === true
           ? { cls: "st-answered-ok", dot: "ok", state: "정답" }
           : { cls: "st-answered-bad", dot: "bad", state: "오답" };
       }
-      return { cls: "st-solving", dot: "solving", state: "LIVE" };
+      return { cls: "st-solving", dot: "solving", state: "LIVE · 진행 중" };
     }
 
     function answerText(row) {
       const opts = Array.isArray(row.options) ? row.options : [];
       const correct = Number(row.answerIndex);
       if (!opts.length || !Number.isFinite(correct) || !opts[correct]) return "정답 정보 없음";
-      return `${MARKS[correct] || (correct + 1)}. ${opts[correct]}`;
+      return `${MARKS[correct] || (correct + 1)}번 · ${opts[correct]}`;
     }
 
     function pickedText(row) {
       const opts = Array.isArray(row.options) ? row.options : [];
       const picked = (row.pickedIndex === null || row.pickedIndex === undefined) ? null : Number(row.pickedIndex);
       if (picked === null || picked < 0) return "시간 초과";
-      return `${MARKS[picked] || (picked + 1)}. ${opts[picked] || ""}`;
+      return `${MARKS[picked] || (picked + 1)}번 · ${opts[picked] || ""}`;
     }
 
     function optionsHtml(row) {
@@ -900,8 +944,21 @@
     }
 
     function verdictHtml(row) {
+      const key = statusKey(row);
       // 결정 대기 중에는 아래 스태프 버튼 박스가 상황을 설명하므로 배너를 겹치지 않는다.
-      if (row.awaitingStaffDecision === true) return "";
+      if (key === "waiting") return "";
+      if (key === "left") {
+        return `<div class="banner left">
+          <span class="mark">중단/나감</span>
+          <span class="sub">도전자가 퀴즈를 중간에 나갔어요</span>
+        </div>`;
+      }
+      if (key === "disconnected") {
+        return `<div class="banner left">
+          <span class="mark">연결 끊김</span>
+          <span class="sub">25초 넘게 응답이 없어요 · 마지막 상태: 푸는 중</span>
+        </div>`;
+      }
       if (row.status === "finished") {
         const isPrize = row.mode === "상금도전" || isLadderRow(row);
         const finalPrize = Number(row.finalPrize) || 0;
@@ -933,7 +990,7 @@
 
     // 🎬 스태프 결정 버튼 — 결정 대기 중인 카드에만, 크게 두 개
     function staffBoxHtml(row) {
-      if (row.awaitingStaffDecision !== true) return "";
+      if (statusKey(row) !== "waiting") return "";
       const id = esc(row.id);
       const stage = Number(row.stage) || 1;
       const nextStage = Number(row.nextStage) || stage + 1;
@@ -961,7 +1018,8 @@
       const meta = statusMeta(row);
       const total = row.totalQ || 0;
       const idx = row.qIndex || 0;
-      const expHtml = (row.status === "answered" || row.status === "finished") && row.explanation
+      // 해설은 풀고 있는 중(solving)부터 바로 아래에 미리 보여 준다.
+      const expHtml = row.explanation
         ? `<p class="exp">${esc(row.explanation)}</p>` : "";
       const zoomBtn = inZoom
         ? `<button type="button" class="icon-btn" data-zoom-close="1" title="닫기" aria-label="닫기">${ICON.close}</button>`
@@ -971,11 +1029,14 @@
       const meterHtml = ladder
         ? `<span class="meter">${stage}/5단계 · <b>${prizeText(row.stagePrize)}</b></span>`
         : `<span class="meter">${idx}/${total} · <b>${Number(row.score || 0).toLocaleString()}</b>점</span>`;
+      const stateHtml = meta.badge
+        ? `<span class="state-badge ${meta.badge}">${esc(meta.state)}</span>`
+        : `<span class="state">${esc(meta.state)}</span>`;
       return `<article class="card ${meta.cls}${stale ? " st-stale" : ""}">
         <div class="card-top">
           <div class="who">
             <span class="dot ${meta.dot}"></span>
-            <span class="state">${meta.state}</span>
+            ${stateHtml}
             <span class="state">·</span>
             <span class="nick">${esc(row.nick || "익명")}</span>
             ${row.doubleEvent && !ladder ? '<span class="badge2x">2X</span>' : ""}
@@ -989,7 +1050,7 @@
           ? `<div class="tags"><span class="stage-pill${row.awaitingStaffDecision ? "" : " done"}">💰 ${stage}/5단계 · ${prizeText(row.stagePrize)} 도전</span>${row.topic ? `<span>${esc(row.topic)}</span>` : ""}${row.level ? `<span>Lv.${esc(row.level)}</span>` : ""}</div>`
           : tagsHtml(row)}
         <h2 class="qtext">${esc(row.question || "(문제 정보 없음)")}</h2>
-        <div class="answer"><span class="k">정답</span><span class="v">${esc(answerText(row))}</span></div>
+        <div class="answer ans-callout"><span class="k">미리 보는 정답</span><span class="v">${esc(answerText(row))}</span></div>
         ${staffBoxHtml(row)}
         ${verdictHtml(row)}
         ${expHtml}
@@ -1001,6 +1062,16 @@
       </article>`;
     }
 
+    // 카드 정렬 순서: 결정 대기 → LIVE 진행 중 → 방금 완료/답변 → 중단·지난 세션
+    function sortBucket(row, now) {
+      const key = statusKey(row, now);
+      const age = now - Number(row.updatedAt || 0);
+      if (key === "waiting") return 0;
+      if (key === "live") return 1;
+      if (key === "answered" || key === "finished") return age <= CFG.recentMs ? 2 : 3;
+      return 3;
+    }
+
     function render() {
       const now = Date.now();
       const visible = [];
@@ -1010,7 +1081,12 @@
         if (age > CFG.hideMs) { hiddenCount += 1; return; }
         visible.push({ row: row, stale: age > CFG.recentMs });
       });
-      visible.sort((a, b) => Number(b.row.updatedAt || 0) - Number(a.row.updatedAt || 0));
+      visible.sort((a, b) => {
+        const ba = sortBucket(a.row, now);
+        const bb = sortBucket(b.row, now);
+        if (ba !== bb) return ba - bb;
+        return Number(b.row.updatedAt || 0) - Number(a.row.updatedAt || 0);
+      });
 
       const grid = $("grid");
       const empty = $("empty");
@@ -1021,7 +1097,12 @@
         empty.classList.add("hidden");
         grid.innerHTML = visible.map((v) => cardHtml(v.row, v.stale, false)).join("");
       }
-      $("count-chip").textContent = visible.length + "명 진행 중";
+      // 활성 세션 수: 실제 진행 중(LIVE) + 스태프 결정 대기만 집계
+      const activeCount = visible.filter((v) => {
+        const k = statusKey(v.row, now);
+        return k === "live" || k === "waiting";
+      }).length;
+      $("count-chip").textContent = activeCount + "명 진행 중";
       $("updated-text").textContent = paused
         ? "일시정지됨"
         : (lastFetchAt ? "마지막 갱신 " + timeAgo(lastFetchAt) : "");
@@ -1032,7 +1113,7 @@
       } else {
         oldChip.classList.add("hidden");
       }
-      const waiting = visible.filter((v) => v.row.awaitingStaffDecision === true).length;
+      const waiting = visible.filter((v) => statusKey(v.row, now) === "waiting").length;
       const chip = $("wait-chip");
       if (chip) {
         chip.classList.toggle("hidden", waiting === 0);
@@ -1042,7 +1123,9 @@
 
     // 받은 데이터가 그대로면 DOM을 다시 그리지 않는다(누르는 중·스크롤 중 멈칫·클릭 유실 방지).
     function renderIfChanged() {
+      // 시간이 지나 'LIVE' → '연결 끊김'으로 바뀌는 것도 다시 그려야 한다.
       const sig = JSON.stringify(rows) + "|" +
+        rows.map((r) => statusKey(r)).join(",") + "|" +
         Object.keys(pendingActions).sort().join(",") + "|" + (paused ? "p" : "l");
       if (sig === lastSignature) { refreshTimes(); return; }
       lastSignature = sig;
