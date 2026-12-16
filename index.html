@@ -299,24 +299,25 @@
       .version-split > .version-card.v-one { grid-column: 1 / -1; }
       .version-card.v-one {
         display: grid;
-        grid-template-columns: auto 1fr auto;
+        grid-template-columns: auto 1fr;
         grid-template-areas:
-          "art top cta"
-          "art title cta"
-          "art desc cta"
-          "art bullets cta";
+          "art top"
+          "art title"
+          "art desc"
+          "art bullets"
+          "art cta";
         row-gap: 5px;
         column-gap: 14px;
         align-items: start;
       }
-      /* 태그와 아이콘을 카드의 그리드 항목으로 바로 올려서 세로로 나란히 앉힌다 */
+      /* 태그와 아이콘을 카드의 그리드 항목으로 바로 올려서 아이콘을 왼쪽에 크게 앉힌다 */
       .version-card.v-one .version-top { display: contents; }
       .version-card.v-one .version-tag { grid-area: top; justify-self: start; }
-      .version-card.v-one .version-art { grid-area: art; width: 54px; height: 54px; align-self: center; }
+      .version-card.v-one .version-art { grid-area: art; width: 58px; height: 58px; align-self: center; }
       .version-card.v-one .version-title { grid-area: title; }
       .version-card.v-one .version-desc { grid-area: desc; }
       .version-card.v-one .version-bullets { grid-area: bullets; }
-      .version-card.v-one .version-cta { grid-area: cta; align-self: center; min-width: 196px; }
+      .version-card.v-one .version-cta { grid-area: cta; margin-top: 3px; }
     }
     .version-card:hover { transform: translateY(-2px); }
     .version-card:active { transform: translateY(3px); box-shadow: 0 2px 0 #222; }
