@@ -668,6 +668,34 @@
       box-shadow: 0 0 10px rgba(250, 204, 21, 0.6);
     }
 
+    /* ⚡ 관리자 2배 이벤트 상단 배너 (홈·설정·퀴즈 화면 공통) */
+    .double-event-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 0 0 10px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #fde047 0%, #fbbf24 55%, #f59e0b 100%);
+      color: #3b1503;
+      border: 2.5px solid #fef3c7;
+      box-shadow: 0 0 20px rgba(250, 204, 21, 0.5), 0 4px 0 #92400e;
+      font-family: var(--font-pixel);
+      font-size: 12.5px;
+      font-weight: 900;
+      line-height: 1.35;
+      letter-spacing: 0.2px;
+      text-align: center;
+      animation: doubleBannerPulse 1.5s ease-in-out infinite;
+    }
+    .double-event-banner .deb-bolt { font-size: 15px; line-height: 1; }
+    @keyframes doubleBannerPulse {
+      0%, 100% { box-shadow: 0 0 16px rgba(250, 204, 21, 0.42), 0 4px 0 #92400e; }
+      50% { box-shadow: 0 0 32px rgba(250, 204, 21, 0.85), 0 4px 0 #92400e; }
+    }
+
     .special-banner-card {
       margin-top: 10px;
       width: 100%;
@@ -1064,6 +1092,35 @@
       text-shadow: 0 0 12px rgba(239, 35, 60, 0.65);
     }
     .result-sub { font-size: 13px; color: var(--text-muted); }
+
+    /* 결과 화면: 지금 내 기록의 전체 순위 강조 */
+    .res-overall-rank {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      margin: 10px auto 0;
+      padding: 8px 18px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.24), rgba(239, 35, 60, 0.22));
+      border: 2.5px solid rgba(253, 224, 71, 0.8);
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.4), inset 0 0 12px rgba(250, 204, 21, 0.18);
+      font-family: var(--font-pixel);
+      font-size: 13.5px;
+      color: #ffe9a3;
+      line-height: 1.3;
+    }
+    .res-overall-rank .ror-num {
+      font-size: 22px;
+      color: #fff6c2;
+      text-shadow: 0 0 12px rgba(250, 204, 21, 0.8);
+    }
+    .res-overall-rank .ror-sub {
+      font-family: var(--font-body);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #d7dee9;
+    }
 
     .review-list { display: flex; flex-direction: column; gap: 7px; margin-top: 11px; max-height: 320px; overflow-y: auto; }
     .review-item {
@@ -1539,6 +1596,9 @@
           </button>
           </div>
         </div>
+        <div class="double-event-banner hidden" id="double-banner-home">
+          <span class="deb-bolt">⚡</span><span>2배 이벤트 ON · 지금 플레이하면 모든 점수가 2배!</span>
+        </div>
         <div class="version-split">
           <!-- Version 1: Custom -->
           <button type="button" class="version-card v-custom" id="btn-choose-custom">
@@ -1643,6 +1703,9 @@
 
     <!-- SCREEN 2: CONFIG (SHOWN AFTER CLICKING A VERSION) -->
     <section id="screen-config" class="panel hidden">
+      <div class="double-event-banner hidden" id="double-banner-config">
+        <span class="deb-bolt">⚡</span><span>관리자 2배 이벤트 ON · 모든 점수 2배 적용 중!</span>
+      </div>
       <div class="config-header">
         <button type="button" class="btn-ghost" id="btn-back-home">← 버전 다시 고르기</button>
         <h2 class="config-mode-title" id="config-mode-title">🕹️ 자유 커스텀 오락실</h2>
@@ -1732,6 +1795,9 @@
 
     <!-- SCREEN 3: QUIZ -->
     <section id="screen-quiz" class="panel hidden">
+      <div class="double-event-banner hidden" id="double-banner-quiz">
+        <span class="deb-bolt">⚡</span><span>관리자 2배 이벤트 ON · 모든 점수 2배 적용 중!</span>
+      </div>
       <div class="quiz-topbar">
         <span class="quiz-progress-text" id="quiz-progress-label">Q1 / 5</span>
         <div class="quiz-score-pill">
@@ -1781,6 +1847,7 @@
         <h2 class="result-rank" id="res-rank">산타의 수제자</h2>
         <div class="result-score-big" id="res-score">0점</div>
         <div class="result-sub" id="res-summary">5문제 중 4문제 정답</div>
+        <div class="res-overall-rank hidden" id="res-overall-rank"></div>
       </div>
 
       <!-- 부스 동선: 다음 도전자가 스크롤 없이 바로 시작 -->
@@ -2128,6 +2195,8 @@
       view: "top",      // "top" = 상위 10, "all" = 상위 50
       list: [],         // 화면에 보여 줄 통합 목록
       loading: false,
+      again: false,     // 불러오는 중에 또 요청이 오면 끝난 뒤 한 번 더 새로고침
+      online: null,     // 마지막 새로고침이 서버와 통했다면 true, 실패면 false
       pendingReset: null // "local" | "all"
     };
 
@@ -2903,6 +2972,8 @@
       state.correctCount = 0;
       state.answered = false;
       state.reviews = [];
+      state.lastEntryId = null;
+      hideResultRank();
 
       showScreen("screen-quiz");
       renderQuestion();
@@ -3146,6 +3217,7 @@
 
       const finalNick = state.playerNick.trim() || "도전자";
       document.getElementById("nick-saved-msg").textContent = `🏆 "${finalNick}" 이름으로 명예의 전당에 자동 등록됐어요!`;
+      hideResultRank();
       saveHofEntry(finalNick, false, rank);
       loadSavedStats();
 
@@ -3166,6 +3238,7 @@
       state.correctCount = 0;
       state.answered = false;
       state.reviews = [];
+      hideResultRank();
       const nickInput = document.getElementById("input-player-nick");
       if (nickInput) nickInput.value = "";
       document.getElementById("nick-saved-msg").textContent = "";
@@ -3292,14 +3365,17 @@
     // ---------- 새로고침 (서버 + 이 기기 미전송분 합치기) ----------
     async function refreshHof(opts) {
       const quiet = !!(opts && opts.quiet);
-      if (hofState.loading) return;
+      // 이미 불러오는 중이면 끝난 뒤 한 번 더 (기록 저장 직후 순위가 바로 반영되도록)
+      if (hofState.loading) { hofState.again = true; return; }
       hofState.loading = true;
       const local = loadLocalHof();
       if (!SYNC.enabled) {
+        hofState.online = null;
         hofState.list = mergeHof(local);
         setHofStatus("local");
-        renderHallOfFame();
         hofState.loading = false;
+        renderHallOfFame();
+        renderResultRank();
         return;
       }
       if (!quiet) setHofStatus("loading");
@@ -3312,13 +3388,42 @@
           if (ok) markLocalHof(entry.id, { pending: false });
         }
         hofState.list = mergeHof(remote, loadLocalHof().filter(r => r.pending));
+        hofState.online = true;
         setHofStatus("online", `${hofState.list.length}개 기록`);
       } catch (e) {
         hofState.list = mergeHof(local);
+        hofState.online = false;
         setHofStatus("offline");
       }
       hofState.loading = false;
       renderHallOfFame();
+      renderResultRank();
+      if (hofState.again) { hofState.again = false; refreshHof({ quiet: true }); }
+    }
+
+    // ---------- 결과 화면: 지금 내 기록이 전체 몇 위인지 ----------
+    function hideResultRank() {
+      const el = document.getElementById("res-overall-rank");
+      if (el) { el.classList.add("hidden"); el.innerHTML = ""; }
+    }
+
+    function renderResultRank() {
+      const el = document.getElementById("res-overall-rank");
+      if (!el) return;
+      if (!state.lastEntryId) { hideResultRank(); return; }
+      const all = (hofState.list && hofState.list.length) ? hofState.list : mergeHof(loadLocalHof());
+      const idx = all.findIndex(r => String(r.id) === String(state.lastEntryId));
+      if (idx === -1) { hideResultRank(); return; }
+      const total = all.length;
+      const wholeBoard = SYNC.enabled && hofState.online !== false;
+      const scope = wholeBoard ? "전체" : "이 기기";
+      const note = wholeBoard
+        ? (idx === 0 ? `총 ${total}명 중 1등! 🎉` : `총 ${total}명 중`)
+        : (SYNC.enabled ? "서버 연결되면 전체 순위로 갱신돼요" : `이 기기 기록 · 총 ${total}명 중`);
+      el.innerHTML =
+        `<span>🏆 현재 <strong class="ror-num">${scope} ${idx + 1}위</strong>!</span>` +
+        `<span class="ror-sub">${note}</span>`;
+      el.classList.remove("hidden");
     }
 
     // ---------- 기록 저장 ----------
@@ -3335,6 +3440,7 @@
           const changed = local[idx];
           hofState.list = mergeHof(hofState.list, [changed]);
           renderHallOfFame();
+          renderResultRank();
           pushHofEntry(changed).then(ok => {
             if (ok) { markLocalHof(changed.id, { pending: false }); refreshHof({ quiet: true }); }
           });
@@ -3361,6 +3467,7 @@
       saveLocalHof(sortHof(local));
       hofState.list = mergeHof(hofState.list, [entry]);
       renderHallOfFame();
+      renderResultRank();
 
       if (!SYNC.enabled) { setHofStatus("local"); return; }
       setHofStatus("saving");
@@ -3458,6 +3565,11 @@
       btn.classList.toggle("is-on", state.doubleEvent);
       document.getElementById("rocker-paddle-txt").textContent = state.doubleEvent ? "ON" : "OFF";
       document.getElementById("double-state-txt").textContent = state.doubleEvent ? "ON · 2배 적용!" : "OFF · 잠금";
+      // ⚡ 2배 이벤트가 켜져 있으면 홈·설정·퀴즈 화면 상단에 배너를 띄운다.
+      ["double-banner-home", "double-banner-config", "double-banner-quiz"].forEach(id => {
+        const banner = document.getElementById(id);
+        if (banner) banner.classList.toggle("hidden", !state.doubleEvent);
+      });
     }
     function renderPinDots() {
       document.querySelectorAll("#pin-dots .pin-dot").forEach((d, idx) => {
