@@ -3662,17 +3662,18 @@
       }
     }
 
-    // 관제 화면이 써 둔 결정을 읽어 온다(실패하면 null).
+    // 관제 화면이 써 둔 결정을 읽어 온다.
+    // { ok: 통신 성공 여부, act: 결정 객체 또는 null(아직 결정 없음) }
     async function fetchStaffAction() {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 2500);
       try {
         const res = await fetch(`${staffActionUrl()}?t=${Date.now()}`, { cache: "no-store", signal: ctrl.signal });
-        if (!res.ok) return null;
+        if (!res.ok) return { ok: false, act: null };
         const data = await res.json();
-        return (data && typeof data === "object") ? data : null;
+        return { ok: true, act: (data && typeof data === "object") ? data : null };
       } catch (e) {
-        return null;
+        return { ok: false, act: null };
       } finally {
         clearTimeout(timer);
       }
@@ -3686,12 +3687,13 @@
         // 요청이 겹쳐 쌓이지 않도록(inFlight) 항상 하나씩만 보낸다.
         if (!inFlight) {
           inFlight = true;
-          const act = await fetchStaffAction();
+          const probe = await fetchStaffAction();
           inFlight = false;
           if (!state.waitingStaff || state.waitToken !== token) return;
-          const handled = applyStaffAction(act, stage, startedAt);
+          const handled = applyStaffAction(probe.act, stage, startedAt);
           if (handled) return;
-          pollFail = act ? 0 : pollFail + 1;
+          // 아직 결정이 없는 것(null)은 실패가 아니다. 통신 자체가 실패할 때만 안내한다.
+          pollFail = probe.ok ? 0 : pollFail + 1;
           if (pollFail >= 4) setSwLive("스태프 관제 연결 확인 중… (계속 기다리는 중)", true);
         }
         setTimeout(step, STAFF_POLL_MS);
@@ -4174,10 +4176,11 @@
       const medals = ["🥇", "🥈", "🥉"];
       const rows = shown.map((row, i) => {
         const who = row.name || row.rank || "도전자";
-        const modeTag = (row.mode === "상금도전" || row.mode === "단계도전") ? "상금"
-          : (row.mode === "상문" || row.mode === "상문고 특별") ? "상문"
-            : (row.mode === "1문제" || row.mode === "원샷") ? "1문제"
-              : "기록";
+        const modeTag = (row.mode === "상금도전" && row.prize !== null && row.prize !== undefined) ? "상금"
+          : (row.mode === "상금도전" || row.mode === "단계도전") ? "단계"
+            : (row.mode === "상문" || row.mode === "상문고 특별") ? "상문"
+              : (row.mode === "1문제" || row.mode === "원샷") ? "1문제"
+                : "기록";
         const dot = row.pending ? `<span title="이 기기에만 저장됨" style="font-size:10px; color:#fca5a5; margin-left:4px;">•</span>` : "";
         const hasPrize = row.prize !== null && row.prize !== undefined;
         const scoreCell = hasPrize

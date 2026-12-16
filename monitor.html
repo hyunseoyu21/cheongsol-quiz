@@ -995,7 +995,7 @@
         ${expHtml}
         ${optionsHtml(row)}
         <div class="card-foot">
-          <span>${timeAgo(Number(row.updatedAt || Date.now()))} 업데이트</span>
+          <span data-ts="${Number(row.updatedAt || 0)}">${timeAgo(Number(row.updatedAt || Date.now()))} 업데이트</span>
           <span>${stale ? "지난 세션" : ""}</span>
         </div>
       </article>`;
@@ -1040,15 +1040,28 @@
       }
     }
 
-    // 받은 데이터가 그대로면 DOM을 다시 그리지 않는다(누르는 중·스크롤 중 멈칫 방지).
+    // 받은 데이터가 그대로면 DOM을 다시 그리지 않는다(누르는 중·스크롤 중 멈칫·클릭 유실 방지).
     function renderIfChanged() {
-      // 'N초 전' 표기는 10초마다만 새로 고친다.
-      const bucket = Math.floor(Date.now() / 10000);
-      const sig = JSON.stringify(rows) + "|" + bucket + "|" +
+      const sig = JSON.stringify(rows) + "|" +
         Object.keys(pendingActions).sort().join(",") + "|" + (paused ? "p" : "l");
-      if (sig === lastSignature) return;
+      if (sig === lastSignature) { refreshTimes(); return; }
       lastSignature = sig;
       render();
+    }
+
+    // 'N초 전' 표기만 10초마다 가볍게 바꿔 준다(카드를 다시 그리지 않음).
+    let lastTimesAt = 0;
+    function refreshTimes() {
+      const now = Date.now();
+      if (now - lastTimesAt < 10000) return;
+      lastTimesAt = now;
+      document.querySelectorAll("[data-ts]").forEach((el) => {
+        const ts = Number(el.dataset.ts) || now;
+        el.textContent = timeAgo(ts) + " 업데이트";
+      });
+      $("updated-text").textContent = paused
+        ? "일시정지됨"
+        : (lastFetchAt ? "마지막 갱신 " + timeAgo(lastFetchAt) : "");
     }
 
     // =========================
