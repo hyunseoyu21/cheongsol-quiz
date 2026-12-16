@@ -444,10 +444,13 @@
       paused = !paused;
       $("btn-pause").textContent = paused ? "▶ 다시 보기" : "⏸ 일시정지";
       $("btn-pause").classList.toggle("on", paused);
-      if (!paused) tick();
-      else {
+      if (!paused) {
+        setConn("live", "실시간 연결 · 1.5초마다 갱신");
+        tick();
+      } else {
         clearTimeout(timer);
-        setConn("paused");
+        setConn("paused", "일시정지됨 · 갱신 멈춤");
+        $("updated-text").textContent = "일시정지됨";
       }
     });
 
