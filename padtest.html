@@ -38,7 +38,7 @@
       frame.style.width = Math.round(it.w * scale) + "px";
       frame.style.height = Math.round(it.h * scale) + "px";
       const fr = document.createElement("iframe");
-      fr.src = it.src;
+      fr.src = it.src + "?v=" + Date.now();
       fr.width = it.w;
       fr.height = it.h;
       fr.title = it.key;
