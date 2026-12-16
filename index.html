@@ -3177,7 +3177,12 @@
       });
     }
 
+    let lastAdvanceAt = 0;
     function nextQuestion() {
+      // 한 번의 키 입력·클릭이 두 문제를 연달아 넘기지 않도록 250ms 안의 중복 호출은 무시
+      const now = Date.now();
+      if (now - lastAdvanceAt < 250) return;
+      lastAdvanceAt = now;
       state.currentIndex += 1;
       if (state.currentIndex >= state.questions.length) finishGame();
       else renderQuestion();
@@ -3664,6 +3669,39 @@
       loadSavedStats();
       if (state.soundOn) playSound("correct", { volume: 0.45 });
     };
+
+    // ⌨️ 부스용 키보드 단축키: 1~4 = 선택지, Enter/Space = 다음 문제
+    // 퀴즈 화면이 보이고, 관리자 PIN 창 같은 팝업이 없고, 입력창에 커서가 있을 때는 동작하지 않는다.
+    function quizKeysBlocked() {
+      const quiz = document.getElementById("screen-quiz");
+      if (!quiz || quiz.classList.contains("hidden")) return true;
+      const pin = document.getElementById("pin-overlay");
+      if (pin && !pin.classList.contains("hidden")) return true;
+      const el = document.activeElement;
+      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable)) return true;
+      return false;
+    }
+    document.addEventListener("keydown", (e) => {
+      if (e.isComposing || e.keyCode === 229) return;   // 한글 조합 중 입력은 건드리지 않음
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (quizKeysBlocked()) return;
+
+      if (!state.answered) {
+        const pick = { "1": 0, "2": 1, "3": 2, "4": 3, Numpad1: 0, Numpad2: 1, Numpad3: 2, Numpad4: 3 };
+        const idx = Object.prototype.hasOwnProperty.call(pick, e.key) ? pick[e.key] : pick[e.code];
+        if (idx === undefined) return;
+        const options = document.querySelectorAll("#quiz-options .option-btn");
+        if (!options[idx]) return;
+        e.preventDefault();
+        handleAnswer(idx);
+        return;
+      }
+
+      if (e.key === "Enter" || e.key === " " || e.key === "Spacebar" || e.code === "Space" || e.code === "NumpadEnter") {
+        e.preventDefault();   // 포커스된 버튼이 같이 눌려 두 문제가 넘어가는 것 방지
+        nextQuestion();
+      }
+    });
 
     (function initSnow() {
       const canvas = document.getElementById("snow-canvas");
