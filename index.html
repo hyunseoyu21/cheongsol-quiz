@@ -301,22 +301,18 @@
         display: grid;
         grid-template-columns: auto 1fr auto;
         grid-template-areas:
-          "top title cta"
-          "top desc cta"
-          "top bullets cta";
+          "art top cta"
+          "art title cta"
+          "art desc cta"
+          "art bullets cta";
         row-gap: 5px;
         column-gap: 14px;
         align-items: start;
       }
-      .version-card.v-one .version-top {
-        grid-area: top;
-        flex-direction: column;
-        align-items: flex-start;
-        justify-content: center;
-        gap: 7px;
-        align-self: stretch;
-      }
-      .version-card.v-one .version-art { width: 52px; height: 52px; }
+      /* 태그와 아이콘을 카드의 그리드 항목으로 바로 올려서 세로로 나란히 앉힌다 */
+      .version-card.v-one .version-top { display: contents; }
+      .version-card.v-one .version-tag { grid-area: top; justify-self: start; }
+      .version-card.v-one .version-art { grid-area: art; width: 54px; height: 54px; align-self: center; }
       .version-card.v-one .version-title { grid-area: title; }
       .version-card.v-one .version-desc { grid-area: desc; }
       .version-card.v-one .version-bullets { grid-area: bullets; }
