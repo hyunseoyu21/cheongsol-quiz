@@ -286,6 +286,42 @@
       border: 2.5px solid #4ade80;
       box-shadow: 0 6px 0 #073822, 0 10px 24px rgba(22, 193, 114, 0.34);
     }
+    .version-card.v-one {
+      background: linear-gradient(155deg, #7c3aed 0%, #4c1d95 55%, #161830 100%);
+      border: 2.5px solid #c4b5fd;
+      box-shadow: 0 6px 0 #34136b, 0 10px 24px rgba(139, 92, 246, 0.38);
+    }
+    /* 모바일: 세 카드가 위에서 아래로 자연스럽게 쌓인다. */
+    .version-split > .version-card.v-one { margin-top: 0; }
+    /* 데스크톱(2열 배치): 1문제 원샷 카드는 두 칸을 모두 쓰는 가로 배너형 카드로
+       빈칸 없이 균형 있게 앉힌다. */
+    @media (min-width: 640px) {
+      .version-split > .version-card.v-one { grid-column: 1 / -1; }
+      .version-card.v-one {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        grid-template-areas:
+          "top title cta"
+          "top desc cta"
+          "top bullets cta";
+        row-gap: 5px;
+        column-gap: 14px;
+        align-items: start;
+      }
+      .version-card.v-one .version-top {
+        grid-area: top;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 7px;
+        align-self: stretch;
+      }
+      .version-card.v-one .version-art { width: 52px; height: 52px; }
+      .version-card.v-one .version-title { grid-area: title; }
+      .version-card.v-one .version-desc { grid-area: desc; }
+      .version-card.v-one .version-bullets { grid-area: bullets; }
+      .version-card.v-one .version-cta { grid-area: cta; align-self: center; min-width: 196px; }
+    }
     .version-card:hover { transform: translateY(-2px); }
     .version-card:active { transform: translateY(3px); box-shadow: 0 2px 0 #222; }
 
@@ -378,6 +414,19 @@
       gap: 8px;
     }
     .config-hint { font-family: var(--font-body); font-size: 11.5px; font-weight: 600; color: var(--gold); }
+
+    /* ⚡ 원샷 모드: 문제 수 1문제 고정 안내 */
+    .one-fixed-badge {
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: rgba(124, 58, 237, 0.2);
+      border: 1.5px solid rgba(196, 181, 253, 0.6);
+      color: #e9e3ff;
+      font-size: 12.5px;
+      line-height: 1.45;
+      text-align: center;
+    }
+    .one-fixed-badge strong { font-family: var(--font-pixel); color: #facc15; font-size: 12px; }
 
     .chip-group { display: flex; flex-wrap: wrap; gap: 8px; }
     .chip {
@@ -1676,6 +1725,30 @@
               <span>▶</span>
             </div>
           </button>
+
+          <!-- Version 3: One-Shot (딱 1문제) -->
+          <button type="button" class="version-card v-one" id="btn-choose-one">
+            <div class="version-top">
+              <span class="version-tag">VERSION 3 · 원샷 모드</span>
+              <svg class="version-art" viewBox="0 0 64 64" aria-hidden="true">
+                <rect x="8" y="16" width="48" height="34" rx="7" fill="#241448" stroke="#c4b5fd" stroke-width="2.5"/>
+                <path d="M34 21 L26 35 L33 35 L30 47 L40 31 L33 31 Z" fill="#facc15" stroke="#ffe074" stroke-width="1.5" stroke-linejoin="round"/>
+                <circle cx="15" cy="24" r="2.5" fill="#f472b6"/>
+                <circle cx="49" cy="24" r="2.5" fill="#7dd3fc"/>
+              </svg>
+            </div>
+            <h3 class="version-title">⚡ 1문제 원샷 오락실</h3>
+            <p class="version-desc">주제·난이도·타임어택을 고르고 <strong>딱 1문제만</strong> 풀고 바로 다시 시작!</p>
+            <div class="version-bullets">
+              <span class="v-pill">⚡ 1문제 고정</span>
+              <span class="v-pill">⏱️ 타임어택 OK</span>
+              <span class="v-pill">🔁 바로 재도전</span>
+            </div>
+            <div class="version-cta">
+              <span>PRESS START · 설정하기</span>
+              <span>▶</span>
+            </div>
+          </button>
         </div>
 
         <!-- Version 3 / Special Quiz: Sangmoon High School -->
@@ -1765,7 +1838,7 @@
           <div class="tile-grid-levels" id="level-chips"></div>
         </div>
 
-        <div class="config-block">
+        <div class="config-block" id="count-config-block">
           <div class="config-label">
             <span>🔢 문제 수</span>
             <span class="config-hint" id="available-count-hint">선택 가능: 80문제</span>
@@ -1773,7 +1846,16 @@
           <div class="tile-grid-counts" id="count-chips"></div>
         </div>
 
-        <div class="config-block" style="margin-top:8px;">
+        <!-- ⚡ 원샷 모드: 문제 수는 1문제 고정 -->
+        <div class="config-block hidden" id="one-fixed-block">
+          <div class="config-label">
+            <span>🔢 문제 수</span>
+            <span class="config-hint">원샷 모드는 1문제 고정!</span>
+          </div>
+          <div class="one-fixed-badge">⚡ 문제 수: <strong>1문제 고정</strong> · 한 문제만 풀고 바로 다시 시작!</div>
+        </div>
+
+        <div class="config-block" id="econ-bonus-note" style="margin-top:8px;">
           <div style="padding:9px 11px; border-radius:11px; background:rgba(46,196,118,0.12); border:1px solid rgba(46,196,118,0.4); font-size:12px; color:#7ef2b0; line-height:1.45;">
             📈 <strong>경제·금융 1.5배 보너스!</strong><br>
             주제에 <strong>경제·금융</strong>을 포함하면 해당 문제 정답 점수와 콤보 보너스가 <strong>1.5배</strong>로 들어가요! (관리자 2배 스위치 켜면 총 3배!)
@@ -2217,6 +2299,93 @@
       topN: 10,
       maxN: 50
     };
+
+    // =========================
+    // 📡 부스 스태프 라이브 관제 전송 (monitor.html 이 읽는다)
+    // =========================
+    // · 퀴즈 화면은 절대 기다리지 않는다. 전송은 fire-and-forget(응답 안 기다림, 실패해도 무시).
+    // · SYNC.enabled 가 false 인 미니앱 빌드에서는 아예 켜지지 않는다.
+    // · index.html 안에는 monitor.html 링크를 두지 않는다(도전자가 정답을 엿보지 못하게).
+    const LIVE = {
+      enabled: true,     // 실제 사용 여부는 SYNC.enabled 로 결정된다.
+      storageKey: "cheongsol_live_client_id",
+      clientId: "",
+      queue: null,
+      busy: false
+    };
+    if (!SYNC.enabled) LIVE.enabled = false;
+
+    function liveClientId() {
+      if (LIVE.clientId) return LIVE.clientId;
+      let id = "";
+      try { id = sessionStorage.getItem(LIVE.storageKey) || ""; } catch (e) { id = ""; }
+      if (!id) {
+        id = "dev-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+        try { sessionStorage.setItem(LIVE.storageKey, id); } catch (e) { /* 저장소 막혀도 그냥 진행 */ }
+      }
+      LIVE.clientId = id;
+      return id;
+    }
+
+    function liveModeLabel() {
+      return state.mode === "sangmoon" ? "상문고 특별"
+        : state.mode === "one" ? "1문제"
+          : state.mode === "ladder" ? "단계도전" : "자유모드";
+    }
+
+    // qi: 함께 보낼 문제 번호(0-based). 생략하면 지금 화면의 문제.
+    function livePayload(status, pickedIndex, isCorrect, qi) {
+      const total = state.questions.length;
+      const idx = typeof qi === "number" ? qi : state.currentIndex;
+      const q = state.questions[idx] || null;
+      const msg = {
+        id: liveClientId(),
+        nick: (state.playerNick || "").trim() || "익명",
+        mode: liveModeLabel(),
+        doubleEvent: !!state.doubleEvent,
+        qIndex: Math.max(1, Math.min(total, idx + 1)),
+        totalQ: total,
+        question: q ? q.q : "",
+        options: q ? q.o.slice() : [],
+        answerIndex: q ? q.a : -1,
+        explanation: q && q.e ? q.e : "",
+        topic: q ? ((TOPICS[q.t] && TOPICS[q.t].label) || q.t) : "",
+        level: q ? q.l : 0,
+        status: status,
+        pickedIndex: typeof pickedIndex === "number" ? pickedIndex : null,
+        isCorrect: typeof isCorrect === "boolean" ? isCorrect : null,
+        score: state.score,
+        correctCount: state.correctCount,
+        updatedAt: Date.now()
+      };
+      return msg;
+    }
+
+    function liveSend(payload) {
+      if (!LIVE.enabled || !SYNC.enabled) return;
+      // 전송이 밀리면 최신 상태만 남기고 나중에 한 번만 보낸다(퀴즈 화면 지연 없음).
+      LIVE.queue = payload;
+      if (LIVE.busy) return;
+      LIVE.busy = true;
+      const url = `${SYNC.base}/live/${encodeURIComponent(payload.id)}.json`;
+      try {
+        fetch(url, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          keepalive: true
+        }).catch(() => { /* 실패는 조용히 무시 */ }).then(() => {
+          LIVE.busy = false;
+          const next = LIVE.queue;
+          if (next && next !== payload) {
+            LIVE.queue = null;
+            liveSend(next);
+          }
+        });
+      } catch (e) {
+        LIVE.busy = false;
+      }
+    }
 
     const hofState = {
       view: "top",      // "top" = 상위 10, "all" = 상위 50
@@ -2761,19 +2930,29 @@
     function renderConfigControls() {
       const isCustom = state.mode === "custom";
       const isSangmoon = state.mode === "sangmoon";
-      const isLadderMode = !isCustom && !isSangmoon;
+      const isOne = state.mode === "one";
+      const isLadderMode = !isCustom && !isSangmoon && !isOne;
       document.getElementById("config-mode-title").textContent = isSangmoon
         ? "🏫 상문고 특별 퀴즈 설정"
         : isCustom
           ? "🕹️ 자유 커스텀 오락실 설정"
-          : "🪜 단계별 도전 오락실 설정";
-      document.getElementById("custom-only-config").classList.toggle("hidden", !isCustom);
-      document.getElementById("ladder-only-config").classList.toggle("hidden", isCustom || isSangmoon);
+          : isOne
+            ? "⚡ 1문제 원샷 오락실 설정"
+            : "🪜 단계별 도전 오락실 설정";
+      document.getElementById("custom-only-config").classList.toggle("hidden", !(isCustom || isOne));
+      document.getElementById("ladder-only-config").classList.toggle("hidden", isCustom || isSangmoon || isOne);
       document.getElementById("sangmoon-only-config").classList.toggle("hidden", !isSangmoon);
+      // 원샷 모드는 문제 수 선택칸을 숨기고 '1문제 고정' 안내로 바꿔 준다.
+      document.getElementById("count-config-block").classList.toggle("hidden", isOne);
+      document.getElementById("one-fixed-block").classList.toggle("hidden", !isOne);
+      // 경제 1.5배 보너스는 자유 모드 전용이라 원샷 모드에서는 안내를 감춘다.
+      document.getElementById("econ-bonus-note").classList.toggle("hidden", isOne);
       document.getElementById("topic-chips").closest(".config-block").classList.toggle("hidden", isSangmoon);
       document.getElementById("topic-hint").innerHTML = isCustom
         ? '1개 이상 선택 · <strong style="color:#7ef2b0;">📈 경제·금융 문제 점수 1.5배!</strong>'
-        : '1개 이상 선택 · <strong style="color:#7ef2b0;">고른 주제에서 단계별로 출제!</strong>';
+        : isOne
+          ? '1개 이상 선택 · <strong style="color:#c4b5fd;">고른 주제에서 1문제만 랜덤 출제!</strong>'
+          : '1개 이상 선택 · <strong style="color:#7ef2b0;">고른 주제에서 단계별로 출제!</strong>';
 
       // Topics
       const topicWrap = document.getElementById("topic-chips");
@@ -2922,6 +3101,18 @@
           startBtn.disabled = false;
           startBtn.textContent = `🎁 READY! ${Math.min(state.questionCount, pool.length)}문제 게임 시작 ▶`;
         }
+      } else if (isOne) {
+        // ⚡ 원샷 모드: 문제 수는 1문제 고정이라 주제·난이도만 고르면 바로 시작 가능
+        if (state.selectedTopics.length === 0) {
+          startBtn.disabled = true;
+          startBtn.textContent = "🎯 주제를 1개 이상 골라 주세요!";
+        } else if (state.selectedLevels.length === 0) {
+          startBtn.disabled = true;
+          startBtn.textContent = "⭐ 난이도를 1개 이상 골라 주세요!";
+        } else {
+          startBtn.disabled = false;
+          startBtn.textContent = "⚡ READY! 1문제 원샷 시작 ▶";
+        }
       } else if (isSangmoon) {
         if (!state.sangmoonCount) {
           startBtn.disabled = true;
@@ -2969,6 +3160,16 @@
       state.econLevels = [];
       if (state.mode === "sangmoon") {
         chosen = shuffle(SANGMOON_BANK).slice(0, state.sangmoonCount || 10);
+      } else if (state.mode === "one") {
+        // ⚡ 1문제 원샷: 고른 주제·난이도에서 딱 1문제만 랜덤 출제.
+        // 조건에 맞는 문제가 없어도 절대 빈 판으로 시작하지 않도록 단계적으로 폭을 넓힌다.
+        let pool = QUIZ_BANK.filter(q =>
+          state.selectedTopics.includes(q.t) && state.selectedLevels.includes(q.l)
+        );
+        if (!pool.length) pool = QUIZ_BANK.filter(q => state.selectedTopics.includes(q.t));
+        if (!pool.length) pool = QUIZ_BANK.slice();
+        if (!pool.length) pool = SANGMOON_BANK.slice();
+        chosen = shuffle(pool).slice(0, 1);
       } else if (state.mode === "custom") {
         const pool = shuffle(getFilteredPool());
         chosen = pool.slice(0, Math.min(state.questionCount, pool.length));
@@ -2992,6 +3193,12 @@
           }
           chosen.push(...candidates.slice(0, perLevel));
         }
+      }
+
+      if (!chosen.length) {
+        // 어떤 이유로든 문제가 0개면 빈 퀴즈 화면으로 넘어가지 않고 여기서 멈춘다.
+        alert("문제를 불러오지 못했어요. 설정을 다시 확인하고 한 번 더 눌러 주세요.");
+        return;
       }
 
       state.questions = chosen;
@@ -3091,7 +3298,7 @@
       document.getElementById("quiz-meta").innerHTML = `
         <span class="meta-tag">${topic.emoji} ${topic.label}</span>
         <span class="meta-tag lv-${q.l}">${lvInfo.name} · ${lvInfo.points}점</span>
-        <span class="meta-tag">${state.mode === "sangmoon" ? "🏫 상문고 특별" : state.mode === "ladder" ? "🪜 단계 도전" : "🕹️ 자유 모드"}</span>
+        <span class="meta-tag">${state.mode === "sangmoon" ? "🏫 상문고 특별" : state.mode === "ladder" ? "🪜 단계 도전" : state.mode === "one" ? "⚡ 1문제 원샷" : "🕹️ 자유 모드"}</span>
         ${state.timeAttack ? `<span class="meta-tag meta-timer">⏱️ 문제당 ${state.timeAttack}초</span>` : ''}
         ${(state.mode === "custom" && q.t === "economy") ? '<span class="double-badge-live" style="background:linear-gradient(135deg,#2ec476,#059669); color:#fff;">📈 경제 1.5배!</span>' : ''}
         ${state.doubleEvent ? '<span class="double-badge-live">⚡ 2X 이벤트 중</span>' : ''}
@@ -3127,6 +3334,9 @@
 
       // ⏱️ 타임어택: 새 문제마다 카운트다운 재시작 (이전 타이머는 startTimer 안에서 정리)
       startTimer();
+
+      // 📡 부스 스태프 라이브 관제: 새 문제를 푸는 중 상태로 보낸다
+      liveSend(livePayload("solving"));
     }
 
     function handleAnswer(selectedIdx, opts) {
@@ -3205,6 +3415,9 @@
         q: q.q, lv: q.l, correct: isCorrect,
         rightAns: q.o[q.a], userAns: isTimeout ? "⏰ 시간 초과" : q.o[selectedIdx], exp: q.e
       });
+
+      // 📡 라이브 관제: 정답·오답을 고른 순간을 바로 보낸다 (시간 초과는 pickedIndex -1)
+      liveSend(livePayload("answered", isTimeout ? -1 : selectedIdx, isCorrect));
     }
 
     let lastAdvanceAt = 0;
@@ -3218,9 +3431,29 @@
       else renderQuestion();
     }
 
+    // 결과 화면 버튼 문구: 1문제 원샷 모드에서는 '그 모드로 바로 다시 시작'을 분명히 보여 준다.
+    function updateResultModeUI() {
+      const isOne = state.mode === "one";
+      const topBtn = document.getElementById("btn-retry-game-top");
+      const bottomBtn = document.getElementById("btn-retry-game");
+      const nextBtn = document.getElementById("btn-new-challenger");
+      const hint = document.querySelector(".next-challenger-hint");
+      if (topBtn) topBtn.textContent = isOne ? "🔁 1문제 바로 다시 시작" : "🔁 같은 설정으로 다시";
+      if (bottomBtn) bottomBtn.textContent = isOne ? "🔁 1문제 바로 다시 시작" : "🔁 같은 설정으로 다시하기";
+      if (nextBtn) nextBtn.textContent = isOne ? "🔄 새 도전자 · 1문제 모드" : "🔄 새 도전자 시작";
+      if (hint) {
+        hint.textContent = isOne
+          ? "원샷 모드 · 닉네임만 입력하면 바로 1문제 다시 시작!"
+          : "다음 분은 닉네임만 입력하고 바로 시작하면 돼요!";
+      }
+    }
+
     function finishGame() {
       stopTimer();
       document.getElementById("quiz-progress-bar").style.width = "100%";
+      updateResultModeUI();
+      // 📡 라이브 관제: 판이 끝난 것을 알린다(마지막 문제 정보를 함께 보냄)
+      liveSend(livePayload("finished", null, null, state.questions.length - 1));
       showScreen("screen-result");
 
       const total = state.questions.length;
@@ -3528,7 +3761,7 @@
         entry = normalizeHofRow({
           id: entryId,
           name: name || "도전자",
-          mode: state.mode === "ladder" ? "단계도전" : state.mode === "sangmoon" ? "상문" : "자유모드",
+          mode: state.mode === "ladder" ? "단계도전" : state.mode === "sangmoon" ? "상문" : state.mode === "one" ? "1문제" : "자유모드",
           timer: state.timeAttack || 0,
           score: state.score,
           detail: `${state.correctCount}/${total}`,
@@ -3569,7 +3802,8 @@
         const who = row.name || row.rank || "도전자";
         const modeTag = row.mode === "단계도전" ? "단계"
           : (row.mode === "상문" || row.mode === "상문고 특별") ? "상문"
-            : "자유";
+            : (row.mode === "1문제" || row.mode === "원샷") ? "1문제"
+              : "자유";
         const dot = row.pending ? `<span title="이 기기에만 저장됨" style="font-size:10px; color:#fca5a5; margin-left:4px;">•</span>` : "";
         return `
           <tr>
@@ -3735,6 +3969,7 @@
     }
     document.getElementById("btn-choose-custom").onclick = () => insertCoin(() => openConfig("custom"));
     document.getElementById("btn-choose-ladder").onclick = () => insertCoin(() => openConfig("ladder"));
+    document.getElementById("btn-choose-one").onclick = () => insertCoin(() => openConfig("one"));
     document.getElementById("btn-choose-sangmoon").onclick = () => insertCoin(() => openConfig("sangmoon"));
     document.getElementById("btn-back-home").onclick = () => showScreen("screen-home");
     document.getElementById("btn-start-game").onclick = startGame;

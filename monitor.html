@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>상식 오락실 · 부스 라이브 관제</title>
+  <style>
+    :root {
+      --bg-deep: #0b0c18;
+      --bg-panel: #151229;
+      --bg-card: #1d1935;
+      --line: rgba(255, 255, 255, 0.14);
+      --gold: #ffd166;
+      --green: #4ade80;
+      --red: #f43f5e;
+      --sky: #7dd3fc;
+      --text: #eef1ff;
+      --muted: #a4adc8;
+      --font-pixel: "Do Hyeon", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+      --font-body: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(1200px 600px at 50% -10%, #1d1a3a 0%, transparent 70%),
+        var(--bg-deep);
+      color: var(--text);
+      font-family: var(--font-body);
+      -webkit-text-size-adjust: 100%;
+    }
+    .hidden { display: none !important; }
+    button { font-family: inherit; cursor: pointer; }
+
+    /* ---------- PIN 잠금 ---------- */
+    #lock {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lock-box {
+      width: 100%;
+      max-width: 340px;
+      background: var(--bg-panel);
+      border: 2.5px solid var(--gold);
+      border-radius: 18px;
+      padding: 20px 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      text-align: center;
+    }
+    .lock-title { font-family: var(--font-pixel); font-size: 19px; color: var(--gold); margin: 0 0 4px; }
+    .lock-sub { font-size: 12.5px; color: var(--muted); margin: 0 0 16px; }
+    .pin-dots { display: flex; justify-content: center; gap: 12px; margin-bottom: 14px; }
+    .pin-dot {
+      width: 14px; height: 14px; border-radius: 50%;
+      border: 2px solid rgba(255, 209, 102, 0.55);
+      background: transparent;
+    }
+    .pin-dot.on { background: var(--gold); box-shadow: 0 0 10px rgba(255, 209, 102, 0.6); }
+    .pin-msg { min-height: 18px; font-size: 12px; color: #fca5a5; margin-bottom: 10px; }
+    .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .pin-key {
+      padding: 14px 0;
+      font-size: 18px;
+      font-weight: 700;
+      border-radius: 12px;
+      border: 1.5px solid var(--line);
+      background: linear-gradient(180deg, #2a2547, #1a1630);
+      color: var(--text);
+    }
+    .pin-key:active { transform: translateY(2px); }
+    .pin-key.fn { font-size: 14px; color: var(--muted); }
+
+    /* ---------- 관제 화면 ---------- */
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      backdrop-filter: blur(8px);
+      background: rgba(11, 12, 24, 0.86);
+      border-bottom: 1.5px solid rgba(255, 209, 102, 0.28);
+      padding: 10px 12px 9px;
+    }
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand { font-family: var(--font-pixel); font-size: 16.5px; color: var(--gold); margin: 0; }
+    .brand small { display: block; font-family: var(--font-body); font-size: 11px; color: var(--muted); font-weight: 500; }
+    .tools { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tool-btn {
+      font-size: 11.5px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1.5px solid var(--line);
+      background: #221d3d;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .tool-btn.on { border-color: var(--gold); color: var(--gold); }
+    .statusline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 7px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); display: inline-block; }
+    .dot.live { background: var(--green); box-shadow: 0 0 8px rgba(74, 222, 128, 0.8); }
+    .dot.err { background: var(--red); box-shadow: 0 0 8px rgba(244, 63, 94, 0.8); }
+    .dot.paused { background: var(--gold); }
+    .chip {
+      font-size: 11px;
+      padding: 3px 7px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    main { padding: 12px; max-width: 1180px; margin: 0 auto; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 720px) { .grid { grid-template-columns: 1fr 1fr; } }
+    @media (min-width: 1080px) { .grid { grid-template-columns: 1fr 1fr 1fr; } }
+
+    .card {
+      background: var(--bg-card);
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      border-radius: 15px;
+      padding: 12px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+    }
+    .card.st-solving { border-color: rgba(125, 211, 252, 0.55); }
+    .card.st-answered-ok { border-color: rgba(74, 222, 128, 0.75); }
+    .card.st-answered-bad { border-color: rgba(244, 63, 94, 0.75); }
+    .card.st-finished { border-color: rgba(255, 209, 102, 0.7); background: #221c2f; }
+    .card.st-stale { opacity: 0.55; }
+    .card-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .who { font-family: var(--font-pixel); font-size: 17px; color: #fff; }
+    .who .badge2x {
+      font-family: var(--font-body);
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 6px;
+      margin-left: 5px;
+      border-radius: 6px;
+      background: #f43f5e;
+      color: #fff;
+      vertical-align: 2px;
+    }
+    .meter {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .meter strong { color: var(--gold); font-size: 14px; }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .meta-row .chip.mode { background: rgba(125, 211, 252, 0.16); color: var(--sky); }
+    .qtext {
+      margin: 10px 0 8px;
+      font-size: 14px;
+      line-height: 1.42;
+      color: #fff;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .opts { display: grid; gap: 5px; }
+    .opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      font-size: 12.5px;
+      line-height: 1.35;
+      padding: 7px 9px;
+      border-radius: 9px;
+      border: 1.5px solid rgba(255, 255, 255, 0.13);
+      background: rgba(0, 0, 0, 0.22);
+      color: #dfe4f7;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .opt .num {
+      flex: 0 0 auto;
+      font-weight: 800;
+      color: var(--muted);
+      min-width: 12px;
+    }
+    .opt.correct {
+      border-color: rgba(74, 222, 128, 0.85);
+      background: rgba(34, 120, 70, 0.35);
+      color: #dcfce7;
+      font-weight: 700;
+    }
+    .opt.correct .num { color: var(--green); }
+    .opt.picked-bad {
+      border-color: rgba(244, 63, 94, 0.8);
+      background: rgba(120, 24, 45, 0.35);
+      color: #ffe4e6;
+    }
+    .opt .tag {
+      margin-left: auto;
+      font-size: 10.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+    .opt.correct .tag { background: rgba(74, 222, 128, 0.9); color: #052e16; }
+    .opt.picked-bad .tag { background: rgba(244, 63, 94, 0.9); color: #fff; }
+
+    .verdict {
+      margin-top: 10px;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: var(--font-pixel);
+      font-size: 20px;
+      line-height: 1.2;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .verdict .sub {
+      font-family: var(--font-body);
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0.95;
+    }
+    .verdict.ok { background: rgba(22, 163, 74, 0.25); border: 2px solid rgba(74, 222, 128, 0.8); color: #bbf7d0; }
+    .verdict.bad { background: rgba(190, 18, 60, 0.25); border: 2px solid rgba(244, 63, 94, 0.8); color: #fecdd3; }
+    .verdict.done { background: rgba(255, 209, 102, 0.16); border: 2px solid rgba(255, 209, 102, 0.75); color: #fde68a; }
+    .verdict.wait { background: rgba(125, 211, 252, 0.12); border: 2px dashed rgba(125, 211, 252, 0.6); color: #bae6fd; font-size: 16px; }
+    .exp {
+      margin-top: 8px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #cdd5ec;
+      background: rgba(0, 0, 0, 0.25);
+      border-left: 3px solid rgba(255, 209, 102, 0.6);
+      padding: 7px 9px;
+      border-radius: 8px;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .card-foot { margin-top: 8px; font-size: 11px; color: var(--muted); }
+    .empty {
+      text-align: center;
+      padding: 46px 16px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .empty .big { font-family: var(--font-pixel); font-size: 17px; color: var(--gold); display: block; margin-bottom: 6px; }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      background: rgba(20, 18, 40, 0.96);
+      border: 1.5px solid var(--gold);
+      color: var(--gold);
+      font-size: 12.5px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      z-index: 20;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    }
+  </style>
+</head>
+<body>
+  <!-- PIN 잠금 -->
+  <div id="lock">
+    <div class="lock-box">
+      <h1 class="lock-title">🔐 부스 스태프 라이브 관제</h1>
+      <p class="lock-sub">청솔제 상식 오락실 · 관계자만 들어올 수 있어요</p>
+      <div class="pin-dots" id="pin-dots">
+        <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+      </div>
+      <div class="pin-msg" id="pin-msg"></div>
+      <div class="pin-pad" id="pin-pad">
+        <button type="button" class="pin-key" data-k="1">1</button>
+        <button type="button" class="pin-key" data-k="2">2</button>
+        <button type="button" class="pin-key" data-k="3">3</button>
+        <button type="button" class="pin-key" data-k="4">4</button>
+        <button type="button" class="pin-key" data-k="5">5</button>
+        <button type="button" class="pin-key" data-k="6">6</button>
+        <button type="button" class="pin-key" data-k="7">7</button>
+        <button type="button" class="pin-key" data-k="8">8</button>
+        <button type="button" class="pin-key" data-k="9">9</button>
+        <button type="button" class="pin-key fn" data-k="close">취소</button>
+        <button type="button" class="pin-key" data-k="0">0</button>
+        <button type="button" class="pin-key fn" data-k="del">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 관제 화면 -->
+  <div id="app" class="hidden">
+    <header class="topbar">
+      <div class="topbar-row">
+        <h1 class="brand">📡 라이브 관제 <small>청솔제 상식 오락실 · 부스 스태프용</small></h1>
+        <div class="tools">
+          <button type="button" class="tool-btn" id="btn-pause">⏸ 일시정지</button>
+          <button type="button" class="tool-btn" id="btn-stale">🧹 오래된 세션 정리</button>
+          <button type="button" class="tool-btn" id="btn-lock">🔒 잠금</button>
+        </div>
+      </div>
+      <div class="statusline">
+        <span><span class="dot" id="conn-dot"></span> <span id="conn-text">연결 중…</span></span>
+        <span class="chip" id="count-chip">0명</span>
+        <span id="updated-text"></span>
+        <span class="chip" id="old-chip" style="display:none;">지난 세션 <span id="old-num">0</span></span>
+      </div>
+    </header>
+
+    <main>
+      <div class="grid" id="grid"></div>
+      <div class="empty hidden" id="empty">
+        <span class="big">아직 도전자가 없어요</span>
+        기기에서 오락실을 열고 문제를 풀면 여기에 바로 나타나요.
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // =========================
+    // 설정 (index.html 과 같은 Firebase RTDB)
+    // =========================
+    const CFG = {
+      base: "https://cheongsol-quiz-default-rtdb.asia-southeast1.firebasedatabase.app",
+      livePath: "live",
+      pin: "1219",
+      pollMs: 1500,
+      // 이 시간이 지난 세션은 '지난 세션'으로 흐리게 표시한다.
+      recentMs: 3 * 60 * 1000,
+      // 이 시간이 지난 세션은 화면에서 숨긴다(정리 버튼으로 삭제도 가능).
+      hideMs: 20 * 60 * 1000
+    };
+    const SS_PIN = "cheongsol_monitor_unlocked";
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s === null || s === undefined ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+    // =========================
+    // PIN 잠금
+    // =========================
+    let pinBuf = "";
+    function paintPin() {
+      document.querySelectorAll("#pin-dots .pin-dot").forEach((d, i) => {
+        d.classList.toggle("on", i < pinBuf.length);
+      });
+    }
+    function tryUnlock() {
+      if (pinBuf === CFG.pin) {
+        try { sessionStorage.setItem(SS_PIN, "1"); } catch (e) {}
+        unlock();
+        return;
+      }
+      $("pin-msg").textContent = "비밀번호가 맞지 않아요. 다시 입력해 주세요.";
+      pinBuf = "";
+      paintPin();
+      setTimeout(() => { $("pin-msg").textContent = ""; }, 1600);
+    }
+    $("pin-pad").addEventListener("click", (ev) => {
+      const btn = ev.target.closest(".pin-key");
+      if (!btn) return;
+      const k = btn.dataset.k;
+      if (k === "del") {
+        pinBuf = pinBuf.slice(0, -1);
+        paintPin();
+        return;
+      }
+      if (k === "close") {
+        pinBuf = "";
+        paintPin();
+        return;
+      }
+      if (pinBuf.length >= 4) return;
+      pinBuf += k;
+      paintPin();
+      if (pinBuf.length === 4) setTimeout(tryUnlock, 120);
+    });
+    document.addEventListener("keydown", (ev) => {
+      if (!$("app").classList.contains("hidden")) return;
+      if (/^[0-9]$/.test(ev.key) && pinBuf.length < 4) {
+        pinBuf += ev.key;
+        paintPin();
+        if (pinBuf.length === 4) setTimeout(tryUnlock, 120);
+      } else if (ev.key === "Backspace") {
+        pinBuf = pinBuf.slice(0, -1);
+        paintPin();
+      }
+    });
+    function lock() {
+      pinBuf = "";
+      paintPin();
+      $("pin-msg").textContent = "";
+      try { sessionStorage.removeItem(SS_PIN); } catch (e) {}
+      $("app").classList.add("hidden");
+      $("lock").classList.remove("hidden");
+      paused = true;
+      clearTimeout(timer);
+    }
+    function unlock() {
+      $("lock").classList.add("hidden");
+      $("app").classList.remove("hidden");
+      paused = false;
+      $("btn-pause").textContent = "⏸ 일시정지";
+      $("btn-pause").classList.remove("on");
+      tick();
+    }
+    $("btn-lock").addEventListener("click", lock);
+
+    // =========================
+    // 폴링
+    // =========================
+    let paused = false;
+    let timer = null;
+    let lastFetchAt = 0;
+    let rows = [];
+
+    $("btn-pause").addEventListener("click", () => {
+      paused = !paused;
+      $("btn-pause").textContent = paused ? "▶ 다시 보기" : "⏸ 일시정지";
+      $("btn-pause").classList.toggle("on", paused);
+      if (!paused) tick();
+      else {
+        clearTimeout(timer);
+        setConn("paused");
+      }
+    });
+
+    function setConn(kind, text) {
+      const dot = $("conn-dot");
+      dot.className = "dot" + (kind === "live" ? " live" : kind === "err" ? " err" : kind === "paused" ? " paused" : "");
+      if (text) $("conn-text").textContent = text;
+    }
+
+    function timeAgo(ts) {
+      const s = Math.max(0, Math.round((Date.now() - ts) / 1000));
+      if (s < 5) return "방금";
+      if (s < 60) return s + "초 전";
+      const m = Math.floor(s / 60);
+      if (m < 60) return m + "분 전";
+      const h = Math.floor(m / 60);
+      return h + "시간 전";
+    }
+
+    async function fetchLive() {
+      const url = `${CFG.base}/${CFG.livePath}.json`;
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      const list = [];
+      if (data && typeof data === "object") {
+        Object.keys(data).forEach((key) => {
+          const v = data[key];
+          if (!v || typeof v !== "object") return;
+          const row = Object.assign({}, v);
+          if (!row.id) row.id = key;
+          if (!row.updatedAt) return;
+          list.push(row);
+        });
+      }
+      return list;
+    }
+
+    async function tick() {
+      clearTimeout(timer);
+      if (paused) return;
+      try {
+        rows = await fetchLive();
+        lastFetchAt = Date.now();
+        setConn("live", "실시간 연결 · 1.5초마다 갱신");
+        render();
+      } catch (e) {
+        setConn("err", "연결 실패 · 다시 시도 중");
+        $("updated-text").textContent = lastFetchAt ? "마지막 성공 " + timeAgo(lastFetchAt) : "";
+        render();
+      }
+      if (!paused) timer = setTimeout(tick, CFG.pollMs);
+    }
+
+    // =========================
+    // 그리기
+    // =========================
+    function statusMeta(row) {
+      const st = row.status;
+      if (st === "finished") return { cls: "st-finished", label: "🏁 완료" };
+      if (st === "answered") {
+        return row.isCorrect === true
+          ? { cls: "st-answered-ok", label: "⭕ 정답" }
+          : { cls: "st-answered-bad", label: "❌ 오답" };
+      }
+      return { cls: "st-solving", label: "⏳ 푸는 중" };
+    }
+
+    function optionsHtml(row) {
+      const opts = Array.isArray(row.options) ? row.options : [];
+      const correct = Number(row.answerIndex);
+      const picked = (row.pickedIndex === null || row.pickedIndex === undefined) ? null : Number(row.pickedIndex);
+      const answered = row.status === "answered" || row.status === "finished";
+      const marks = ["A", "B", "C", "D", "E"];
+      return `<div class="opts">${opts.map((text, i) => {
+        const isCorrect = i === correct;
+        const isPickedBad = answered && picked === i && !isCorrect;
+        let tag = isCorrect ? `<span class="tag">✅ 정답</span>` : "";
+        if (isPickedBad) tag = `<span class="tag">❌ 고른 답</span>`;
+        if (answered && picked === i && isCorrect) tag = `<span class="tag">✅ 정답 · 이걸 골랐어요</span>`;
+        return `<div class="opt${isCorrect ? " correct" : ""}${isPickedBad ? " picked-bad" : ""}">
+          <span class="num">${marks[i] || (i + 1)}</span>
+          <span>${esc(text)}</span>${tag}
+        </div>`;
+      }).join("")}</div>`;
+    }
+
+    function verdictHtml(row) {
+      const opts = Array.isArray(row.options) ? row.options : [];
+      const marks = ["A", "B", "C", "D", "E"];
+      const picked = (row.pickedIndex === null || row.pickedIndex === undefined) ? null : Number(row.pickedIndex);
+      const correct = Number(row.answerIndex);
+      const myAns = picked === null || picked < 0
+        ? "시간 초과"
+        : `${marks[picked] || (picked + 1)}) ${opts[picked] || ""}`;
+      const rightAns = `${marks[correct] || (correct + 1)}) ${opts[correct] || ""}`;
+      if (row.status === "finished") {
+        const total = row.totalQ || 0;
+        return `<div class="verdict done">🏁 완료
+          <span class="sub">최종 ${Number(row.score || 0).toLocaleString()}점 · 정답 ${row.correctCount || 0}/${total}</span>
+        </div>`;
+      }
+      if (row.status === "answered") {
+        if (row.isCorrect === true) {
+          return `<div class="verdict ok">⭕ 정답!
+            <span class="sub">${Number(row.score || 0).toLocaleString()}점 · 정답 ${row.correctCount || 0}/${row.totalQ || 0}</span>
+          </div>`;
+        }
+        return `<div class="verdict bad">❌ 오답
+          <span class="sub">고른 답: ${esc(myAns)} / 정답: ${esc(rightAns)}</span>
+        </div>`;
+      }
+      return `<div class="verdict wait">⏳ 푸는 중 · 정답은 ${esc(rightAns)}</div>`;
+    }
+
+    function cardHtml(row, stale) {
+      const meta = statusMeta(row);
+      const total = row.totalQ || 0;
+      const idx = row.qIndex || 0;
+      const expHtml = (row.status === "answered" || row.status === "finished") && row.explanation
+        ? `<div class="exp">${esc(row.explanation)}</div>` : "";
+      return `<article class="card ${meta.cls}${stale ? " st-stale" : ""}">
+        <div class="card-head">
+          <div class="who">${esc(row.nick || "익명")}${row.doubleEvent ? '<span class="badge2x">2X</span>' : ""}</div>
+          <div class="meter">${idx}/${total} · <strong>${Number(row.score || 0).toLocaleString()}</strong>점</div>
+        </div>
+        <div class="meta-row">
+          <span class="chip mode">${esc(row.mode || "-")}</span>
+          <span class="chip">${esc(row.topic || "-")}</span>
+          <span class="chip">Lv.${esc(row.level || "-")}</span>
+          <span class="chip">${meta.label}</span>
+        </div>
+        <p class="qtext">${esc(row.question || "(문제 정보 없음)")}</p>
+        ${optionsHtml(row)}
+        ${verdictHtml(row)}
+        ${expHtml}
+        <div class="card-foot">${rows.length ? timeAgo(row.updatedAt) + " · 업데이트" : ""}</div>
+      </article>`;
+    }
+
+    function render() {
+      const now = Date.now();
+      const visible = [];
+      let hiddenCount = 0;
+      rows.forEach((row) => {
+        const age = now - Number(row.updatedAt || 0);
+        if (age > CFG.hideMs) { hiddenCount += 1; return; }
+        visible.push({ row: row, stale: age > CFG.recentMs });
+      });
+      visible.sort((a, b) => Number(b.row.updatedAt || 0) - Number(a.row.updatedAt || 0));
+
+      const grid = $("grid");
+      const empty = $("empty");
+      if (!visible.length) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+      } else {
+        empty.classList.add("hidden");
+        grid.innerHTML = visible.map((v) => cardHtml(v.row, v.stale)).join("");
+      }
+      $("count-chip").textContent = visible.length + "명";
+      $("updated-text").textContent = paused
+        ? "일시정지됨"
+        : (lastFetchAt ? "마지막 갱신 " + timeAgo(lastFetchAt) : "");
+      const oldChip = $("old-chip");
+      if (hiddenCount > 0) {
+        oldChip.style.display = "";
+        $("old-num").textContent = String(hiddenCount);
+      } else {
+        oldChip.style.display = "none";
+      }
+    }
+
+    // =========================
+    // 오래된 세션 정리 (Firebase 에서 삭제)
+    // =========================
+    function toast(msg) {
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2200);
+    }
+
+    $("btn-stale").addEventListener("click", async () => {
+      const now = Date.now();
+      const targets = rows.filter((row) => now - Number(row.updatedAt || 0) > CFG.recentMs);
+      if (!targets.length) { toast("정리할 오래된 세션이 없어요."); return; }
+      const ok = confirm("오래된 세션 " + targets.length + "개를 관제 목록에서 지울까요?\n(실제 시험 기록·순위표와는 관계없어요)");
+      if (!ok) return;
+      let done = 0;
+      for (const row of targets) {
+        try {
+          const res = await fetch(`${CFG.base}/${CFG.livePath}/${encodeURIComponent(row.id)}.json`, { method: "DELETE" });
+          if (res.ok) done += 1;
+        } catch (e) { /* 다음 폴링에서 다시 시도 */ }
+      }
+      toast(done + "개 세션을 정리했어요.");
+      tick();
+    });
+
+    // =========================
+    // 시작
+    // =========================
+    (function boot() {
+      let unlocked = false;
+      try { unlocked = sessionStorage.getItem(SS_PIN) === "1"; } catch (e) { unlocked = false; }
+      paintPin();
+      if (unlocked) unlock();
+      document.addEventListener("visibilitychange", () => {
+        if ($("app").classList.contains("hidden")) return;
+        if (document.hidden) return;
+        if (!paused) tick();
+      });
+    })();
+  </script>
+</body>
+</html>
