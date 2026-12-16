@@ -367,6 +367,36 @@
       box-shadow: 0 5px 0 #4b5563;
     }
     .staff-btn[disabled] { filter: grayscale(0.5); opacity: 0.6; cursor: default; }
+    .staff-box .pc-badge {
+      font-size: 13px;
+      font-weight: 900;
+      line-height: 1.4;
+      padding: 9px 11px;
+      border-radius: 12px;
+      word-break: keep-all;
+    }
+    .staff-box .pc-badge.none { background: rgba(255, 255, 255, 0.06); color: var(--dim); font-weight: 700; }
+    .staff-box .pc-badge.next {
+      background: linear-gradient(135deg, rgba(30, 215, 96, 0.28), rgba(255, 209, 102, 0.26));
+      color: #eafff1;
+      border: 1.5px solid rgba(30, 215, 96, 0.75);
+      box-shadow: 0 0 0 3px rgba(30, 215, 96, 0.16);
+    }
+    .staff-box .pc-badge.stop {
+      background: rgba(255, 209, 102, 0.2);
+      color: #ffe9b8;
+      border: 1.5px solid rgba(255, 209, 102, 0.7);
+    }
+    .staff-btn.urged {
+      animation: urgedPulse 1.25s ease-in-out infinite;
+      outline: 3px solid #fff3c4;
+      outline-offset: 2px;
+    }
+    .staff-btn.urged::after { content: " · 도전자 요청"; }
+    @keyframes urgedPulse {
+      0%, 100% { transform: scale(1); filter: brightness(1); }
+      50% { transform: scale(1.015); filter: brightness(1.14); }
+    }
     #zoom-inner .staff-btn { padding: 16px 14px; }
 
     .tags {
@@ -551,6 +581,61 @@
     }
     .empty .big { display: block; margin-bottom: 8px; font-size: 21px; font-weight: 800; letter-spacing: -0.03em; color: #fff; }
 
+    /* ---------- 🎚️ 3~5단계 난이도 부스트 ---------- */
+    .boostbar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: 11px;
+      padding-top: 11px;
+      border-top: 1px solid var(--line);
+    }
+    .boost-label { font-size: 12px; font-weight: 800; color: var(--dim); letter-spacing: -0.01em; }
+    .boost-btn {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1.5px solid var(--line-strong);
+      background: transparent;
+      color: #fff;
+      transition: background 0.12s ease, color 0.12s ease, transform 0.12s ease;
+    }
+    .boost-btn:active { transform: scale(0.96); }
+    .boost-btn.on { background: var(--amber); border-color: var(--amber); color: #1a1200; }
+    .boost-btn:disabled { opacity: 0.55; }
+    .boost-state { font-size: 11.5px; color: var(--dim-2); font-weight: 600; }
+
+    /* ---------- 📋 단계별 성공 명단 ---------- */
+    .stages {
+      margin-top: 18px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px 16px 15px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.38);
+    }
+    .stages-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .stages-head h2 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+    .stages-sum { font-size: 12px; font-weight: 600; color: var(--dim); }
+    .stages-sum b { color: var(--amber); font-weight: 800; }
+    .stage-cards { display: grid; grid-template-columns: 1fr; gap: 9px; margin-top: 12px; }
+    @media (min-width: 780px) { .stage-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1200px) { .stage-cards { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+    .stage-box { border-radius: 16px; padding: 11px 12px; background: var(--card-soft); border: 1px solid var(--line); }
+    .stage-box.s5 { border-color: rgba(255, 209, 102, 0.55); background: linear-gradient(180deg, rgba(255, 209, 102, 0.13), rgba(255, 209, 102, 0.03)); }
+    .stage-box.s4 { border-color: rgba(196, 181, 253, 0.35); }
+    .stage-box.s3 { border-color: rgba(125, 211, 252, 0.3); }
+    .stage-box-head { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+    .stage-box-title { font-size: 13px; font-weight: 800; }
+    .stage-box-prize { font-size: 11.5px; font-weight: 800; color: var(--amber); }
+    .stage-box-num { margin-left: auto; font-size: 11px; font-weight: 800; color: var(--mint); }
+    .stage-box-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+    .stage-box-chip { font-size: 11px; padding: 3px 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.09); color: #e8e9ee; white-space: nowrap; }
+    .stage-box-none { font-size: 11px; color: var(--dim-2); }
+    .stages-foot { margin-top: 10px; font-size: 11.5px; color: var(--dim-2); line-height: 1.5; }
+
     /* ---------- 크게 보기 ---------- */
     #zoom {
       position: fixed;
@@ -652,6 +737,13 @@
           <span class="sep" id="updated-text"></span>
           <span class="pill soft hidden" id="old-chip">지난 세션 <span id="old-num">0</span></span>
         </div>
+        <div class="boostbar">
+          <span class="boost-label">🎚️ 3~5단계 난이도</span>
+          <button type="button" class="boost-btn" data-boost="0">기본</button>
+          <button type="button" class="boost-btn" data-boost="1">+1단계 업</button>
+          <button type="button" class="boost-btn" data-boost="2">+2단계 업</button>
+          <span class="boost-state" id="boost-state">1·2단계 Lv.1·Lv.2 고정 · 3~5단계 Lv.3·Lv.4·Lv.5</span>
+        </div>
       </div>
     </header>
 
@@ -661,6 +753,15 @@
         <span class="big">아직 도전자가 없어요</span>
         기기에서 오락실을 열고 문제를 풀면 여기에 바로 나타납니다.
       </div>
+
+      <section class="stages" id="stages">
+        <div class="stages-head">
+          <h2>📋 단계별 성공 명단</h2>
+          <span class="stages-sum" id="stages-sum">도전 <b>0</b>회 · 성공 <b>0</b>건 · 총 정산 <b>0원</b></span>
+        </div>
+        <div class="stage-cards" id="stage-cards"></div>
+        <div class="stages-foot" id="stages-foot">아직 5단계 상금 도전 기록이 없어요.</div>
+      </section>
     </main>
   </div>
 
@@ -674,6 +775,10 @@
     const CFG = {
       base: "https://cheongsol-quiz-default-rtdb.asia-southeast1.firebasedatabase.app",
       livePath: "live",
+      hofPath: "hof",
+      boostPath: "config/difficultyBoost",
+      // /hof(단계별 성공 명단)는 라이브 카드보다 느긋하게 확인한다.
+      hofPollMs: 6000,
       pin: "1219",
       // 스태프 결정을 거의 바로 전달하기 위해 1초마다 확인한다.
       pollMs: 1000,
@@ -841,6 +946,148 @@
       return list;
     }
 
+    // =========================
+    // 🎚️ 3~5단계 난이도 부스트 (/config/difficultyBoost)
+    // =========================
+    let boostValue = 0;
+    let boostBusy = false;
+    const BOOST_NAMES = ["기본", "+1단계 업", "+2단계 업"];
+
+    function stageLevelsText(b) {
+      const lv = (s) => "Lv." + Math.min(5, s + (s <= 2 ? 0 : b));
+      return `1·2단계 ${lv(1)}·${lv(2)} 고정 · 3~5단계 ${lv(3)}·${lv(4)}·${lv(5)}`;
+    }
+
+    function paintBoost() {
+      document.querySelectorAll(".boost-btn").forEach((btn) => {
+        const v = Number(btn.dataset.boost) || 0;
+        btn.classList.toggle("on", v === boostValue);
+        btn.disabled = boostBusy;
+      });
+      const st = $("boost-state");
+      if (st) st.textContent = stageLevelsText(boostValue);
+    }
+
+    async function loadBoost() {
+      try {
+        const res = await fetch(`${CFG.base}/${CFG.boostPath}.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const raw = data && typeof data === "object" ? Number(data.boost) : 0;
+        const next = Number.isFinite(raw) ? Math.max(0, Math.min(2, Math.round(raw))) : 0;
+        if (next !== boostValue) { boostValue = next; paintBoost(); }
+        else paintBoost();
+      } catch (e) { paintBoost(); }
+    }
+
+    async function setBoost(v) {
+      const next = Math.max(0, Math.min(2, Math.round(Number(v) || 0)));
+      boostBusy = true;
+      paintBoost();
+      try {
+        const res = await fetch(`${CFG.base}/${CFG.boostPath}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ boost: next, updatedAt: Date.now() })
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        boostValue = next;
+        toast(`3~5단계 난이도 ${BOOST_NAMES[next]} · ${stageLevelsText(next)}`);
+      } catch (e) {
+        toast("난이도 설정을 저장하지 못했어요. 연결을 확인해 주세요.");
+      } finally {
+        boostBusy = false;
+        paintBoost();
+        loadBoost();
+      }
+    }
+
+    document.querySelectorAll(".boost-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setBoost(btn.dataset.boost));
+    });
+
+    // =========================
+    // 📋 단계별 성공 명단 (/hof · 순위 없음)
+    // =========================
+    const STAGE_PRIZES = [5, 10, 15, 20, 30];
+    let hofRows = [];
+    let hofFetchedAt = 0;
+    let stageSig = "";
+
+    // 💰 5단계 상금 도전 기록만 남긴다(원샷·옛 점수 기록은 표시하지 않음).
+    function isStageRecord(row) {
+      return !!row && row.mode === "상금도전" && row.prize !== null && row.prize !== undefined && row.prize !== "";
+    }
+    function stageOfRecord(row) {
+      const idx = STAGE_PRIZES.indexOf(Number(row.prize));
+      return idx >= 0 ? idx + 1 : 0;
+    }
+
+    async function fetchHof() {
+      const res = await fetch(`${CFG.base}/${CFG.hofPath}.json`, { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      const list = [];
+      if (data && typeof data === "object") {
+        Object.keys(data).forEach((key) => {
+          const v = data[key];
+          if (!v || typeof v !== "object") return;
+          const row = Object.assign({ id: key }, v);
+          if (isStageRecord(row)) list.push(row);
+        });
+      }
+      list.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+      return list;
+    }
+
+    function renderStages() {
+      const box = $("stage-cards");
+      if (!box) return;
+      const byStage = { 1: [], 2: [], 3: [], 4: [], 5: [] };
+      hofRows.forEach((row) => {
+        const s = stageOfRecord(row);
+        if (s >= 1 && s <= 5) byStage[s].push(row);
+      });
+      const successCount = hofRows.filter((r) => stageOfRecord(r) > 0).length;
+      const paid = hofRows.reduce((sum, r) => sum + (stageOfRecord(r) > 0 ? Number(r.prize) || 0 : 0), 0);
+      const sum = $("stages-sum");
+      if (sum) sum.innerHTML = `도전 <b>${hofRows.length}</b>회 · 성공 <b>${successCount}</b>건 · 총 정산 <b>${prizeText(paid)}</b>`;
+
+      box.innerHTML = [5, 4, 3, 2, 1].map((stage) => {
+        const rows = byStage[stage];
+        const names = [];
+        rows.forEach((r) => {
+          const n = String(r.name || "").trim() || "도전자";
+          if (!names.includes(n)) names.push(n);
+        });
+        const chips = names.length
+          ? names.map((n) => `<span class="stage-box-chip">${esc(n)}</span>`).join("")
+          : `<span class="stage-box-none">아직 없음</span>`;
+        return `<div class="stage-box s${stage}">
+            <div class="stage-box-head">
+              <span class="stage-box-title">${stage}단계 성공</span>
+              <span class="stage-box-prize">${prizeText(STAGE_PRIZES[stage - 1])}</span>
+              <span class="stage-box-num">${names.length}명</span>
+            </div>
+            <div class="stage-box-chips">${chips}</div>
+          </div>`;
+      }).join("");
+
+      const foot = $("stages-foot");
+      if (foot) {
+        foot.textContent = hofRows.length
+          ? `실패(0원) 기록은 명단에 넣지 않고 1문제 원샷은 저장하지 않아요 · ${hofFetchedAt ? "최근 갱신 " + timeAgo(hofFetchedAt) : ""}`
+          : "아직 5단계 상금 도전 기록이 없어요. 도전자가 결과 화면에 들어오면 여기에 바로 쌓여요.";
+      }
+    }
+
+    function renderIfChangedStages() {
+      const sig = hofRows.map((r) => r.id + ":" + (r.name || "") + ":" + r.prize).join("|");
+      if (sig === stageSig) return;
+      stageSig = sig;
+      renderStages();
+    }
+
     async function tick() {
       clearTimeout(timer);
       if (paused) return;
@@ -853,6 +1100,18 @@
         setConn("live", "LIVE");
         renderIfChanged();
         if (zoomId) renderZoom();
+        // 📋 단계별 성공 명단 + 🎚️ 난이도 설정은 조금 느긋한 주기로 함께 갱신한다.
+        const nowTs = Date.now();
+        if (nowTs - hofFetchedAt > CFG.hofPollMs) {
+          hofFetchedAt = nowTs;
+          try {
+            hofRows = await fetchHof();
+            renderIfChangedStages();
+          } catch (e) {
+            renderStages();
+          }
+          loadBoost();
+        }
       } catch (e) {
         setConn("err", "연결 실패 · 재시도 중");
         $("updated-text").textContent = lastFetchAt ? "마지막 성공 " + timeAgo(lastFetchAt) : "";
@@ -988,10 +1247,26 @@
       const secured = Number(row.securedPrize) || 0;
       const nextPrize = Number(row.nextPrize) || 0;
       const busy = !!pendingActions[row.id];
-      return `<div class="staff-box">
+      // 🙋 도전자가 직접 고른 요청
+      const choice = row.playerChoice === "next" || row.playerChoice === "stop" ? row.playerChoice : "";
+      const badge = choice === "next"
+        ? `<div class="pc-badge next">🙋 도전자가 [다음 단계(${prizeText(nextPrize)})]를 선택했어요! 허락할까요?</div>`
+        : choice === "stop"
+          ? `<div class="pc-badge stop">🙋 도전자가 [여기서 정산(${prizeText(secured)})]을 요청했어요!</div>`
+          : `<div class="pc-badge none">⏳ 도전자가 다음 단계 / 정산 버튼을 고르는 중…</div>`;
+      const goCls = "staff-btn go" + (choice === "next" ? " urged" : "");
+      const stopCls = "staff-btn stop" + (choice === "stop" ? " urged" : "");
+      const goLabel = choice === "next"
+        ? `✅ 다음 단계 허락하기 (${prizeText(nextPrize)})`
+        : `🔥 다음 단계 진행 (${nextStage}단계 · ${prizeText(nextPrize)})`;
+      const stopLabel = choice === "stop"
+        ? `🛑 정산 허락하기 (${prizeText(secured)} 지급)`
+        : `🛑 여기서 정산 (${prizeText(secured)} 지급)`;
+      return `<div class="staff-box${choice ? " req-" + choice : ""}">
         <div class="sb-head">🎬 도전자 화면이 <b>스태프 결정</b>을 기다리고 있어요 · 지금 <b>${prizeText(secured)}</b> 확보</div>
-        <button type="button" class="staff-btn go" data-staff="next" data-id="${id}" ${busy ? "disabled" : ""}>🔥 다음 단계 진행 (${nextStage}단계 · ${prizeText(nextPrize)})</button>
-        <button type="button" class="staff-btn stop" data-staff="stop" data-id="${id}" ${busy ? "disabled" : ""}>🛑 여기서 정산 (${prizeText(secured)} 지급)</button>
+        ${badge}
+        <button type="button" class="${goCls}" data-staff="next" data-id="${id}" ${busy ? "disabled" : ""}>${goLabel}</button>
+        <button type="button" class="${stopCls}" data-staff="stop" data-id="${id}" ${busy ? "disabled" : ""}>${stopLabel}</button>
       </div>`;
     }
 
@@ -1241,7 +1516,7 @@
       const now = Date.now();
       const targets = rows.filter((row) => now - Number(row.updatedAt || 0) > CFG.recentMs);
       if (!targets.length) { toast("정리할 오래된 세션이 없어요."); return; }
-      const ok = confirm("오래된 세션 " + targets.length + "개를 관제 목록에서 지울까요?\n(실제 시험 기록·순위표와는 관계없어요)");
+      const ok = confirm("오래된 세션 " + targets.length + "개를 관제 목록에서 지울까요?\n(단계별 성공 명단과는 관계없어요)");
       if (!ok) return;
       let done = 0;
       for (const row of targets) {
@@ -1259,6 +1534,9 @@
     // =========================
     (function boot() {
       paintPauseBtn();
+      paintBoost();
+      renderStages();
+      loadBoost();
       let unlocked = false;
       try { unlocked = sessionStorage.getItem(SS_PIN) === "1"; } catch (e) { unlocked = false; }
       paintPin();
