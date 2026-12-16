@@ -2221,11 +2221,14 @@
     const hofState = {
       view: "top",      // "top" = 상위 10, "all" = 상위 50
       list: [],         // 화면에 보여 줄 통합 목록
-      loading: false,
-      again: false,     // 불러오는 중에 또 요청이 오면 끝난 뒤 한 번 더 새로고침
-      online: null,     // 마지막 새로고침이 서버와 통했다면 true, 실패면 false
+      again: false,     // 진행 중 새 요청은 한 번 더 처리한다.
+      online: null,     // 마지막 서버 조회 성공 여부
+      remoteList: null, // 마지막 서버 목록(빈 배열도 유효한 서버 응답)
+      resetting: false, // 기록 삭제와 동기화가 겹치지 않도록 한다.
       pendingReset: null // "local" | "all"
     };
+    let hofRefreshTask = null;
+    let hofLocalFallback = null; // 저장소 사용이 막힌 경우 현재 세션에서는 기록을 보존한다.
 
     let state = {
       mode: "custom",
@@ -3248,7 +3251,7 @@
       });
 
       const finalNick = state.playerNick.trim() || "도전자";
-      document.getElementById("nick-saved-msg").textContent = `🏆 "${finalNick}" 이름으로 명예의 전당에 자동 등록됐어요!`;
+      document.getElementById("nick-saved-msg").textContent = `🏆 "${finalNick}" 이름으로 기록을 저장했어요!`;
       hideResultRank();
       saveHofEntry(finalNick, false, rank);
       loadSavedStats();
@@ -3281,6 +3284,7 @@
 
     // ---------- 순위표 데이터 유틸 ----------
     function loadLocalHof() {
+      if (hofLocalFallback !== null) return hofLocalFallback.map(normalizeHofRow);
       try {
         const raw = JSON.parse(localStorage.getItem(LS_KEYS.hof) || "[]");
         return Array.isArray(raw) ? raw.map(normalizeHofRow) : [];
@@ -3288,7 +3292,13 @@
     }
 
     function saveLocalHof(list) {
-      try { localStorage.setItem(LS_KEYS.hof, JSON.stringify((list || []).slice(0, 200))); } catch (e) {}
+      const rows = sortHof((list || []).map(normalizeHofRow));
+      // 미전송 기록은 점수가 낮아도 삭제하지 않는다. 전송 완료된 기록만 200개로 제한한다.
+      const kept = sortHof(rows.filter(r => r.pending).concat(rows.filter(r => !r.pending).slice(0, 200)));
+      try {
+        localStorage.setItem(LS_KEYS.hof, JSON.stringify(kept));
+        hofLocalFallback = null;
+      } catch (e) { hofLocalFallback = kept; }
     }
 
     function normalizeHofRow(row) {
@@ -3320,12 +3330,18 @@
       return sortHof(Array.from(map.values()));
     }
 
-    function markLocalHof(id, patch) {
+    function markHofSynced(sent) {
       const local = loadLocalHof();
-      const idx = local.findIndex(r => r.id === String(id));
-      if (idx === -1) return;
-      Object.assign(local[idx], patch);
-      saveLocalHof(sortHof(local));
+      const row = local.find(r => r.id === sent.id);
+      // 전송 중 닉네임 등 기록이 변경됐다면 최신 버전을 다음 차례에 다시 보낸다.
+      if (!row || !row.pending || JSON.stringify(row) !== JSON.stringify(normalizeHofRow(sent))) return;
+      row.pending = false;
+      saveLocalHof(local);
+    }
+
+    function getHofRows() {
+      // 서버가 빈 배열을 돌려줬다면 예전 로컬 기록을 다시 표시하지 않는다.
+      return hofState.online === null && !hofState.list.length ? mergeHof(loadLocalHof()) : hofState.list;
     }
 
     // ---------- 서버 통신 ----------
@@ -3379,7 +3395,10 @@
         badge.textContent = "⏳ 순위표 불러오는 중…";
       } else if (kind === "offline") {
         badge.classList.add("off");
-        badge.textContent = "⚠️ 서버 연결 안 됨 · 이 기기 기록만 표시";
+        badge.textContent = "⚠️ 서버 연결 안 됨 · 마지막 순위와 이 기기 기록 표시";
+      } else if (kind === "pending") {
+        badge.classList.add("busy");
+        badge.textContent = `📡 ${extra}개 기록 재전송 대기 중`;
       } else {
         badge.classList.add("local");
         badge.textContent = "💾 이 기기에만 저장 중";
@@ -3394,43 +3413,71 @@
         : "이 화면은 이 기기에만 저장돼요. 여러 기기가 함께 쓰는 실시간 순위표는 웹앱 hyunseoyu21.github.io/cheongsol-quiz 에서 동작해요.";
     }
 
-    // ---------- 새로고침 (서버 + 이 기기 미전송분 합치기) ----------
-    async function refreshHof(opts) {
+    // ---------- 새로고침 (미전송분 저장 완료 → 최신 서버 목록 조회) ----------
+    function refreshHof(opts) {
+      if (hofState.resetting) return Promise.resolve();
+      if (hofRefreshTask) {
+        hofState.again = true;
+        return hofRefreshTask;
+      }
+      // 한 탭에서는 저장과 조회를 한 작업으로 직렬 처리한다.
+      hofRefreshTask = (async () => {
+        do {
+          hofState.again = false;
+          await refreshHofOnce(opts);
+          opts = { quiet: true };
+        } while (hofState.again && !hofState.resetting);
+      })().finally(() => { hofRefreshTask = null; });
+      return hofRefreshTask;
+    }
+
+    async function refreshHofOnce(opts) {
       const quiet = !!(opts && opts.quiet);
-      // 이미 불러오는 중이면 끝난 뒤 한 번 더 (기록 저장 직후 순위가 바로 반영되도록)
-      if (hofState.loading) { hofState.again = true; return; }
-      hofState.loading = true;
-      const local = loadLocalHof();
       if (!SYNC.enabled) {
         hofState.online = null;
-        hofState.list = mergeHof(local);
+        hofState.list = mergeHof(loadLocalHof());
         setHofStatus("local");
-        hofState.loading = false;
-        renderHallOfFame();
-        renderResultRank();
-        return;
-      }
-      if (!quiet) setHofStatus("loading");
-      try {
-        const remote = await fetchRemoteHof();
-        const pending = local.filter(r => r.pending);
-        // 이 기기에서 아직 못 올린 기록은 먼저 다시 올려 본다.
-        for (const entry of pending) {
-          const ok = await pushHofEntry(entry);
-          if (ok) markLocalHof(entry.id, { pending: false });
+      } else {
+        if (!quiet) setHofStatus("loading");
+        const pending = loadLocalHof().filter(r => r.pending);
+        const uploaded = [];
+        try {
+          // 소규모 묶음으로 보내고, 묶음 전체가 실패하면 다음 연결 때 재시도한다.
+          // 같은 id로 PUT하므로 응답을 못 받았더라도 중복 기록이 생기지 않는다.
+          for (let i = 0; i < pending.length; i += 4) {
+            if (hofState.resetting) return;
+            const batch = pending.slice(i, i + 4);
+            const results = await Promise.all(batch.map(pushHofEntry));
+            batch.forEach((entry, idx) => {
+              if (results[idx]) {
+                markHofSynced(entry);
+                uploaded.push({ ...entry, pending: false });
+              }
+            });
+            if (!results.some(Boolean)) break;
+          }
+          if (hofState.resetting) return;
+          // 저장 성공 직후에는 반드시 서버를 다시 읽어 같은 회차에도 새 기록을 포함한다.
+          const remote = await fetchRemoteHof();
+          hofState.remoteList = mergeHof(remote);
+          const stillPending = loadLocalHof().filter(r => r.pending);
+          hofState.list = mergeHof(stillPending, hofState.remoteList);
+          hofState.online = true;
+          if (stillPending.length) setHofStatus("pending", stillPending.length);
+          else setHofStatus("online", `${hofState.list.length}개 기록`);
+        } catch (e) {
+          // 서버 조회 실패로 이미 확인했던 전체 순위가 사라지지 않도록 보존한다.
+          if (hofState.remoteList !== null) hofState.remoteList = mergeHof(uploaded, hofState.remoteList);
+          const local = loadLocalHof();
+          hofState.list = hofState.remoteList === null
+            ? mergeHof(local, uploaded)
+            : mergeHof(local.filter(r => r.pending), hofState.remoteList);
+          hofState.online = false;
+          setHofStatus("offline");
         }
-        hofState.list = mergeHof(remote, loadLocalHof().filter(r => r.pending));
-        hofState.online = true;
-        setHofStatus("online", `${hofState.list.length}개 기록`);
-      } catch (e) {
-        hofState.list = mergeHof(local);
-        hofState.online = false;
-        setHofStatus("offline");
       }
-      hofState.loading = false;
       renderHallOfFame();
       renderResultRank();
-      if (hofState.again) { hofState.again = false; refreshHof({ quiet: true }); }
     }
 
     // ---------- 결과 화면: 지금 내 기록이 전체 몇 위인지 ----------
@@ -3443,11 +3490,14 @@
       const el = document.getElementById("res-overall-rank");
       if (!el) return;
       if (!state.lastEntryId) { hideResultRank(); return; }
-      const all = (hofState.list && hofState.list.length) ? hofState.list : mergeHof(loadLocalHof());
+      const all = getHofRows();
       const idx = all.findIndex(r => String(r.id) === String(state.lastEntryId));
       if (idx === -1) { hideResultRank(); return; }
       const total = all.length;
-      const note = idx === 0 ? `총 ${total}명 중 1등! 🎉` : `총 ${total}명 중`;
+      const provisional = SYNC.enabled && (hofState.online !== true || all.some(r => r.pending));
+      const note = provisional
+        ? `동기화 전 예상 순위 · ${total}개 기록`
+        : idx === 0 ? `총 ${total}명 중 1등! 🎉` : `총 ${total}명 중`;
       el.innerHTML =
         `<span>🏆 현재 <strong class="ror-num">${idx + 1}위</strong>!</span>` +
         `<span class="ror-sub">${note}</span>`;
@@ -3458,63 +3508,52 @@
     function saveHofEntry(name, replaceLast, rankLabel) {
       const local = loadLocalHof();
       const total = state.questions.length;
+      let entry = null;
 
-      // 닉네임을 고쳐 다시 저장하는 경우: 같은 id로 이름만 바꾼다.
+      // 기존 기록을 수정할 때도 같은 id를 사용하여 새 기록이 중복 생성되지 않게 한다.
       if (replaceLast && state.lastEntryId) {
-        const idx = local.findIndex(x => String(x.id) === String(state.lastEntryId));
-        if (idx !== -1) {
-          local[idx].name = name || "도전자";
-          saveLocalHof(sortHof(local));
-          const changed = local[idx];
-          hofState.list = mergeHof(hofState.list, [changed]);
-          renderHallOfFame();
-          renderResultRank();
-          pushHofEntry(changed).then(ok => {
-            if (ok) { markLocalHof(changed.id, { pending: false }); refreshHof({ quiet: true }); }
-          });
-          return;
+        entry = local.find(x => x.id === String(state.lastEntryId)) || null;
+        if (entry) {
+          entry.name = name || "도전자";
+          entry.pending = SYNC.enabled;
         }
       }
 
-      const now = Date.now();
-      const entryId = "g" + now + "-" + Math.floor(Math.random() * 1000);
-      state.lastEntryId = entryId;
-      const entry = normalizeHofRow({
-        id: entryId,
-        name: name || "도전자",
-        mode: state.mode === "ladder" ? "단계도전" : state.mode === "sangmoon" ? "상문" : "자유모드",
-        timer: state.timeAttack || 0,
-        score: state.score,
-        detail: `${state.correctCount}/${total}`,
-        rank: rankLabel || "",
-        createdAt: now,
-        pending: true
-      });
+      if (!entry) {
+        const now = Date.now();
+        const suffix = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID() : Math.random().toString(36).slice(2, 14);
+        const entryId = "g" + now + "-" + suffix;
+        state.lastEntryId = entryId;
+        entry = normalizeHofRow({
+          id: entryId,
+          name: name || "도전자",
+          mode: state.mode === "ladder" ? "단계도전" : state.mode === "sangmoon" ? "상문" : "자유모드",
+          timer: state.timeAttack || 0,
+          score: state.score,
+          detail: `${state.correctCount}/${total}`,
+          rank: rankLabel || "",
+          createdAt: now,
+          pending: SYNC.enabled
+        });
+        local.push(entry);
+      }
 
-      local.push(entry);
-      saveLocalHof(sortHof(local));
-      hofState.list = mergeHof(hofState.list, [entry]);
+      saveLocalHof(local);
+      hofState.list = mergeHof([entry], getHofRows());
       renderHallOfFame();
       renderResultRank();
 
       if (!SYNC.enabled) { setHofStatus("local"); return; }
       setHofStatus("saving");
-      pushHofEntry(entry).then(ok => {
-        if (ok) {
-          markLocalHof(entry.id, { pending: false });
-          setHofStatus("online");
-          refreshHof({ quiet: true });
-        } else {
-          setHofStatus("offline");
-        }
-      });
+      refreshHof({ quiet: true });
     }
 
     // ---------- 순위표 그리기 ----------
     function renderHallOfFame() {
       const list = document.getElementById("hof-list");
       if (!list) return;
-      const all = hofState.list.length ? hofState.list : mergeHof(loadLocalHof());
+      const all = getHofRows();
       const limit = hofState.view === "all" ? SYNC.maxN : SYNC.topN;
       const shown = all.slice(0, limit);
 
@@ -3768,80 +3807,131 @@
 
     (function initSnow() {
       const canvas = document.getElementById("snow-canvas");
-      const ctx = canvas.getContext("2d");
-      let w = 0, h = 0;
+      const ctx = canvas && canvas.getContext("2d");
+      if (!ctx) return;
+
       const BINS = 90;
-      const MAX_PILE = 28;
-      let pile = new Float32Array(BINS).fill(2);
+      const MAX_PILE = 20;
+      const FRAME_MS = 1000 / 30;
+      const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const pile = new Float32Array(BINS);
+      const flakes = [];
+      let w = 1, h = 1, lastDraw = null, raf = null, elapsed = 0;
+      let snowGradient;
 
-      const flakes = Array.from({ length: 30 }, () => ({
-        x: Math.random(), y: Math.random(),
-        r: 1.2 + Math.random() * 2.5,
-        s: 0.45 + Math.random() * 1.0,
-        d: (Math.random() - 0.5) * 0.45
-      }));
+      function newFlake(scattered) {
+        // 작은 먼 눈송이와 크고 느슨하게 흔들리는 가까운 눈송이를 섞는다.
+        const depth = Math.pow(Math.random(), 1.35);
+        return {
+          x: Math.random(), y: scattered ? Math.random() : -0.02 - Math.random() * 0.08,
+          r: 0.7 + depth * 2.4,
+          speed: 14 + depth * 33 + Math.random() * 9,
+          drift: -7 + Math.random() * 14,
+          sway: 4 + depth * 13,
+          frequency: 0.65 + Math.random() * 1.1,
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.28 + depth * 0.57
+        };
+      }
 
-      function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
-      window.addEventListener("resize", resize);
-      resize();
+      function resize() {
+        w = Math.max(1, window.innerWidth);
+        h = Math.max(1, window.innerHeight);
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        snowGradient = ctx.createLinearGradient(0, Math.max(0, h - MAX_PILE - 3), 0, h);
+        snowGradient.addColorStop(0, "rgba(244, 250, 255, 0.82)");
+        snowGradient.addColorStop(1, "rgba(203, 225, 244, 0.52)");
+        const target = Math.max(24, Math.min(64, Math.round(w * h / 20000)));
+        while (flakes.length < target) flakes.push(newFlake(true));
+        if (flakes.length > target) flakes.length = target;
+        paint();
+      }
 
-      let lastDraw = 0;
-      function draw(now) {
-        if (typeof now !== "number") now = performance.now();
-        // 약 30fps 로 제한하고, 탭이 가려져 있으면 그리지 않는다 (배터리·발열 절약)
-        if (document.hidden || now - lastDraw < 32) {
-          lastDraw = now;
-          requestAnimationFrame(draw);
-          return;
-        }
-        lastDraw = now;
+      function paint() {
         ctx.clearRect(0, 0, w, h);
-
-        // Draw accumulated snow at the bottom
-        ctx.fillStyle = "rgba(240, 248, 255, 0.85)";
+        // 아래에 소량 쌓이는 눈은 부드러운 곡선으로 이어 준다.
+        ctx.fillStyle = snowGradient;
         ctx.beginPath();
         ctx.moveTo(0, h);
-        for (let i = 0; i < BINS; i++) {
-          const px = (i / (BINS - 1)) * w;
-          const py = h - pile[i];
-          ctx.lineTo(px, py);
+        ctx.lineTo(0, h - pile[0]);
+        for (let i = 1; i < BINS; i++) {
+          const x = i * w / (BINS - 1);
+          const prevX = (i - 1) * w / (BINS - 1);
+          ctx.quadraticCurveTo(prevX, h - pile[i - 1], (x + prevX) / 2, h - (pile[i - 1] + pile[i]) / 2);
         }
+        ctx.lineTo(w, h - pile[BINS - 1]);
         ctx.lineTo(w, h);
         ctx.closePath();
         ctx.fill();
 
-        // Draw falling snowflakes
-        ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
-        ctx.beginPath();
-        for (const f of flakes) {
-          const px = f.x * w;
-          const py = f.y * h;
-          ctx.moveTo(px, py);
-          ctx.arc(px, py, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = "#f5fbff";
+        const count = motion.matches ? Math.min(12, flakes.length) : flakes.length;
+        for (let i = 0; i < count; i++) {
+          const f = flakes[i];
+          ctx.globalAlpha = f.alpha;
+          ctx.beginPath();
+          ctx.arc(f.x * w, f.y * h, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
 
-          f.y += (f.s / h) * 1.45;
-          f.x += f.d / w;
-          if (f.x > 1) f.x = 0;
-          if (f.x < 0) f.x = 1;
+      function step(dt) {
+        elapsed += dt;
+        const wind = 4 + Math.sin(elapsed * 0.18) * 8 + Math.sin(elapsed * 0.53) * 3;
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          const sway = Math.sin(elapsed * f.frequency + f.phase) * f.sway;
+          f.x += (wind + f.drift + sway) * dt / w;
+          f.y += f.speed * dt / h;
+          if (f.x > 1.02) f.x = -0.02;
+          if (f.x < -0.02) f.x = 1.02;
 
-          const bin = Math.min(BINS - 1, Math.max(0, Math.floor(f.x * BINS)));
+          const bin = Math.max(0, Math.min(BINS - 1, Math.floor(f.x * BINS)));
           if (f.y * h >= h - pile[bin]) {
-            // Accumulate softly with neighbors
-            for (let k = -2; k <= 2; k++) {
+            for (let k = -3; k <= 3; k++) {
               const nb = bin + k;
               if (nb >= 0 && nb < BINS) {
-                const add = (0.38 - Math.abs(k) * 0.08);
+                const add = 0.24 * Math.exp(-(k * k) / 4) * (f.r / 2);
                 pile[nb] = Math.min(MAX_PILE, pile[nb] + add);
               }
             }
-            f.y = -0.02;
-            f.x = Math.random();
+            flakes[i] = newFlake(false);
           }
         }
-        ctx.fill();
-        requestAnimationFrame(draw);
       }
-      requestAnimationFrame(draw);
+
+      function draw(now) {
+        raf = null;
+        if (document.hidden || motion.matches) { lastDraw = null; return; }
+        if (lastDraw === null) lastDraw = now;
+        const delta = now - lastDraw;
+        // 지난 렌더링 시간을 건너뛴 프레임에서 갱신하지 않아 60/120Hz에서도 정상 동작한다.
+        if (delta >= FRAME_MS - 0.8) {
+          lastDraw = now;
+          step(Math.min(delta / 1000, 0.1));
+          paint();
+        }
+        raf = requestAnimationFrame(draw);
+      }
+
+      function syncMotion() {
+        if (raf !== null) cancelAnimationFrame(raf);
+        raf = null;
+        lastDraw = null;
+        if (!document.hidden && !motion.matches) raf = requestAnimationFrame(draw);
+        else if (!document.hidden) paint();
+      }
+
+      window.addEventListener("resize", resize);
+      document.addEventListener("visibilitychange", syncMotion);
+      if (motion.addEventListener) motion.addEventListener("change", syncMotion);
+      else if (motion.addListener) motion.addListener(syncMotion);
+      resize();
+      syncMotion();
     })();
 
     // =========================
@@ -3920,8 +4010,13 @@
       const go = document.getElementById("btn-hof-reset-go");
       if (go) {
         go.onclick = async () => {
+          if (hofState.resetting) return;
           if (hofState.pendingReset === "local") {
+            hofState.resetting = true;
+            if (hofRefreshTask) await hofRefreshTask;
             saveLocalHof([]);
+            hofState.list = hofState.remoteList || [];
+            hofState.resetting = false;
             closeConfirm();
             await refreshHof({ quiet: true });
             if (msg) msg.textContent = "";
@@ -3932,30 +4027,40 @@
               if (msg) msg.textContent = "관리자 비번이 달라요.";
               return;
             }
+            if (hofState.resetting) return;
             if (msg) msg.textContent = "지우는 중…";
+            hofState.resetting = true;
             try {
+              if (hofRefreshTask) await hofRefreshTask;
               await hofRequest(`${SYNC.base}/${SYNC.path}.json`, { method: "DELETE" });
               saveLocalHof([]);
+              hofState.remoteList = [];
               hofState.list = [];
+              hofState.online = true;
               closeConfirm();
               renderHallOfFame();
+              renderResultRank();
               setHofStatus("online", "0개 기록");
             } catch (e) {
               if (msg) msg.textContent = "지우지 못했어요. 잠시 뒤 다시 시도해 주세요.";
+            } finally {
+              hofState.resetting = false;
             }
           }
         };
       }
 
-      // 12초마다 자동 새로고침 (명예의 전당 화면이 보이고, 탭이 활성일 때만)
+      // 홈/결과 화면에선 순위를 갱신하고, 다른 화면에서도 미전송 기록은 재시도한다.
       if (SYNC.enabled) {
         setInterval(() => {
           if (document.hidden) return;
           const home = document.getElementById("screen-home");
-          if (!home || home.classList.contains("hidden")) return;
-          refreshHof({ quiet: true });
+          const result = document.getElementById("screen-result");
+          const rankVisible = [home, result].some(el => el && !el.classList.contains("hidden"));
+          if (rankVisible || loadLocalHof().some(r => r.pending)) refreshHof({ quiet: true });
         }, SYNC.pollMs);
 
+        window.addEventListener("online", () => refreshHof({ quiet: true }));
         document.addEventListener("visibilitychange", () => {
           if (!document.hidden) refreshHof({ quiet: true });
         });
