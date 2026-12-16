@@ -1735,7 +1735,7 @@
               </svg>
             </div>
             <h3 class="version-title">⚡ 1문제 원샷 오락실</h3>
-            <p class="version-desc">주제·난이도·타임어택을 고르고 <strong>딱 1문제만</strong> 풀고 바로 다시 시작!</p>
+            <p class="version-desc">주제·타임어택을 고르고 <strong>딱 1문제만</strong> 풀고 바로 다시 시작!</p>
             <div class="version-bullets">
               <span class="v-pill">⚡ 1문제 고정</span>
               <span class="v-pill">⏱️ 타임어택 OK</span>
@@ -1827,7 +1827,7 @@
       </div>
 
       <div id="custom-only-config">
-        <div class="config-block">
+        <div class="config-block" id="level-config-block">
           <div class="config-label">
             <span>⭐ 난이도 선택</span>
             <span class="config-hint">1단계(입문) ~ 5단계(극악)</span>
@@ -2899,7 +2899,8 @@
     function openConfig(mode) {
       state.mode = mode;
       state.selectedTopics = [];
-      state.selectedLevels = [];
+      // ⚡ 원샷 모드는 난이도 선택칸이 없어서 Lv.1~5 전체에서 1문제를 뽑는다.
+      state.selectedLevels = mode === "one" ? [1, 2, 3, 4, 5] : [];
       state.questionCount = null;
       state.ladderCount = null;
       state.sangmoonCount = null;
@@ -2944,11 +2945,13 @@
       document.getElementById("one-fixed-block").classList.toggle("hidden", !isOne);
       // 경제 1.5배 보너스는 자유 모드 전용이라 원샷 모드에서는 안내를 감춘다.
       document.getElementById("econ-bonus-note").classList.toggle("hidden", isOne);
+      // ⚡ 원샷 모드는 난이도 선택칸 자체를 감춘다(Lv.1~5 전체에서 랜덤 1문제). 자유 모드에서는 그대로 보인다.
+      document.getElementById("level-config-block").classList.toggle("hidden", isOne);
       document.getElementById("topic-chips").closest(".config-block").classList.toggle("hidden", isSangmoon);
       document.getElementById("topic-hint").innerHTML = isCustom
         ? '1개 이상 선택 · <strong style="color:#7ef2b0;">📈 경제·금융 문제 점수 1.5배!</strong>'
         : isOne
-          ? '1개 이상 선택 · <strong style="color:#c4b5fd;">고른 주제에서 1문제만 랜덤 출제!</strong>'
+          ? '1개 이상 선택 · <strong style="color:#c4b5fd;">고른 주제의 Lv.1~5에서 1문제만 랜덤 출제!</strong>'
           : '1개 이상 선택 · <strong style="color:#7ef2b0;">고른 주제에서 단계별로 출제!</strong>';
 
       // Topics
@@ -3099,13 +3102,10 @@
           startBtn.textContent = `🎁 READY! ${Math.min(state.questionCount, pool.length)}문제 게임 시작 ▶`;
         }
       } else if (isOne) {
-        // ⚡ 원샷 모드: 문제 수는 1문제 고정이라 주제·난이도만 고르면 바로 시작 가능
+        // ⚡ 원샷 모드: 문제 수는 1문제 고정 + 난이도는 Lv.1~5 전체라 주제만 고르면 바로 시작 가능
         if (state.selectedTopics.length === 0) {
           startBtn.disabled = true;
           startBtn.textContent = "🎯 주제를 1개 이상 골라 주세요!";
-        } else if (state.selectedLevels.length === 0) {
-          startBtn.disabled = true;
-          startBtn.textContent = "⭐ 난이도를 1개 이상 골라 주세요!";
         } else {
           startBtn.disabled = false;
           startBtn.textContent = "⚡ READY! 1문제 원샷 시작 ▶";
@@ -3512,6 +3512,8 @@
       const nickInput = document.getElementById("input-player-nick");
       if (nickInput) nickInput.value = "";
       document.getElementById("nick-saved-msg").textContent = "";
+      // ⚡ 원샷 모드는 난이도 선택이 없으므로 Lv.1~5 전체를 계속 유지한다.
+      if (state.mode === "one") state.selectedLevels = [1, 2, 3, 4, 5];
       // 주제·난이도·문제 수 설정은 그대로 두고 닉네임만 비워서 바로 시작할 수 있게
       renderConfigControls();
       showScreen("screen-config");
