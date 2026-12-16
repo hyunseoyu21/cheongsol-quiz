@@ -1082,6 +1082,26 @@
     .feedback-box.is-wrong { border-color: var(--red); background: rgba(239, 35, 60, 0.16); }
     .feedback-head { font-family: var(--font-pixel); font-size: 15px; margin-bottom: 4px; }
     .feedback-exp { font-size: 12.5px; line-height: 1.45; color: var(--text-muted); }
+
+    /* ⚡ '다음 문제' 액션 바: 답을 고르면 화면 아래에 붙어서 스크롤 없이 바로 누를 수 있다. */
+    .quiz-next-bar {
+      position: sticky;
+      bottom: 0;
+      z-index: 14;
+      margin: 10px -13px -13px;
+      padding: 9px 13px calc(10px + env(safe-area-inset-bottom));
+      background: rgba(12, 10, 26, 0.97);
+      border-top: 1.5px solid rgba(255, 209, 102, 0.45);
+      border-radius: 0 0 14px 14px;
+      box-shadow: 0 -10px 22px rgba(0, 0, 0, 0.5);
+      animation: popIn 0.16s ease;
+    }
+    .quiz-next-bar .btn-primary {
+      margin-top: 0;
+      border-radius: 999px;
+      font-size: 16.5px;
+      padding: 13px 14px;
+    }
     @keyframes popIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
     /* ⏱️ TIMER : 설정 타임어택 칩 + 플레이 중 카운트다운 */
@@ -1940,7 +1960,11 @@
       <div class="feedback-box hidden" id="quiz-feedback">
         <div class="feedback-head" id="feedback-head"></div>
         <div class="feedback-exp" id="feedback-exp"></div>
-        <button type="button" class="btn-primary" id="btn-next-question" style="margin-top:12px;">다음 문제 ▶</button>
+      </div>
+
+      <!-- ⚡ 정답을 고른 직후: 스크롤 없이 바로 누를 수 있는 화면 하단 고정 액션 바 -->
+      <div class="quiz-next-bar hidden" id="quiz-next-bar">
+        <button type="button" class="btn-primary" id="btn-next-question">다음 문제 ▶</button>
       </div>
     </section>
 
@@ -3330,6 +3354,7 @@
       });
 
       document.getElementById("btn-quick-next").classList.add("hidden");
+      document.getElementById("quiz-next-bar").classList.add("hidden");
       const fb = document.getElementById("quiz-feedback");
       fb.classList.add("hidden");
       fb.classList.remove("is-correct", "is-wrong");
@@ -3412,6 +3437,8 @@
       const quickBtn = document.getElementById("btn-quick-next");
       quickBtn.textContent = isLast ? "결과 ▶" : "다음 ▶";
       quickBtn.classList.remove("hidden");
+      // 답을 고른 순간 화면 아래 고정 바가 올라와, 스크롤 없이 바로 다음 문제로 갈 수 있다.
+      document.getElementById("quiz-next-bar").classList.remove("hidden");
 
       state.reviews.push({
         q: q.q, lv: q.l, correct: isCorrect,
