@@ -300,15 +300,6 @@
       color: #cbd5e1;
       border: 1px solid rgba(148, 163, 184, 0.35);
     }
-    .badge2x {
-      font-size: 10px;
-      font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 6px;
-      background: var(--coral);
-      color: #1a0606;
-      letter-spacing: 0;
-    }
     .card-top-right { display: flex; align-items: center; gap: 9px; flex: 0 0 auto; }
     .meter { font-size: 12.5px; font-weight: 700; color: var(--dim); white-space: nowrap; letter-spacing: 0; }
     .meter b { color: #fff; font-size: 15px; font-weight: 800; }
@@ -1039,7 +1030,6 @@
             ${stateHtml}
             <span class="state">·</span>
             <span class="nick">${esc(row.nick || "익명")}</span>
-            ${row.doubleEvent && !ladder ? '<span class="badge2x">2X</span>' : ""}
           </div>
           <div class="card-top-right">
             ${meterHtml}
