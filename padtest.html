@@ -34,32 +34,45 @@
     window.__done = false;
     const wrap = document.getElementById("wrap");
     const list = items.filter((i) => only.includes(i.key));
-    const loadedOnce = {};
 
-    function hook(fr, key) {
-      const win = fr.contentWindow;
-      const errs = window.__errors[key] = window.__errors[key] || [];
-      win.addEventListener("error", (e) => errs.push(String(e.message || e.error || "error")));
-      win.addEventListener("unhandledrejection", (e) => errs.push("rejection: " + String(e.reason)));
-      try {
-        const orig = win.console.error;
-        win.console.error = function (...a) { errs.push("console.error: " + a.map(String).join(" ")); return orig.apply(this, a); };
-      } catch (e) {}
+    function collector() {
+      window.__pageErrors = [];
+      window.addEventListener("error", function (e) {
+        var t = e.target;
+        if (t && t.tagName && /^(SCRIPT|LINK|IMG|AUDIO|SOURCE)$/.test(t.tagName)) {
+          window.__pageErrors.push("resource: " + t.tagName + " " + (t.src || t.href || ""));
+        } else {
+          window.__pageErrors.push("error: " + (e.message || (e.error && e.error.message) || "unknown") + " @ " + (e.filename || "") + ":" + (e.lineno || 0));
+        }
+      }, true);
+      window.addEventListener("unhandledrejection", function (e) { window.__pageErrors.push("rejection: " + String(e.reason)); });
+      var ce = console.error;
+      console.error = function () {
+        window.__pageErrors.push("console.error: " + Array.prototype.map.call(arguments, String).join(" "));
+        ce.apply(console, arguments);
+      };
     }
 
-    function measure(fr, it) {
-      const win = fr.contentWindow, doc = fr.contentDocument;
-      const de = doc.documentElement;
-      return {
+    function measure(fr, key) {
+      const win = fr.contentWindow, doc = fr.contentDocument, de = doc.documentElement;
+      const g = doc.getElementById("home-guide");
+      const m = {
         innerWidth: win.innerWidth,
         innerHeight: win.innerHeight,
+        clientWidth: de.clientWidth,
         docScrollWidth: de.scrollWidth,
         bodyScrollWidth: doc.body.scrollWidth,
         overflowX: Math.max(de.scrollWidth, doc.body.scrollWidth) - win.innerWidth,
         scrollHeight: de.scrollHeight,
-        guideVisible: !!doc.getElementById("home-guide"),
-        guideHeight: doc.getElementById("home-guide") ? Math.round(doc.getElementById("home-guide").getBoundingClientRect().height) : 0
+        guideTop: g ? Math.round(g.getBoundingClientRect().top + win.scrollY) : -1,
+        guideHeight: g ? Math.round(g.getBoundingClientRect().height) : -1,
+        guideWidth: g ? Math.round(g.getBoundingClientRect().width) : -1,
+        stepCols: doc.querySelectorAll(".guide-step").length ? [...doc.querySelectorAll(".guide-step")].map((e) => Math.round(e.getBoundingClientRect().width)) : [],
+        cardCols: doc.querySelectorAll(".guide-card").length ? [...doc.querySelectorAll(".guide-card")].map((e) => Math.round(e.getBoundingClientRect().width)) : []
       };
+      window.__metrics[key] = m;
+      window.__errors[key] = (win.__pageErrors || []).slice();
+      window.__done = Object.keys(window.__metrics).length === list.length;
     }
 
     list.forEach((it) => {
@@ -72,27 +85,18 @@
       frame.style.width = Math.round(it.w * scale) + "px";
       frame.style.height = Math.round(it.h * scale) + "px";
       const fr = document.createElement("iframe");
-      fr.src = it.src;
       fr.width = it.w;
       fr.height = it.h;
       fr.title = it.key;
       fr.style.transform = `scale(${scale})`;
       fr.addEventListener("load", () => {
         try {
-          if (probe && !loadedOnce[it.key]) {
-            loadedOnce[it.key] = true;
-            hook(fr, it.key);
-            fr.contentWindow.location.reload();
-            return;
-          }
-          if (full && !loadedOnce["full-" + it.key]) {
-            loadedOnce["full-" + it.key] = true;
+          if (full) {
             const h = fr.contentDocument.documentElement.scrollHeight;
             fr.height = h;
             frame.style.height = Math.round(h * scale) + "px";
           }
-          window.__metrics[it.key + (full ? "-full" : "")] = measure(fr, it);
-          window.__done = Object.keys(window.__metrics).length === list.length;
+          measure(fr, it.key + (full ? "-full" : ""));
         } catch (e) {
           window.__errors[it.key] = window.__errors[it.key] || [];
           window.__errors[it.key].push("measure: " + String(e));
@@ -101,6 +105,15 @@
       frame.appendChild(fr);
       cell.appendChild(frame);
       wrap.appendChild(cell);
+
+      if (probe) {
+        fetch(it.src).then((r) => r.text()).then((html) => {
+          const inject = "<script>(" + collector.toString() + ")();<\/script>";
+          fr.srcdoc = html.replace("<head>", "<head>" + inject);
+        });
+      } else {
+        fr.src = it.src;
+      }
     });
   </script>
 </body>
