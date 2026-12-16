@@ -1807,6 +1807,259 @@
     @media (max-width: 359px) {
       .next-challenger-bar { grid-template-columns: 1fr; }
     }
+    /* =========================================================
+       📖 오락실 이용 안내 & 규칙 (첫 화면)
+       ========================================================= */
+    .guide-panel { padding: 13px 13px 12px; }
+    .guide-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .guide-title {
+      font-family: var(--font-display);
+      font-size: 16.5px;
+      color: var(--gold);
+      margin: 0;
+    }
+    .guide-tag {
+      font-family: var(--font-arcade);
+      font-size: 8.5px;
+      padding: 4px 7px;
+      border-radius: 8px;
+      background: rgba(11, 12, 24, 0.55);
+      border: 1.5px solid var(--gold);
+      color: var(--gold);
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .guide-subhead {
+      font-family: var(--font-pixel);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #7dd3fc;
+      margin: 0 0 6px;
+      letter-spacing: 0.01em;
+    }
+
+    /* 진행 순서 4단계 */
+    .guide-flow {
+      list-style: none;
+      margin: 0 0 11px;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .guide-step {
+      position: relative;
+      min-width: 0;
+      padding: 9px 10px 9px;
+      border-radius: 12px;
+      background: linear-gradient(160deg, rgba(56, 189, 248, 0.13), rgba(17, 15, 34, 0.55));
+      border: 1px solid rgba(125, 211, 252, 0.3);
+    }
+    .guide-step-num {
+      display: inline-block;
+      font-family: var(--font-pixel);
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #7dd3fc;
+      letter-spacing: 0.04em;
+      margin-bottom: 2px;
+    }
+    .guide-step-title {
+      font-family: var(--font-pixel);
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.3;
+      margin-bottom: 3px;
+    }
+    .guide-step-desc {
+      margin: 0;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #d9d6ea;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .guide-step-desc strong { color: #fff; font-weight: 800; }
+    .guide-step kbd {
+      display: inline-block;
+      min-width: 16px;
+      padding: 0 4px;
+      border-radius: 5px;
+      background: #0b0c18;
+      border: 1px solid rgba(255, 209, 102, 0.55);
+      color: var(--gold);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    /* 모드별 규칙 카드 */
+    .guide-rules {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .guide-card {
+      min-width: 0;
+      padding: 10px 11px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.02));
+    }
+    .guide-card-ladder {
+      border-color: rgba(74, 222, 128, 0.38);
+      background: linear-gradient(165deg, rgba(16, 148, 89, 0.18), rgba(17, 15, 34, 0.55));
+    }
+    .guide-card-one {
+      border-color: rgba(196, 181, 253, 0.4);
+      background: linear-gradient(165deg, rgba(124, 58, 237, 0.2), rgba(17, 15, 34, 0.55));
+    }
+    .guide-card-title {
+      font-family: var(--font-pixel);
+      font-size: 13px;
+      line-height: 1.3;
+      margin: 0 0 7px;
+      color: #fff;
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+    }
+    .guide-lead {
+      margin: 0 0 7px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #e5e2f3;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .guide-lead strong { color: #fff; }
+
+    /* 상금 표 */
+    .guide-prize-ladder {
+      display: flex;
+      align-items: stretch;
+      gap: 3px;
+      margin-bottom: 5px;
+    }
+    .guide-prize-step {
+      flex: 1 1 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      padding: 5px 2px;
+      border-radius: 8px;
+      background: rgba(11, 12, 24, 0.55);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+    }
+    .guide-prize-step .gps-stage {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+    .guide-prize-step .gps-prize {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 900;
+      color: #7ef2b0;
+      white-space: nowrap;
+      line-height: 1.15;
+    }
+    .guide-prize-step.gps-final {
+      border-color: rgba(255, 209, 102, 0.65);
+      background: linear-gradient(180deg, rgba(255, 209, 102, 0.2), rgba(11, 12, 24, 0.55));
+    }
+    .guide-prize-step.gps-final .gps-prize { color: #ffe074; }
+    .guide-prize-arrow {
+      align-self: center;
+      flex: 0 0 auto;
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.5);
+      font-weight: 700;
+    }
+    .guide-prize-note {
+      margin: 0 0 7px;
+      font-size: 10.5px;
+      line-height: 1.4;
+      color: #a7f3d0;
+      text-align: center;
+      word-break: keep-all;
+    }
+
+    /* 규칙 목록 */
+    .guide-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .guide-list li {
+      position: relative;
+      padding-left: 11px;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: #ddd9ee;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .guide-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 6px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 6px rgba(255, 209, 102, 0.6);
+    }
+    .guide-card-one .guide-list li::before { background: #c4b5fd; box-shadow: 0 0 6px rgba(196, 181, 253, 0.6); }
+    .guide-list li b { color: #fff; font-weight: 800; margin-right: 3px; }
+    .guide-list li strong { color: #ffe9a3; font-weight: 800; }
+    .guide-card-one .guide-list li strong { color: #e9e2ff; }
+
+    /* 소소한 팁 */
+    .guide-tips {
+      margin-top: 9px;
+      padding: 8px 10px 9px;
+      border-radius: 12px;
+      border: 1px dashed rgba(255, 209, 102, 0.42);
+      background: rgba(255, 209, 102, 0.07);
+    }
+    .guide-tips-title {
+      display: block;
+      font-family: var(--font-pixel);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    /* 태블릿(640px~): 진행 순서 4열, 규칙 카드 2열 */
+    @media (min-width: 640px) {
+      .guide-flow { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+      .guide-rules { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .guide-card { padding: 11px 12px; }
+      .guide-step { padding: 10px 11px; }
+      .guide-step-desc { font-size: 12px; }
+      .guide-list li, .guide-lead { font-size: 12px; }
+    }
+    @media (min-width: 980px) {
+      .guide-list li, .guide-lead { font-size: 12.5px; }
+    }
+
     /* =========================
        📱➡️ 태블릿(패드) 레이아웃
        ========================= */
@@ -2034,6 +2287,80 @@
               <span>▶</span>
             </div>
           </button>
+        </div>
+      </div>
+
+      <!-- 📖 오락실 이용 안내 & 규칙 -->
+      <div class="panel guide-panel" id="home-guide">
+        <div class="guide-head">
+          <h2 class="guide-title">📖 오락실 이용 안내 &amp; 규칙</h2>
+          <span class="guide-tag">HOW TO PLAY</span>
+        </div>
+
+        <div class="guide-subhead">🗺️ 진행 순서 한눈에 보기</div>
+        <ol class="guide-flow">
+          <li class="guide-step">
+            <span class="guide-step-num">STEP 1</span>
+            <div class="guide-step-title">🎮 모드 선택</div>
+            <p class="guide-step-desc"><strong>💰 5단계 상금 도전</strong> 또는 <strong>⚡ 1문제 원샷</strong> 중에서 골라요.</p>
+          </li>
+          <li class="guide-step">
+            <span class="guide-step-num">STEP 2</span>
+            <div class="guide-step-title">📝 설정</div>
+            <p class="guide-step-desc">닉네임 · 분야(<strong>최대 3개</strong>) · 타임어택 여부를 정해요.</p>
+          </li>
+          <li class="guide-step">
+            <span class="guide-step-num">STEP 3</span>
+            <div class="guide-step-title">❓ 퀴즈 풀기</div>
+            <p class="guide-step-desc">PC에서는 키보드 <kbd>1</kbd>~<kbd>4</kbd>로 답을 고르고 <kbd>Enter</kbd>로 다음으로 넘어가요.</p>
+          </li>
+          <li class="guide-step">
+            <span class="guide-step-num">STEP 4</span>
+            <div class="guide-step-title">🎚️ 스태프 확인</div>
+            <p class="guide-step-desc">5단계 도전은 정답 후 <strong>스태프 확인</strong>을 거쳐 <strong>계속 도전</strong> 또는 <strong>정산</strong>으로 이어져요.</p>
+          </li>
+        </ol>
+
+        <div class="guide-rules">
+          <section class="guide-card guide-card-ladder">
+            <h3 class="guide-card-title">💰 5단계 상금 도전 규칙</h3>
+            <div class="guide-prize-ladder" aria-label="단계별 상금: 1단계 5만원, 2단계 10만원, 3단계 15만원, 4단계 20만원, 5단계 30만원">
+              <div class="guide-prize-step"><span class="gps-stage">1단계</span><span class="gps-prize">5만원</span></div>
+              <span class="guide-prize-arrow" aria-hidden="true">→</span>
+              <div class="guide-prize-step"><span class="gps-stage">2단계</span><span class="gps-prize">10만원</span></div>
+              <span class="guide-prize-arrow" aria-hidden="true">→</span>
+              <div class="guide-prize-step"><span class="gps-stage">3단계</span><span class="gps-prize">15만원</span></div>
+              <span class="guide-prize-arrow" aria-hidden="true">→</span>
+              <div class="guide-prize-step"><span class="gps-stage">4단계</span><span class="gps-prize">20만원</span></div>
+              <span class="guide-prize-arrow" aria-hidden="true">→</span>
+              <div class="guide-prize-step gps-final"><span class="gps-stage">5단계</span><span class="gps-prize">30만원</span></div>
+            </div>
+            <div class="guide-prize-note">단계가 올라갈수록 난이도 상승 · 5단계까지 모두 맞히면 최종 30만원!</div>
+            <ul class="guide-list">
+              <li><b>출제 규칙</b>상문고 특별·사자성어를 포함한 11개 분야 중 <strong>최대 3개까지</strong> 고를 수 있어요. <strong>3~5단계 중 무작위 2문제는 경제 문제</strong>가 출제되고, 나머지 문제는 고른 분야에서 나와요. (출제 단계와 문제는 랜덤!)</li>
+              <li><b>스톱 앤 고</b>정답을 맞히면 <strong>다음 단계 도전</strong> 또는 <strong>현재 상금 정산</strong> 중 하나를 선택해요. <strong>스태프(진행자)</strong>가 확인·허락하면 다음 단계로 넘어가거나 정산돼요.</li>
+              <li><b>탈락 규칙</b>한 문제라도 틀리면 <strong>전액 몰수(0원)</strong>로 즉시 종료돼요.</li>
+              <li><b>성공 명단</b>최종 정산하거나 마지막으로 통과한 단계만 <strong>📋 단계별 성공 명단</strong>에 이름이 올라가요. 지급받으면 <strong>N만원 지급</strong>, 중도 탈락하면 <strong>0원(탈락)</strong> 배지가 붙어요.</li>
+            </ul>
+          </section>
+
+          <section class="guide-card guide-card-one">
+            <h3 class="guide-card-title">⚡ 1문제 원샷 오락실 규칙</h3>
+            <p class="guide-lead">원하는 분야(<strong>최대 3개</strong>)와 타임어택 여부를 골라 <strong>딱 1문제만</strong> 풀고 바로 다시 도전하는 가벼운 모드예요.</p>
+            <ul class="guide-list">
+              <li><b>출제 범위</b>고른 분야의 <strong>Lv.1~5</strong> 문제 중에서 <strong>1문제만</strong> 랜덤으로 출제돼요.</li>
+              <li><b>타임어택</b>제한 없음 · 5초 · 10초 · 15초 · 20초 중에서 골라 긴장감을 더할 수 있어요.</li>
+              <li><b>기록 안 함</b>상금 지급과 <strong>📋 단계별 성공 명단</strong>에는 기록되지 않아요. 가볍게 풀고 바로 재도전!</li>
+            </ul>
+          </section>
+        </div>
+
+        <div class="guide-tips">
+          <span class="guide-tips-title">🕹️ 소소한 팁</span>
+          <ul class="guide-list">
+            <li>상단 <strong>INSERT COIN</strong> 버튼으로 코인을 넣는 오락실 연출을 즐길 수 있어요. <strong>↺ 초기화</strong>로 코인 기록을 0으로 되돌릴 수 있어요.</li>
+            <li>이전에 풀었던 문제는 연속해서 중복 출제되지 않아요.</li>
+          </ul>
         </div>
       </div>
 
