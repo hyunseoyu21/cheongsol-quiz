@@ -900,12 +900,8 @@
     }
 
     function verdictHtml(row) {
-      if (row.awaitingStaffDecision === true) {
-        return `<div class="banner done">
-          <span class="mark">🎬 ${Number(row.stage) || 1}단계 성공!</span>
-          <span class="sub"><b>${prizeText(row.securedPrize)}</b> 확보 · 다음 ${Number(row.nextStage) || (Number(row.stage) + 1)}단계(<b>${prizeText(row.nextPrize)}</b>)로 갈지 결정해 주세요</span>
-        </div>`;
-      }
+      // 결정 대기 중에는 아래 스태프 버튼 박스가 상황을 설명하므로 배너를 겹치지 않는다.
+      if (row.awaitingStaffDecision === true) return "";
       if (row.status === "finished") {
         const isPrize = row.mode === "상금도전" || isLadderRow(row);
         const finalPrize = Number(row.finalPrize) || 0;
@@ -1110,11 +1106,13 @@
       const stage = action === "next"
         ? (Number(row.nextStage) || Number(row.stage) + 1)
         : (Number(row.stage) || 0);
+      // ⚠️ 결정은 반드시 staffAction 안에 쓴다(도전자 화면은 /live/{id}/staffAction 만 읽는다).
+      // 세션 루트의 stage·stagePrize 같은 표시 필드를 덮어쓰면 관제 화면이 잠시 어긋난다.
+      const actionPayload = { action: action, stage: stage, ts: Date.now() };
       const body = {
-        action: action,
-        stage: stage,
-        ts: Date.now(),
+        staffAction: actionPayload,
         awaitingStaffDecision: false,
+        staffDecisionBy: "monitor",
         updatedAt: Date.now()
       };
       try {
@@ -1126,7 +1124,7 @@
         if (!res.ok) throw new Error("HTTP " + res.status);
         // 서버 응답을 기다리지 않고 화면에서도 바로 반영(도전자 화면은 곧 반응한다).
         row.awaitingStaffDecision = false;
-        row.staffAction = body;
+        row.staffAction = actionPayload;
         toast(action === "next"
           ? `🔥 ${Number(row.nextStage) || stage}단계(${prizeText(row.nextPrize)})로 보냈어요`
           : `🛑 ${prizeText(row.securedPrize)} 정산을 알렸어요`);

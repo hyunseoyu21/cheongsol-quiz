@@ -3705,8 +3705,10 @@
       const action = act.action;
       const ts = Number(act.ts) || 0;
       const actStage = Number(act.stage) || 0;
-      // 이전 판·이전 단계에서 눌린 낡은 결정은 무시한다(시각 + 단계 둘 다 확인).
-      const fresh = ts >= startedAt - 1200 && ts <= Date.now() + 5000;
+      // 이전 판·이전 단계에서 눌린 낡은 결정은 무시한다.
+      // 도전자 폰과 스태프 PC의 시계가 조금 달라도 동작하도록 5분까지 여유를 둔다(대기 시작 때 staffAction 을 비워 두므로 충분).
+      const skew = 5 * 60 * 1000;
+      const fresh = !ts || (ts >= startedAt - skew && ts <= Date.now() + skew);
       const matches = action === "next"
         ? (actStage === stage + 1 || actStage === stage)
         : action === "stop" ? (actStage === stage || actStage === 0) : false;
