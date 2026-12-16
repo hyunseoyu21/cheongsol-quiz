@@ -3193,8 +3193,13 @@
       }
 
       if (!chosen.length) {
-        // 어떤 이유로든 문제가 0개면 빈 퀴즈 화면으로 넘어가지 않고 여기서 멈춘다.
-        alert("문제를 불러오지 못했어요. 설정을 다시 확인하고 한 번 더 눌러 주세요.");
+        // 어떤 이유로든 문제가 0개면 빈 퀴즈 화면으로 넘어가지 않고 설정 화면에 그대로 둔다.
+        // (미니앱 화면에는 alert 창이 뜨지 않으므로 버튼 문구로 알린다)
+        const startBtn = document.getElementById("btn-start-game");
+        if (startBtn) {
+          startBtn.disabled = true;
+          startBtn.textContent = "⚠️ 문제를 불러오지 못했어요. 조건을 바꿔 다시 시도해 주세요";
+        }
         return;
       }
 
