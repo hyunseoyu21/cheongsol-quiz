@@ -80,6 +80,9 @@
       font-family: var(--font-body);
       min-height: 100vh;
       overflow-x: hidden;
+      /* sticky(하단 '다음 문제' 바)가 동작하려면 body가 스크롤 컨테이너가 되면 안 된다.
+         clip을 지원하는 브라우저에서는 clip으로, 아니면 위의 hidden이 그대로 쓰인다. */
+      overflow-x: clip;
     }
 
     body {
@@ -1072,6 +1075,7 @@
 
     .feedback-box {
       margin-top: 12px;
+      scroll-margin-bottom: 96px;
       padding: 11px 13px;
       border-radius: 12px;
       border: 2px solid var(--border);
@@ -3439,6 +3443,10 @@
       quickBtn.classList.remove("hidden");
       // 답을 고른 순간 화면 아래 고정 바가 올라와, 스크롤 없이 바로 다음 문제로 갈 수 있다.
       document.getElementById("quiz-next-bar").classList.remove("hidden");
+      // 해설이 그 바에 가려지면 최소한만 부드럽게 올려서 함께 보이게 한다.
+      requestAnimationFrame(() => {
+        try { fb.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {}
+      });
 
       state.reviews.push({
         q: q.q, lv: q.l, correct: isCorrect,
