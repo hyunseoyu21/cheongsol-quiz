@@ -388,14 +388,15 @@
       border: 1.5px solid rgba(255, 209, 102, 0.7);
     }
     .staff-btn.urged {
+      /* 누르는 위치가 흔들리지 않도록 크기(transform)는 건드리지 않고 밝기·테두리만 맥동시킨다 */
       animation: urgedPulse 1.25s ease-in-out infinite;
       outline: 3px solid #fff3c4;
       outline-offset: 2px;
     }
     .staff-btn.urged::after { content: " · 도전자 요청"; }
     @keyframes urgedPulse {
-      0%, 100% { transform: scale(1); filter: brightness(1); }
-      50% { transform: scale(1.015); filter: brightness(1.14); }
+      0%, 100% { filter: brightness(1); box-shadow: 0 5px 0 #8a5a06, 0 0 0 0 rgba(255, 243, 196, 0); }
+      50% { filter: brightness(1.16); box-shadow: 0 5px 0 #8a5a06, 0 0 0 7px rgba(255, 243, 196, 0.3); }
     }
     #zoom-inner .staff-btn { padding: 16px 14px; }
 
@@ -678,6 +679,31 @@
       padding: 11px 16px;
       border-radius: 999px;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    /* =========================
+       📱➡️ 태블릿(패드) 관제 화면
+       ========================= */
+    @media (min-width: 700px) and (max-width: 1180px) {
+      .topbar-card { padding: 16px 18px; }
+      .statusline { gap: 9px; font-size: 12.5px; }
+      .boostbar { gap: 9px; margin-top: 12px; padding-top: 12px; }
+      .boost-btn { min-height: 46px; font-size: 13px; padding: 9px 16px; }
+      .boost-label { font-size: 12.5px; }
+      .boost-state { flex: 1 1 100%; font-size: 12px; }
+      main { padding: 16px 18px calc(34px + env(safe-area-inset-bottom)); }
+      .stages { padding: 16px 18px; }
+      .staff-btn { min-height: 54px; }
+      .icon-btn { width: 44px; height: 44px; }
+    }
+
+    /* 단계별 성공 명단: 패드 세로는 한 줄에 하나(이름이 잘리지 않게), 가로는 5개 한 줄 */
+    @media (max-width: 979px) {
+      .stage-cards { grid-template-columns: 1fr; }
+    }
+    @media (min-width: 980px) {
+      .stage-cards { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .stages { padding: 18px 20px; }
     }
   </style>
 </head>
