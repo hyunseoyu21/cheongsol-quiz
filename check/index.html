@@ -2,6 +2,13 @@
 <html lang="ko" data-wide>
 <head>
   <meta charset="UTF-8" />
+  <script>
+    window.__errs = [];
+    addEventListener("error", (e) => { window.__errs.push("error: " + (e.message || e.type) + " @" + (e.filename||"") + ":" + (e.lineno||0)); });
+    addEventListener("unhandledrejection", (e) => { window.__errs.push("rejection: " + String(e.reason)); });
+    const __origErr = console.error;
+    console.error = function () { window.__errs.push("console.error: " + Array.prototype.join.call(arguments, " ")); return __origErr.apply(this, arguments); };
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="description" content="상문고등학교 청솔제 상식 오락실 — 크리스마스 아케이드 감성의 상식 퀴즈 게임 (13개 분야 · Lv.1~5)" />
 
