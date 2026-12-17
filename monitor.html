@@ -2195,6 +2195,11 @@
     function pctFmt(v) { return (Math.round((Number(v) || 0) * 10) / 10).toFixed(1) + "%"; }
     function numFmt(n) { return (Math.round(Number(n) || 0)).toLocaleString("ko-KR"); }
     function manFmt(n) { return numFmt(n) + "만원"; }
+    // 평균 금액은 소수가 살아 있게: 24.6만원처럼 한 자리까지
+    function manAvgFmt(n) {
+      const v = Number(n) || 0;
+      return (Math.round(v * 10) / 10).toLocaleString("ko-KR", { minimumFractionDigits: v % 1 ? 1 : 0, maximumFractionDigits: 1 }) + "만원";
+    }
 
     // 기록 시각을 한국 시간(KST) 기준 날짜·시로 나눈다(기기 시간대와 무관하게).
     function kstParts(ts) {
@@ -2341,8 +2346,8 @@
         } else {
           const accTxt = a.qAttempts ? pctFmt(pctOf(a.qCorrect, a.qAttempts)) : "—";
           const kpis = [
-            { cls: "", k: "🎯 총 도전", v: numFmt(a.challenges) + "<small>회</small>", s: `도전자 ${numFmt(a.names)}명 · 1인당 평균 ${(a.challenges / (a.names || 1)).toFixed(1)}회 · 평균 ${a.avgPassed.toFixed(1)}단계까지 통과` },
-            { cls: "gold", k: "💰 총 지급 상금", v: numFmt(a.paidMoney) + "<small>만원</small>", s: `지급 ${numFmt(a.paid)}건 · 1인당 평균 ${manFmt(a.avgPaid)}` },
+            { cls: "", k: "🎯 총 도전", v: numFmt(a.challenges) + "<small>회</small>", s: `도전자 ${numFmt(a.names)}명 · 1인당 평균 ${(a.challenges / (a.names || 1)).toFixed(1)}회 · 지급 ${numFmt(a.paid)}건` },
+            { cls: "gold", k: "💰 총 지급 상금", v: numFmt(a.paidMoney) + "<small>만원</small>", s: `지급 ${numFmt(a.paid)}건 · 1인당 평균 ${manAvgFmt(a.avgPaid)}` },
             { cls: "mint", k: "✅ 상금 획득 성공률", v: pctFmt(a.rate).replace("%", "<small>%</small>"), s: `지급 ${numFmt(a.paid)}건 / 탈락 ${numFmt(a.failed)}건` },
             { cls: "gold", k: "🏆 " + SUM_TOP_PRIZE + "만원 올클리어", v: numFmt(a.allClear) + "<small>명</small>", s: `전체의 ${pctFmt(pctOf(a.allClear, a.challenges))} · ${manFmt(a.allClearMoney)}` },
             { cls: "", k: "📚 문제 정답률", v: accTxt.replace("%", "<small>%</small>"), s: `${numFmt(a.qCorrect)}문제 정답 / ${numFmt(a.qAttempts)}문제 도전` }
@@ -2385,7 +2390,7 @@
           }));
           const fs = Object.keys(a.failStages).map(Number).sort((x, y) => x - y);
           const chips = fs.length
-            ? `<div class="fail-chips"><span class="fail-label">탈락 지점</span>${fs.map((s) => `<span class="fail-chip">${s}단계<b>${numFmt(a.failStages[s])}</b></span>`).join("")}</div>`
+            ? `<div class="fail-chips"><span class="fail-label">탈락 지점</span>${fs.map((s) => `<span class="fail-chip">${s}단계 <b>${numFmt(a.failStages[s])}</b></span>`).join("")}</div>`
             : "";
           distBox.innerHTML = parts.join("") + chips;
         }
