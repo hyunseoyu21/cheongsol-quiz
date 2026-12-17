@@ -3099,17 +3099,18 @@
     // 🎚️ 관리자 난이도 부스트 (monitor.html 이 /config/difficultyBoost 를 쓴다)
     // =========================
     // 1·2단계는 관리자 설정과 무관하게 언제나 Lv.1·Lv.2 로 고정하고,
-    // 3~5단계에만 이 값을 더한다(기본 0 / +1단계 업 / +2단계 업).
+    // 3~5단계에만 이 값을 더한다(기본 0 / -2~-1단계 다운 / +1~+2단계 업).
     const BOOST = {
       path: "config/difficultyBoost",
       cacheKey: "cheongsol_boost_v1",
+      min: -2,
       max: 2,
       timeoutMs: 1600
     };
     let remoteBoost = (() => {
       try {
         const v = Number(localStorage.getItem(BOOST.cacheKey));
-        return Number.isFinite(v) ? Math.max(0, Math.min(BOOST.max, Math.round(v))) : 0;
+        return Number.isFinite(v) ? Math.max(BOOST.min, Math.min(BOOST.max, Math.round(v))) : 0;
       } catch (e) { return 0; }
     })();
     let boostSyncTask = null;
@@ -3117,7 +3118,7 @@
     function normalizeBoost(v) {
       const n = Number(v);
       if (!Number.isFinite(n)) return 0;
-      return Math.max(0, Math.min(BOOST.max, Math.round(n)));
+      return Math.max(BOOST.min, Math.min(BOOST.max, Math.round(n)));
     }
 
     // 지금 적용할 난이도 업 (미니앱 빌드는 외부 연결이 없어 항상 기본)
@@ -3127,9 +3128,10 @@
     }
 
     // 단계별 목표 난이도: 1·2단계는 고정, 3~5단계만 부스트를 더한다.
+    // -1이면 3·4·5단계가 Lv.2·Lv.3·Lv.4, -2이면 Lv.1·Lv.2·Lv.3이 된다(최소 Lv.1, 최대 Lv.5).
     function stageTargetLevel(stage) {
       if (stage <= 2) return stage;
-      return Math.min(LADDER_STAGES, stage + currentBoost());
+      return Math.max(1, Math.min(LADDER_STAGES, stage + currentBoost()));
     }
 
     async function refreshDifficultyBoost() {
@@ -4155,7 +4157,7 @@
     }
 
     // 💰 5단계 상금 도전 문제 뽑기
-    // · 1·2단계는 Lv.1·Lv.2 고정, 3~5단계는 관리자 난이도 부스트를 적용한다(stageTargetLevel).
+    // · 1·2단계는 Lv.1·Lv.2 고정, 3~5단계는 관리자 난이도 설정(-2~+2)을 적용한다(stageTargetLevel).
     // · 최근에 나온 문제(cheongsol_asked_v1)는 같은 분야를 연속으로 골라도 다시 나오지 않는다.
     // · 같은 분야·같은 난이도의 미출제 문제가 모두 떨어졌을 때만 그 범위의 이력을 비우고 다시 뽑는다.
     // · 어떤 주제 조합에서도 5문제가 꽉 차고, 한 판 안에서 같은 문제가 두 번 나오지 않는다.

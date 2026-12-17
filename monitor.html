@@ -625,19 +625,23 @@
       padding-top: 11px;
       border-top: 1px solid var(--line);
     }
-    .boost-label { font-size: 12px; font-weight: 800; color: var(--dim); letter-spacing: -0.01em; }
+    .boost-label { font-size: 12px; font-weight: 800; color: var(--dim); letter-spacing: -0.01em; white-space: nowrap; }
+    .boost-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .boost-btn {
       font-size: 12px;
       font-weight: 800;
-      padding: 7px 13px;
+      padding: 7px 11px;
       border-radius: 999px;
       border: 1.5px solid var(--line-strong);
       background: transparent;
       color: #fff;
+      white-space: nowrap;
       transition: background 0.12s ease, color 0.12s ease, transform 0.12s ease;
     }
     .boost-btn:active { transform: scale(0.96); }
     .boost-btn.on { background: var(--amber); border-color: var(--amber); color: #1a1200; }
+    /* 낮춤(−) 버튼은 활성 시 하늘색으로 구분한다 */
+    .boost-btn.down.on { background: var(--sky); border-color: var(--sky); color: #05202e; }
     .boost-btn:disabled { opacity: 0.55; }
     .boost-state { font-size: 11.5px; color: var(--dim-2); font-weight: 600; }
 
@@ -827,8 +831,9 @@
     @media (min-width: 700px) and (max-width: 1180px) {
       .topbar-card { padding: 16px 18px; }
       .statusline { gap: 9px; font-size: 12.5px; }
-      .boostbar { gap: 9px; margin-top: 12px; padding-top: 12px; }
-      .boost-btn { min-height: 46px; font-size: 13px; padding: 9px 16px; }
+      .boostbar { gap: 9px 12px; margin-top: 12px; padding-top: 12px; }
+      .boost-group { gap: 8px; }
+      .boost-btn { min-height: 44px; font-size: 13px; padding: 9px 13px; }
       .boost-label { font-size: 12.5px; }
       .boost-state { flex: 1 1 100%; font-size: 12px; }
       main { padding: 16px 18px calc(34px + env(safe-area-inset-bottom)); }
@@ -905,9 +910,13 @@
         </div>
         <div class="boostbar">
           <span class="boost-label">🎚️ 3~5단계 난이도</span>
-          <button type="button" class="boost-btn" data-boost="0">기본</button>
-          <button type="button" class="boost-btn" data-boost="1">+1단계 업</button>
-          <button type="button" class="boost-btn" data-boost="2">+2단계 업</button>
+          <span class="boost-group">
+            <button type="button" class="boost-btn down" data-boost="-2">-2단계 다운</button>
+            <button type="button" class="boost-btn down" data-boost="-1">-1단계 다운</button>
+            <button type="button" class="boost-btn" data-boost="0">기본</button>
+            <button type="button" class="boost-btn" data-boost="1">+1단계 업</button>
+            <button type="button" class="boost-btn" data-boost="2">+2단계 업</button>
+          </span>
           <span class="boost-state" id="boost-state">1·2단계 Lv.1·Lv.2 고정 · 3~5단계 Lv.3·Lv.4·Lv.5</span>
         </div>
       </div>
@@ -1252,10 +1261,20 @@
     // =========================
     let boostValue = 0;
     let boostBusy = false;
-    const BOOST_NAMES = ["기본", "+1단계 업", "+2단계 업"];
+    const BOOST_MIN = -2;
+    const BOOST_MAX = 2;
+    // -2 ~ +2 (0 = 기본). 예전 3단계짜리 배열 인덱스와 음수 값이 섞이지 않도록 맵으로 둔다.
+    const BOOST_NAMES = {
+      "-2": "-2단계 다운",
+      "-1": "-1단계 다운",
+      "0": "기본",
+      "1": "+1단계 업",
+      "2": "+2단계 업"
+    };
 
     function stageLevelsText(b) {
-      const lv = (s) => "Lv." + Math.min(5, s + (s <= 2 ? 0 : b));
+      // 1·2단계는 언제나 Lv.1·Lv.2 고정, 3~5단계만 b를 더한다(최소 Lv.1, 최대 Lv.5).
+      const lv = (s) => "Lv." + Math.max(1, Math.min(5, s + (s <= 2 ? 0 : b)));
       return `1·2단계 ${lv(1)}·${lv(2)} 고정 · 3~5단계 ${lv(3)}·${lv(4)}·${lv(5)}`;
     }
 
@@ -1275,14 +1294,14 @@
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
         const raw = data && typeof data === "object" ? Number(data.boost) : 0;
-        const next = Number.isFinite(raw) ? Math.max(0, Math.min(2, Math.round(raw))) : 0;
+        const next = Number.isFinite(raw) ? Math.max(BOOST_MIN, Math.min(BOOST_MAX, Math.round(raw))) : 0;
         if (next !== boostValue) { boostValue = next; paintBoost(); }
         else paintBoost();
       } catch (e) { paintBoost(); }
     }
 
     async function setBoost(v) {
-      const next = Math.max(0, Math.min(2, Math.round(Number(v) || 0)));
+      const next = Math.max(BOOST_MIN, Math.min(BOOST_MAX, Math.round(Number(v) || 0)));
       boostBusy = true;
       boostValue = next;          // 낙관적 반영: 버튼이 바로 눌린 모습으로 바뀐다.
       paintBoost();
@@ -1294,7 +1313,7 @@
         });
         if (!res.ok) throw new Error("HTTP " + res.status);
         boostValue = next;
-        toast(`3~5단계 난이도 ${BOOST_NAMES[next]} · ${stageLevelsText(next)}`);
+        toast(`3~5단계 난이도 ${BOOST_NAMES[String(next)] || "기본"} · ${stageLevelsText(next)}`);
       } catch (e) {
         toast("난이도 설정을 저장하지 못했어요. 연결을 확인해 주세요.");
       } finally {
