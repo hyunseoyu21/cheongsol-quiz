@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>관제 화면 폭 미리보기(임시)</title>
+  <style>
+    html, body { margin: 0; padding: 0; background: #000; color: #8d8f9c; font-family: system-ui, sans-serif; }
+    figure { margin: 0; padding: 8px 0 0; }
+    figcaption { font-size: 12px; font-weight: 700; padding: 4px 10px 6px; }
+    iframe { display: block; border: 0; background: #08090c; }
+  </style>
+</head>
+<body>
+  <figure data-w="1280" data-h="800">
+    <figcaption>데스크톱 1280×800</figcaption>
+    <iframe src="monitor.html?pv=1" width="1280" height="800"></iframe>
+  </figure>
+  <figure data-w="1024" data-h="768">
+    <figcaption>패드 1024×768</figcaption>
+    <iframe src="monitor.html?pv=2" width="1024" height="768"></iframe>
+  </figure>
+  <figure data-w="1024" data-h="1900">
+    <figcaption>패드 폭 1024 전체</figcaption>
+    <iframe src="monitor.html?pv=3" width="1024" height="1900"></iframe>
+  </figure>
+</body>
+</html>
