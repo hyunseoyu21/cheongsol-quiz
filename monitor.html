@@ -1718,18 +1718,102 @@
       </article>`;
     }
 
-    // 카드 정렬 순서: 결정 대기 → LIVE 진행 중 → 방금 완료/답변 → 중단·지난 세션
-    function sortBucket(row, now) {
-      const key = statusKey(row, now);
-      const age = now - Number(row.updatedAt || 0);
-      if (key === "waiting") return 0;
-      if (key === "live") return 1;
-      if (key === "answered" || key === "finished") return age <= CFG.recentMs ? 2 : 3;
-      return 3;
+    // =========================
+    // 📌 기기 카드 자리 고정
+    // 기기 세션 id 마다 슬롯 번호를 한 번만 정해 localStorage 에 남긴다.
+    // 문제를 풀든·버튼을 누르든·허락 대기 상태가 되든 카드는 자기 자리를 지킨다.
+    // =========================
+    const SLOT_KEY = "cheongsol_monitor_slots_v1";
+    // 이 시간(12시간) 넘게 관제에 안 나타난 기기 기록은 버린다(부스 하루치는 그대로 유지).
+    const SLOT_KEEP_MS = 12 * 60 * 60 * 1000;
+    let slotStore = loadSlotStore();
+
+    function loadSlotStore() {
+      const empty = { next: 1, order: {}, fp: {}, seen: {} };
+      let raw = null;
+      try { raw = JSON.parse(localStorage.getItem(SLOT_KEY) || "null"); } catch (e) { raw = null; }
+      if (!raw || typeof raw !== "object" || !raw.order || typeof raw.order !== "object") return empty;
+      const order = {};
+      const fp = {};
+      const seen = {};
+      const now = Date.now();
+      Object.keys(raw.order).forEach((id) => {
+        const n = Number(raw.order[id]);
+        if (!Number.isFinite(n) || n <= 0) return;
+        const t = Number((raw.seen || {})[id]) || 0;
+        if (t && now - t > SLOT_KEEP_MS) return;      // 아주 오래전 기기는 자리 기록에서 뺀다
+        order[id] = n;
+        if (raw.fp && raw.fp[id]) fp[id] = String(raw.fp[id]);
+        seen[id] = t;
+      });
+      return { next: Math.max(1, Number(raw.next) || 1), order: order, fp: fp, seen: seen };
+    }
+
+    function saveSlotStore() {
+      try { localStorage.setItem(SLOT_KEY, JSON.stringify(slotStore)); } catch (e) { /* 저장소가 막혀도 화면은 돈다 */ }
+    }
+
+    // 같은 기종 2대를 구분하는 단서(기기 이름 + 화면 크기)
+    function slotFingerprint(row) {
+      return String(row.deviceLabel || "").trim() + "|" + String(row.deviceScreen || "").trim();
+    }
+
+    // 처음 보는 기기 id 에만 번호를 준다. 이미 번호가 있는 id 는 절대 바뀌지 않는다.
+    function assignSlots(list) {
+      const now = Date.now();
+      let dirty = false;
+      const known = {};
+      list.forEach((row) => {
+        const id = String(row.id);
+        known[id] = true;
+        if (!slotStore.seen[id] || now - slotStore.seen[id] > 60000) {
+          slotStore.seen[id] = now;
+          dirty = true;
+        }
+      });
+      const fresh = list.filter((row) => slotStore.order[String(row.id)] === undefined);
+      if (!fresh.length) {
+        if (dirty) saveSlotStore();
+        return;
+      }
+      // 여러 대가 한꺼번에 새로 들어오면 먼저 시작한 세션부터 왼쪽 자리를 준다.
+      fresh.sort((a, b) => Number(a.updatedAt || 0) - Number(b.updatedAt || 0));
+      const used = {};
+      Object.keys(slotStore.order).forEach((id) => { used[slotStore.order[id]] = true; });
+      fresh.forEach((row) => {
+        const id = String(row.id);
+        const fp = slotFingerprint(row);
+        let slot = 0;
+        // 같은 기기가 새 id 로 다시 들어왔을 때(새로고침·세션 만료): 이미 사라진 같은 기기의 자리를 물려받는다.
+        if (fp !== "|") {
+          Object.keys(slotStore.order).forEach((oldId) => {
+            if (known[oldId]) return;                       // 아직 살아 있는 세션의 자리는 건드리지 않는다
+            if (slotStore.fp[oldId] !== fp) return;
+            const cand = slotStore.order[oldId];
+            if (!slot || cand < slot) slot = cand;
+          });
+        }
+        if (!slot) {
+          while (used[slotStore.next]) slotStore.next += 1;
+          slot = slotStore.next;
+          slotStore.next += 1;
+        }
+        slotStore.order[id] = slot;
+        used[slot] = true;
+        if (fp !== "|") slotStore.fp[id] = fp;
+        slotStore.seen[id] = now;
+      });
+      saveSlotStore();
+    }
+
+    function slotOf(row) {
+      const n = row ? slotStore.order[String(row.id)] : undefined;
+      return Number.isFinite(n) ? n : 9999;
     }
 
     function render() {
       const now = Date.now();
+      assignSlots(rows);
       const visible = [];
       let hiddenCount = 0;
       rows.forEach((row) => {
@@ -1737,12 +1821,8 @@
         if (age > CFG.hideMs) { hiddenCount += 1; return; }
         visible.push({ row: row, stale: age > CFG.recentMs });
       });
-      visible.sort((a, b) => {
-        const ba = sortBucket(a.row, now);
-        const bb = sortBucket(b.row, now);
-        if (ba !== bb) return ba - bb;
-        return Number(b.row.updatedAt || 0) - Number(a.row.updatedAt || 0);
-      });
+      // 📌 순서는 오직 기기 슬롯 번호로만 정한다(최신순·상태 우선 정렬 없음).
+      visible.sort((a, b) => slotOf(a.row) - slotOf(b.row));
 
       const grid = $("grid");
       const empty = $("empty");
