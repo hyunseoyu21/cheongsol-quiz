@@ -4299,9 +4299,9 @@
 
       // 단계별 우선 분야 정하기
       // · 고른 분야를 순서대로 돌려 가며 배분하되, 쉬운 분야는 1~3단계 자리에만 넣는다.
-      // · 4단계는 일반 분야에서만 고르고, 쉬운 분야만 골랐다면 일반 13분야 전체를 돌린다.
+      // · 4단계는 일반 분야에서만 고르고, 쉬운 분야만 골랐다면 일반 12분야(경제·금융 제외)를 돌린다.
       const hardTopics = fairTopics.filter(t => !isEasyTopic(t));
-      const hardFallback = hardTopics.length ? hardTopics : NORMAL_TOPIC_KEYS.slice();
+      const hardFallback = hardTopics.length ? hardTopics : NORMAL_TOPIC_KEYS.filter(t => t !== "economy");
       const rotation = shuffle(fairTopics);
       const stageTopic = {};
       let rotIdx = 0;
