@@ -2081,6 +2081,8 @@
 
       /* 분야·타이머 타일 3열, 터치 높이 확보 */
       .tile-grid-topics { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+      /* 마지막 타일을 2칸으로 넓혀 마지막 줄을 꽉 채운다 */
+      #topic-chips .pick-tile:last-child { grid-column: span 2; }
       .tile-grid-timer { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
       .pick-tile { min-height: 76px; }
       .tile-wide { grid-column: 1 / -1; }
@@ -2134,6 +2136,8 @@
       /* 설정: 분야 타일 4열, 타일도 크게 */
       .config-mode-title { font-size: 18px; }
       .tile-grid-topics { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; }
+      /* 마지막 두 타일(스포츠·상문고)을 2칸씩 넓혀 마지막 줄을 꽉 채운다 */
+      #topic-chips .pick-tile:nth-last-child(-n+2) { grid-column: span 2; }
       .tile-grid-timer { gap: 11px; }
       .pick-tile { min-height: 84px; }
       .tile-icon { font-size: 22px; }
