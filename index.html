@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="상문고등학교 청솔제 상식 오락실 — 크리스마스 아케이드 감성의 상식 퀴즈 게임 (13개 분야 · Lv.1~5)" />
+  <meta name="description" content="상문고등학교 청솔제 상식 오락실 — 크리스마스 아케이드 감성의 상식 퀴즈 게임 (16개 분야 · Lv.1~5)" />
 
   <!-- 색상 / iOS 홈 화면 앱(PWA) 설정 -->
   <meta name="theme-color" content="#0b1026" />
@@ -542,8 +542,12 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 9px;
     }
+    /* 줄 전체를 쓰는 넓은 타일 (🎲 랜덤 추천) */
+    .pick-tile.tile-wide { grid-column: 1 / -1; }
     @media (min-width: 600px) {
       .tile-grid-topics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      /* 분야 타일이 3열에 꽉 차지 않을 때 마지막 타일을 2칸으로 넓혀 마지막 줄을 채운다 */
+      #topic-chips .pick-tile:last-child { grid-column: span 2; }
     }
     .tile-grid-levels {
       display: grid;
@@ -2133,8 +2137,8 @@
       /* 설정: 분야 타일 4열, 타일도 크게 */
       .config-mode-title { font-size: 18px; }
       .tile-grid-topics { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; }
-      /* 마지막 두 타일(스포츠·상문고)을 2칸씩 넓혀 마지막 줄을 꽉 채운다 */
-      #topic-chips .pick-tile:nth-last-child(-n+2) { grid-column: span 2; }
+      /* 분야 타일이 4열에 꼭 맞게 들어가므로 마지막 타일도 1칸으로 둔다 */
+      #topic-chips .pick-tile:last-child { grid-column: auto; }
       .pick-tile { min-height: 84px; }
       .tile-icon { font-size: 22px; }
       .tile-title { font-size: 13px; }
@@ -2690,6 +2694,63 @@
       { t:"idiom", l:5, q:"사마귀가 앞발을 들어 수레를 막는다는 뜻으로, 분수를 모르고 덤비는 것은?", o:["견강부회", "당랑거철", "오비이락", "아전인수"], a:1, e:"당랑거철(螳螂拒轍)은 제 힘을 모르고 강한 상대에게 덤비는 것을 말해요." },
     ];
 
+    // 📺 드라마 분야 (쉬운 난이도 Lv.1~3 각 5문제 · 15문제)
+    const DRAMA_BANK = [
+      { t:"drama", l:1, q:"'눈물의 여왕'에서 홍해인을 연기한 배우는?", o:["김태리", "김지원", "박신혜", "아이유"], a:1, e:"김지원이 홍해인 역으로 나왔어요." },
+      { t:"drama", l:1, q:"'더 글로리'에서 학교 폭력 피해자로 복수하는 주인공은?", o:["박연진", "홍해인", "임솔", "문동은"], a:3, e:"문동은(송혜교)이 복수를 준비하는 주인공이에요." },
+      { t:"drama", l:1, q:"'이상한 변호사 우영우'에서 우영우의 직업은?", o:["변호사", "의사", "기자", "교사"], a:0, e:"우영우는 자폐 스펙트럼을 가진 변호사예요." },
+      { t:"drama", l:1, q:"'별에서 온 그대'에서 도민준의 정체는?", o:["귀신", "로봇", "외계인", "조선의 왕"], a:2, e:"도민준은 조선 시대에 떨어진 외계인이에요." },
+      { t:"drama", l:1, q:"'킹덤'에서 조선을 덮친 재앙은?", o:["홍수", "좀비", "지진", "전쟁"], a:1, e:"죽은 자가 살아나는 좀비 재앙을 그렸어요." },
+      { t:"drama", l:2, q:"'도깨비'에서 김신과 인연을 맺는 고등학생 이름은?", o:["임솔", "나희도", "지은탁", "성보라"], a:2, e:"도깨비 신부 지은탁(김고은)이에요." },
+      { t:"drama", l:2, q:"'슬기로운 의사생활'의 배경이 되는 병원 이름은?", o:["율제병원", "한바다병원", "상문병원", "미도병원"], a:0, e:"의대 99학번 다섯 친구가 율제병원에서 일해요." },
+      { t:"drama", l:2, q:"'스물다섯 스물하나'에서 나희도가 하는 운동은?", o:["양궁", "테니스", "수영", "펜싱"], a:3, e:"나희도(김태리)는 펜싱 선수예요." },
+      { t:"drama", l:2, q:"'응답하라 1988'의 배경이 되는 동네는?", o:["방배동", "쌍문동", "신림동", "연희동"], a:1, e:"서울 도봉구 쌍문동 골목이 배경이에요." },
+      { t:"drama", l:2, q:"'선재 업고 튀어'에서 류선재의 직업은?", o:["의사", "교사", "가수", "변호사"], a:2, e:"류선재는 밴드 이클립스의 보컬이에요." },
+      { t:"drama", l:3, q:"'도깨비'에서 김신 가슴의 검을 볼 수 있는 사람은?", o:["저승사자", "덕화", "삼신할미", "도깨비 신부"], a:3, e:"도깨비 신부만이 그 검을 볼 수 있어요." },
+      { t:"drama", l:3, q:"'슬기로운 의사생활' 99즈 밴드의 극중 이름은?", o:["미도와 파라솔", "공룡능선", "율제밴드", "오공밴드"], a:1, e:"극중 이름은 공룡능선, 배우들 밴드는 미도와 파라솔이에요." },
+      { t:"drama", l:3, q:"'오징어 게임' 주인공 성기훈의 참가자 번호는?", o:["001번", "218번", "456번", "067번"], a:2, e:"성기훈은 456번 참가자예요." },
+      { t:"drama", l:3, q:"'선재 업고 튀어'에서 임솔이 돌아간 과거의 해는?", o:["2008년", "2010년", "2005년", "2012년"], a:0, e:"임솔은 15년 전인 2008년으로 돌아가요." },
+      { t:"drama", l:3, q:"'이상한 변호사 우영우'에서 우영우가 다니는 로펌은?", o:["태산", "미도", "율제", "한바다"], a:3, e:"우영우는 한바다 로펌에서 일해요." },
+    ];
+
+    // 🤣 예능 분야 (쉬운 난이도 Lv.1~3 각 5문제 · 15문제)
+    const VARIETY_BANK = [
+      { t:"variety", l:1, q:"'런닝맨'에서 등에 붙은 이름표를 떼기면 어떻게 될까요?", o:["1점을 얻는다", "노래를 부른다", "다시 붙인다", "탈락한다"], a:3, e:"이름표를 떼기면 그 판에서 탈락해요." },
+      { t:"variety", l:1, q:"'무한도전'에 출연하지 않은 사람은?", o:["유재석", "박명수", "강호동", "정형돈"], a:2, e:"강호동은 '1박 2일'에서 활약했어요." },
+      { t:"variety", l:1, q:"'아는 형님'에서 새로 온 손님을 부르는 말은?", o:["전학생", "신입생", "새친구", "막내"], a:0, e:"손님은 늘 '전학생'으로 소개돼요." },
+      { t:"variety", l:1, q:"'나 혼자 산다'는 무엇을 보여 주는 프로그램일까요?", o:["요리 대결", "혼자 사는 연예인의 일상", "아이돌 순위", "여행 계획"], a:1, e:"혼자 사는 연예인들의 일상을 보여 줘요." },
+      { t:"variety", l:1, q:"'1박 2일' 멤버들이 아침마다 벌이는 것은?", o:["청소 대회", "노래 대회", "독서 시간", "복불복 아침 게임"], a:3, e:"아침 먹을 사람을 정하려고 복불복 게임을 해요." },
+      { t:"variety", l:2, q:"'유 퀴즈 온 더 블럭'에서 유재석과 함께 진행하는 사람은?", o:["조세호", "이광수", "전현무", "강호동"], a:0, e:"유재석과 조세호가 '유퀴즈'를 진행해요." },
+      { t:"variety", l:2, q:"'놀라운 토요일'에서 출연자들이 맞히는 것은?", o:["한자 뜻", "인물 이름", "요리 재료", "노래 가사"], a:3, e:"노래를 듣고 가사를 받아 적어 맞혀요." },
+      { t:"variety", l:2, q:"'흑백요리사'에서 요리사들이 나뉘는 두 편은?", o:["빨간팀과 파란팀", "흑수저와 백수저", "스타와 신인", "남자와 여자"], a:1, e:"흑수저와 백수저로 나뉘어 대결해요." },
+      { t:"variety", l:2, q:"'지구오락실'에서 네 사람이 잡으러 다니는 것은?", o:["우주 고양이", "별의 여우", "달나라 토끼", "구름 곰"], a:2, e:"지구로 도망간 달나라 토끼를 잡는 콘셉트예요." },
+      { t:"variety", l:2, q:"'환승연애'에 나오는 출연자들의 관계는?", o:["전 연인", "초등 친구", "직장 동료", "쌍둥이"], a:0, e:"이별한 전 연인들이 한집에서 지내요." },
+      { t:"variety", l:3, q:"'지구오락실'을 연출한 PD로 '1박 2일'도 맡은 사람은?", o:["김태호", "나영석", "유호진", "신원호"], a:1, e:"나영석 PD가 두 프로그램을 연출했어요." },
+      { t:"variety", l:3, q:"'무한도전'에서 멤버들이 노래를 만들어 공연한 특집은?", o:["가요제", "운동회", "토토가", "몰래카메라"], a:0, e:"'무한도전 가요제'에서 직접 만든 노래를 불렀어요." },
+      { t:"variety", l:3, q:"'흑백요리사'의 심사위원 두 명은?", o:["최현석·정지선", "성시경·백종원", "백종원·안성재", "안성재·최현석"], a:2, e:"백종원과 안성재 셰프가 심사했어요." },
+      { t:"variety", l:3, q:"'신서유기' 멤버들이 식당을 여는 스핀오프는?", o:["윤식당", "수미네 반찬", "골목식당", "강식당"], a:3, e:"'신서유기' 멤버들이 연 '강식당'이에요." },
+      { t:"variety", l:3, q:"'런닝맨' 초기 멤버로 '기린'이라는 별명을 가진 사람은?", o:["하하", "이광수", "김종국", "지석진"], a:1, e:"키가 크고 목이 긴 이광수가 '기린'이었어요." },
+    ];
+
+    // 🎀 캐릭터 분야 (쉬운 난이도 Lv.1~3 각 5문제 · 15문제)
+    const CHARACTER_BANK = [
+      { t:"character", l:1, q:"산리오 '헬로키티'가 머리에 달고 있는 것은?", o:["모자", "꽃", "리본", "왕관"], a:2, e:"헬로키티의 트레이드마크는 빨간 리본이에요." },
+      { t:"character", l:1, q:"포켓몬 '피카츄'의 몸 색깔은?", o:["파란색", "노란색", "분홍색", "초록색"], a:1, e:"피카츄는 노란색 전기 포켓몬이에요." },
+      { t:"character", l:1, q:"'짱구는 못말려' 주인공 짱구의 본명은?", o:["사토 마사오", "노하라 히마와리", "스오토메", "노하라 신노스케"], a:3, e:"짱구의 본명은 노하라 신노스케예요." },
+      { t:"character", l:1, q:"디즈니 '미키마우스'의 여자친구 이름은?", o:["미니마우스", "데이지", "플루토", "구피"], a:0, e:"미니마우스가 미키의 여자친구예요." },
+      { t:"character", l:1, q:"도라에몽의 몸 색깔은?", o:["노란색", "빨간색", "파란색", "회색"], a:2, e:"도라에몽은 파란색 고양이형 로봇이에요." },
+      { t:"character", l:2, q:"카카오프렌즈 '라이언'은 어떤 동물일까요?", o:["곰", "고양이", "토끼", "사자"], a:3, e:"라이언은 갈기가 없는 사자예요." },
+      { t:"character", l:2, q:"카카오프렌즈에서 복숭아를 닮은 캐릭터는?", o:["어피치", "무지", "네오", "춘식이"], a:0, e:"어피치는 복숭아에서 태어났어요." },
+      { t:"character", l:2, q:"산리오 '시나모롤'은 어떤 동물일까요?", o:["고양이", "토끼", "강아지", "햄스터"], a:2, e:"하늘에서 태어난 흰 강아지예요." },
+      { t:"character", l:2, q:"'짱구는 못말려'에서 짱구의 여동생 이름은?", o:["미사에", "히마와리", "시즈카", "사쿠라"], a:1, e:"여동생 이름은 노하라 히마와리예요." },
+      { t:"character", l:2, q:"카카오프렌즈 '춘식이'는 어떤 동물일까요?", o:["강아지", "토끼", "햄스터", "고양이"], a:3, e:"춘식이는 카카오프렌즈의 고양이예요." },
+      { t:"character", l:3, q:"산리오 '시나모롤'의 이름은 무엇에서 따왔을까요?", o:["시나몬롤처럼 말린 꼬리", "하늘의 구름", "시나몬 케이크", "흰 눈송이"], a:0, e:"꼬리가 시나몬롤처럼 말려 있어서 붙은 이름이에요." },
+      { t:"character", l:3, q:"'캐치! 티니핑'에서 로미가 사는 감정의 왕국 이름은?", o:["하모니 왕국", "판타지 왕국", "이모션 왕국", "마음 왕국"], a:2, e:"로미는 이모션 왕국의 공주예요." },
+      { t:"character", l:3, q:"'치이카와'를 그린 작가의 이름은?", o:["나가토", "나가노", "미야자키", "스즈키"], a:1, e:"치이카와는 나가노 작가의 작품이에요." },
+      { t:"character", l:3, q:"산리오 '마이멜로디'가 가장 좋아하는 음식은?", o:["딸기 케이크", "초콜릿", "도라야키", "아몬드 파운드 케이크"], a:3, e:"마이멜로디는 아몬드 파운드 케이크를 좋아해요." },
+      { t:"character", l:3, q:"'잔망루피'는 어느 애니메이션 캐릭터에서 나왔을까요?", o:["뽀로로", "코코몽", "라바", "타요"], a:0, e:"뽀로로에 나오던 루피가 주인공이 되었어요." },
+    ];
+
     const TOPICS = {
       economy:   { label: "경제·금융", emoji: "📈" },
       christmas: { label: "크리스마스·연말", emoji: "🎄" },
@@ -2702,6 +2763,9 @@
       movie:     { label: "영화", emoji: "🎬" },
       music:     { label: "음악", emoji: "🎵" },
       kpop:      { label: "K-POP", emoji: "🎤" },
+      drama:     { label: "드라마", emoji: "📺" },
+      variety:   { label: "예능", emoji: "🤣" },
+      character: { label: "캐릭터", emoji: "🎀" },
       sports:    { label: "스포츠·시사", emoji: "⚽" }
     };
 
@@ -3005,9 +3069,31 @@
     // 🏫 상문고 특별 퀴즈도 주제 선택지 안에서 고른다(홈 화면 별도 배너 없음).
     TOPICS.sangmoon = { label: "상문고 특별", emoji: "🏫" };
 
-    // 전체 문제 풀 = 일반 9주제 + 상문고 특별 + 사자성어
-    const BANK_ALL = QUIZ_BANK.concat(SANGMOON_BANK, IDIOM_BANK);
+    // 전체 문제 풀 = 일반 9주제 + 상문고 특별 + 사자성어 + 드라마·예능·캐릭터
+    const BANK_ALL = QUIZ_BANK.concat(SANGMOON_BANK, IDIOM_BANK, DRAMA_BANK, VARIETY_BANK, CHARACTER_BANK);
     const MAX_TOPICS = 3;
+
+    // 🎬🤣🎀 드라마·예능·캐릭터는 누구나 아는 쉬운 난이도(Lv.1~3)만 모은 분야다.
+    // · 1~3단계에서만 출제하고 4·5단계에서는 뽑지 않는다.
+    // · 화면에는 따로 안내하지 않고 출제 로직에서만 조용히 지킨다.
+    const EASY_ONLY_TOPICS = new Set(["drama", "variety", "character"]);
+    const EASY_TOPIC_MAX_LEVEL = 3;
+    const NORMAL_TOPIC_KEYS = Object.keys(TOPICS).filter((t) => !EASY_ONLY_TOPICS.has(t));
+    const NORMAL_BANK = BANK_ALL.filter((q) => !EASY_ONLY_TOPICS.has(q.t));
+
+    function isEasyTopic(t) { return EASY_ONLY_TOPICS.has(t); }
+
+    // 그 단계에서 그 분야로 낼 수 있는 난이도 (쉬운 분야는 아무리 올려도 Lv.3까지)
+    function topicLevelFor(t, stage) {
+      const lv = stageTargetLevel(stage);
+      return isEasyTopic(t) ? Math.min(lv, EASY_TOPIC_MAX_LEVEL) : lv;
+    }
+
+    // 4·5단계에는 쉬운 분야 문제가 섞이지 않게 풀에서 걸러 낸다.
+    function stageSafePool(pool, stage) {
+      if (stage <= EASY_TOPIC_MAX_LEVEL) return pool;
+      return pool.filter((q) => !isEasyTopic(q.t));
+    }
 
     // =========================
     // 🔁 최근 출제 문제 기억 (같은 분야를 연속으로 골라도 문제가 겹치지 않게)
@@ -4052,7 +4138,7 @@
         makeTile("🎲", "랜덤 3개 추천", "3개 분야 랜덤 선택", false, () => {
           state.selectedTopics = shuffle(allKeys).slice(0, MAX_TOPICS);
           renderConfigControls();
-        })
+        }, "tile-wide")
       );
 
       Object.entries(TOPICS).forEach(([key, info]) => {
@@ -4114,12 +4200,13 @@
       if (state.mode === "ladder") await refreshDifficultyBoost();
       let chosen = [];
       if (state.mode === "one") {
-        // ⚡ 1문제 원샷: 고른 주제의 Lv.1~5 중 아직 안 나온 문제 하나를 뽑는다.
+        // ⚡ 1문제 원샷: 고른 분야에 있는 난이도 중 하나를 골라 아직 안 나온 문제를 뽑는다.
+        //    (쉬운 분야만 골랐다면 Lv.1~3 안에서만 뽑힌다.)
         let pool = BANK_ALL.filter(q => state.selectedTopics.includes(q.t));
         if (!pool.length) pool = BANK_ALL.slice();
-        const level = 1 + Math.floor(Math.random() * LADDER_STAGES);
-        let pick = pickNewQuestion(pool, level, new Set());
-        if (!pick) pick = pickNewQuestion(pool, level, new Set());
+        const levels = Array.from(new Set(pool.map(q => q.l)));
+        const level = levels[Math.floor(Math.random() * levels.length)];
+        const pick = pickNewQuestion(pool, level, new Set());
         chosen = pick ? [pick] : shuffle(pool).slice(0, 1);
         chosen.forEach(markAsked);
         saveAskedSet();
@@ -4158,6 +4245,7 @@
 
     // 💰 5단계 상금 도전 문제 뽑기
     // · 1·2단계는 Lv.1·Lv.2 고정, 3~5단계는 관리자 난이도 설정(-2~+2)을 적용한다(stageTargetLevel).
+    // · 드라마·예능·캐릭터(쉬운 분야)는 Lv.1~3만 있어 1~3단계에서만 쓰고, 4·5단계는 일반 분야에서 낸다.
     // · 최근에 나온 문제(cheongsol_asked_v1)는 같은 분야를 연속으로 골라도 다시 나오지 않는다.
     // · 같은 분야·같은 난이도의 미출제 문제가 모두 떨어졌을 때만 그 범위의 이력을 비우고 다시 뽑는다.
     // · 어떤 주제 조합에서도 5문제가 꽉 차고, 한 판 안에서 같은 문제가 두 번 나오지 않는다.
@@ -4171,18 +4259,21 @@
       state.runBoost = currentBoost();
 
       // 해당 단계의 목표 난이도로 뽑고, 그 난이도에 문제가 없으면 가까운 난이도로 넓힌다.
-      function pickFor(pool, stage) {
-        const level = stageTargetLevel(stage);
-        let pick = pickNewQuestion(pool, level, used);
+      // · 쉬운 분야는 Lv.3 위로 넓히지 않고, 4·5단계에서는 풀에서 아예 빼 버린다.
+      function pickFor(pool, stage, topicKey) {
+        const level = topicKey ? topicLevelFor(topicKey, stage) : stageTargetLevel(stage);
+        const ceil = topicKey && isEasyTopic(topicKey) ? EASY_TOPIC_MAX_LEVEL : LADDER_STAGES;
+        const safePool = stageSafePool(pool, stage);
+        let pick = pickNewQuestion(safePool, level, used);
         if (!pick) {
-          const near = [level - 1, level + 1, level - 2, level + 2].filter(l => l >= 1 && l <= LADDER_STAGES);
+          const near = [level - 1, level + 1, level - 2, level + 2].filter(l => l >= 1 && l <= ceil);
           for (const l of near) {
-            pick = pickNewQuestion(pool, l, used);
+            pick = pickNewQuestion(safePool, l, used);
             if (pick) break;
           }
         }
         if (!pick) {
-          const rest = pool.filter(q => !used.has(q));
+          const rest = safePool.filter(q => !used.has(q));
           pick = rest.length ? shuffle(rest)[0] : null;
         }
         return pick;
@@ -4198,7 +4289,7 @@
       // 3·4·5단계 중 무작위 1단계는 무조건 경제·금융 문제로 출제한다.
       const econStages = shuffle([3, 4, 5]).slice(0, 1);
       econStages.forEach((stage) => {
-        place(stage, pickFor(economyPool, stage) || pickFor(BANK_ALL, stage), "economy");
+        place(stage, pickFor(economyPool, stage, "economy") || pickFor(NORMAL_BANK, stage), "economy");
       });
 
       // 나머지 4자리(1·2단계 + 3~5단계 중 남은 2자리): 도전자가 고른 분야에서 해당 난이도로 출제.
@@ -4208,26 +4299,38 @@
       const remainingStages = [];
       for (let s = 1; s <= LADDER_STAGES; s++) if (!run[s - 1]) remainingStages.push(s);
 
-      // 선택 분야가 여러 개면 4자리에 최대한 고르게 배분한다(3개→2/1/1, 2개→2/2, 1개→4개).
-      const bag = [];
-      const base = Math.floor(remainingStages.length / fairTopics.length);
-      const rest = remainingStages.length % fairTopics.length;
-      fairTopics.forEach(t => { for (let i = 0; i < base; i++) bag.push(t); });
-      shuffle(fairTopics).slice(0, rest).forEach(t => bag.push(t));
-      const topicBag = shuffle(bag);
+      // 단계별 우선 분야 정하기
+      // · 고른 분야를 순서대로 돌려 가며 배분하되, 쉬운 분야는 1~3단계 자리에만 넣는다.
+      // · 4·5단계는 일반 분야에서만 고르고, 쉬운 분야만 골랐다면 일반 13분야 전체를 돌린다.
+      const hardTopics = fairTopics.filter(t => !isEasyTopic(t));
+      const hardFallback = hardTopics.length ? hardTopics : NORMAL_TOPIC_KEYS.slice();
+      const rotation = shuffle(fairTopics);
+      const stageTopic = {};
+      let rotIdx = 0;
+      remainingStages.forEach((stage) => {
+        let preferred = null;
+        for (let tries = 0; tries < rotation.length; tries++) {
+          const cand = rotation[rotIdx % rotation.length];
+          rotIdx++;
+          if (stage <= EASY_TOPIC_MAX_LEVEL || !isEasyTopic(cand)) { preferred = cand; break; }
+        }
+        if (!preferred) preferred = shuffle(hardFallback)[0];
+        stageTopic[stage] = preferred;
+      });
 
-      remainingStages.forEach((stage, i) => {
-        const preferred = topicBag[i];
-        let pick = preferred ? pickFor(BANK_ALL.filter(q => q.t === preferred), stage) : null;
+      remainingStages.forEach((stage) => {
+        const preferred = stageTopic[stage];
+        let pick = preferred ? pickFor(BANK_ALL.filter(q => q.t === preferred), stage, preferred) : null;
         let topic = preferred;
         if (!pick) {
-          for (const t of shuffle(fairTopics)) {
-            pick = pickFor(BANK_ALL.filter(q => q.t === t), stage);
+          const fallbackTopics = stage <= EASY_TOPIC_MAX_LEVEL ? fairTopics : hardFallback;
+          for (const t of shuffle(fallbackTopics.slice())) {
+            pick = pickFor(BANK_ALL.filter(q => q.t === t), stage, t);
             if (pick) { topic = t; break; }
           }
         }
         if (!pick) { pick = pickFor(selectedPool, stage); topic = pick ? pick.t : topic; }
-        if (!pick) { pick = pickFor(BANK_ALL, stage); topic = pick ? pick.t : topic; }
+        if (!pick) { pick = pickFor(NORMAL_BANK, stage); topic = pick ? pick.t : topic; }
         place(stage, pick, topic);
       });
 
@@ -4239,14 +4342,16 @@
     // 3~5단계에 들어설 때 관리자 난이도가 바뀌어 있으면 그 단계 문제를 새 난이도로 교체한다.
     function ensureStageQuestion(stage) {
       if (stage < 3 || stage > LADDER_STAGES) return false;
-      const target = stageTargetLevel(stage);
+      const topic = state.stageTopics ? state.stageTopics[stage - 1] : null;
+      const easyTopic = topic ? isEasyTopic(topic) : false;
+      const target = easyTopic ? Math.min(stageTargetLevel(stage), EASY_TOPIC_MAX_LEVEL) : stageTargetLevel(stage);
       const current = state.questions[stage - 1];
       if (current && current.l === target) return false;
-      const topic = state.stageTopics ? state.stageTopics[stage - 1] : null;
-      const pool = topic ? BANK_ALL.filter(x => x.t === topic) : BANK_ALL;
+      const topicPool = topic ? BANK_ALL.filter(x => x.t === topic) : BANK_ALL;
+      const pool = stageSafePool(topicPool, stage);
       const used = new Set(state.questions.filter((x, i) => x && i !== stage - 1));
       let pick = pickNewQuestion(pool, target, used);
-      if (!pick) pick = pickNewQuestion(BANK_ALL, target, used);
+      if (!pick) pick = pickNewQuestion(stageSafePool(BANK_ALL, stage), target, used);
       if (!pick) return false;
       state.questions[stage - 1] = pick;
       if (state.stageTopics) state.stageTopics[stage - 1] = pick.t;
