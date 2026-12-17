@@ -4054,10 +4054,8 @@
 
       Object.entries(TOPICS).forEach(([key, info]) => {
         const isSel = state.selectedTopics.includes(key);
-        const cnt = BANK_ALL.filter(q => q.t === key).length;
-        const subText = key === "sangmoon" ? `${cnt}문제 · 청솔제 한정` : `${cnt}문제`;
         topicWrap.appendChild(
-          makeTile(info.emoji, info.label, subText, isSel, () => {
+          makeTile(info.emoji, info.label, "", isSel, () => {
             if (state.selectedTopics.includes(key)) {
               state.selectedTopics = state.selectedTopics.filter(t => t !== key);
             } else {
