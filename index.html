@@ -1989,14 +1989,18 @@
     /* =========================
        📱➡️ 태블릿(패드) 레이아웃
        ========================= */
-    /* 패드 세로(768~834)에서 좌우 여백이 넉넉하면서 휑하지 않은 폭 */
-    @media (min-width: 700px) and (max-width: 1180px) {
-      .app-shell { max-width: 740px; padding: 12px 20px 26px; }
+    /* 패드 세로(700~959): 좌우 여백을 최소로 줄이고 화면 폭을 그대로 쓴다 */
+    @media (min-width: 700px) and (max-width: 959px) {
+      .app-shell { max-width: calc(100vw - 24px); padding: 12px 14px 26px; }
       .arcade-header { margin-bottom: 13px; }
+      /* 화면 끝까지 넓어진 만큼 가장자리 전구 줄은 접어 잘린 채 보이지 않게 한다 */
+      .side-lights { display: none; }
     }
-    /* 큰 화면(PC·패드 가로 넓게)에서도 아케이드 비율 유지 */
-    @media (min-width: 1181px) {
-      .app-shell { max-width: 780px; }
+    /* 패드 가로(960~)·데스크톱: 넓은 아케이드 화면 */
+    @media (min-width: 960px) {
+      .app-shell { max-width: min(1140px, calc(100vw - 28px)); padding: 12px 16px 26px; }
+      .arcade-header { margin-bottom: 13px; }
+      .side-lights { display: none; }
     }
 
     /* 패드 이상: 보기 4개를 2×2로 두고 문제·보기·피드백이 한 화면에 들어오게 압축 */
@@ -2038,6 +2042,67 @@
       .stage-chip { font-size: 12px; padding: 3px 5px 3px 10px; }
       .hof-table { font-size: 12.5px; }
       .hof-table td { padding: 8px 7px; }
+    }
+
+    /* =========================
+       🖥️➡️ 패드 가로(960~)·데스크톱 레이아웃
+       ========================= */
+    /* 넓어진 폭에 맞춰 안내·모드 카드·타일·문제를 시원하게 키우고 빈 공간 없이 채운다 */
+    @media (min-width: 960px) {
+      .panel { padding: 16px 18px; margin-bottom: 14px; }
+
+      /* 첫 화면: 모드 카드 */
+      .home-prompt { font-size: 17px; }
+      .version-split { gap: 16px; }
+      .version-card { padding: 16px 18px 15px; gap: 9px; }
+      .version-art { width: 54px; height: 54px; }
+      .version-title { font-size: 21px; }
+      .version-desc { font-size: 13.5px; line-height: 1.5; }
+      .v-pill { font-size: 11.5px; padding: 4px 9px; }
+      .version-cta { font-size: 14px; padding: 10px 12px; }
+
+      /* 첫 화면: 이용 안내 */
+      .guide-panel { padding: 16px 18px; }
+      .guide-title { font-size: 18px; }
+      .guide-flow { gap: 8px; margin-bottom: 10px; }
+      .guide-step { padding: 8px 10px; gap: 8px; }
+      .guide-step-num { width: 20px; height: 20px; font-size: 11px; }
+      .guide-step-title { font-size: 13px; }
+      .guide-rules { gap: 12px; }
+      .guide-card { padding: 12px 14px 13px; }
+      .guide-card-title { font-size: 14px; }
+      .guide-list { gap: 5px; }
+      .guide-list li, .guide-lead { font-size: 13px; line-height: 1.55; }
+
+      /* 첫 화면: 단계별 성공 명단(2열을 넓게) */
+      .stage-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .stage-card { padding: 12px 14px; }
+      .stage-title { font-size: 15px; }
+      .stage-chip { font-size: 12.5px; padding: 3px 5px 3px 11px; }
+      .hof-table { font-size: 13px; }
+      .hof-table td { padding: 9px 8px; }
+
+      /* 설정: 분야 타일 4열, 타일도 크게 */
+      .config-mode-title { font-size: 18px; }
+      .tile-grid-topics { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; }
+      .tile-grid-timer { gap: 11px; }
+      .pick-tile { min-height: 84px; }
+      .tile-icon { font-size: 22px; }
+      .tile-title { font-size: 13px; }
+      .tile-sub { font-size: 11.5px; }
+      .prize-step .ps-prize { font-size: 17px; }
+      .prize-step { padding: 11px 6px 10px; }
+
+      /* 퀴즈: 문제·보기·피드백을 넓은 폭에 맞춰 시원하게 */
+      #screen-quiz { padding: 16px 18px; }
+      .question-text { font-size: clamp(21px, 1.5vw + 8px, 28px); line-height: 1.4; margin-bottom: 12px; }
+      .options-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .option-btn { min-height: 60px; padding: 13px 16px; font-size: 16px; gap: 11px; }
+      .option-num { width: 26px; height: 26px; font-size: 11px; }
+      .feedback-exp { font-size: 14px; }
+      .staff-wait { padding: 16px 18px 17px; }
+      .staff-wait .sw-big { font-size: clamp(34px, 2.6vw, 44px); }
+      .staff-wait .sw-actions { gap: 12px; }
     }
 
     /* 세로가 짧은 패드 가로(예: 1024x768): 퀴즈·대기 카드까지 스크롤 없이 한 화면에 */
