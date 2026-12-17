@@ -648,7 +648,12 @@
       font-size: 11px; padding: 2px 4px 2px 8px; border-radius: 999px;
       background: rgba(255, 255, 255, 0.09); border: 1px solid transparent;
       color: #e8e9ee; white-space: nowrap;
+      font-family: inherit; cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.12s ease, border-color 0.12s ease;
     }
+    .stage-box-chip:hover { transform: translateY(-1px); box-shadow: 0 0 0 2px rgba(255, 209, 102, 0.35); }
+    .stage-box-chip:active { transform: translateY(1px); }
+    .stage-box-chip::after { content: "\1F50D"; font-size: 9px; opacity: 0.55; margin-left: 1px; }
     .stage-box-chip .chip-name { font-weight: 700; }
     .stage-box-chip .chip-sep { color: var(--dim); font-size: 10px; }
     .stage-box-chip .chip-pay { font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 999px; line-height: 1.2; letter-spacing: -0.01em; }
@@ -725,6 +730,72 @@
       padding: 11px 16px;
       border-radius: 999px;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    /* =========================
+       🔎 도전자 상세 모달 (이름 칩 클릭)
+       ========================= */
+    #detail-modal { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 18px; }
+    #detail-modal.hidden { display: none; }
+    .dm-backdrop { position: absolute; inset: 0; background: rgba(4, 5, 8, 0.72); backdrop-filter: blur(3px); }
+    .dm-card {
+      position: relative;
+      width: min(720px, 100%);
+      max-height: min(86vh, 900px);
+      display: flex;
+      flex-direction: column;
+      background: var(--card);
+      border: 1px solid var(--line-strong);
+      border-radius: 22px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
+      overflow: hidden;
+    }
+    .dm-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 16px 18px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .dm-head h3 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.03em; color: #fff; }
+    .dm-body { padding: 14px 18px 18px; overflow-y: auto; }
+    .dm-summary {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      margin-bottom: 12px;
+    }
+    .dm-badge {
+      font-size: 13px; font-weight: 800; padding: 6px 12px; border-radius: 999px;
+      border: 1px solid var(--line-strong); background: rgba(255, 255, 255, 0.06); color: #fff;
+    }
+    .dm-badge.pass { background: rgba(46, 196, 118, 0.2); border-color: rgba(46, 196, 118, 0.55); color: #86efac; }
+    .dm-badge.fail { background: rgba(239, 68, 68, 0.18); border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; }
+    .dm-count { font-size: 13px; font-weight: 700; color: var(--dim); }
+    .dm-count b { color: #ffe074; font-size: 15px; }
+    .dm-list { display: flex; flex-direction: column; gap: 9px; margin: 0; padding: 0; list-style: none; }
+    .dm-item {
+      border-radius: 14px; padding: 11px 13px;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line);
+      border-left: 4px solid rgba(239, 68, 68, 0.65);
+    }
+    .dm-item.ok { border-left-color: #22c55e; background: rgba(34, 197, 94, 0.09); }
+    .dm-item-head { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 5px; }
+    .dm-stage { font-size: 12px; font-weight: 800; color: #ffd166; }
+    .dm-topic { font-size: 11.5px; color: var(--dim); }
+    .dm-mark { margin-left: auto; font-size: 12px; font-weight: 800; padding: 2px 9px; border-radius: 999px; }
+    .dm-mark.ok { background: rgba(34, 197, 94, 0.22); color: #86efac; }
+    .dm-mark.bad { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+    .dm-q { font-size: 14px; font-weight: 700; color: #f4f5fa; line-height: 1.4; margin-bottom: 4px; }
+    .dm-a { font-size: 12.5px; color: #b9bbcb; }
+    .dm-a b { color: #7ef2b0; }
+    .dm-note {
+      margin-top: 4px; padding: 12px 14px; border-radius: 14px;
+      background: rgba(255, 209, 102, 0.1); border: 1px solid rgba(255, 209, 102, 0.35);
+      font-size: 12.5px; line-height: 1.5; color: #ffe9a3;
+    }
+    @media (max-width: 480px) {
+      .dm-body { padding: 12px 13px 14px; }
+      .dm-q { font-size: 13px; }
     }
 
     /* =========================
@@ -840,6 +911,18 @@
 
   <!-- 크게 보기 -->
   <div id="zoom" class="hidden"><div id="zoom-inner"></div></div>
+
+  <!-- 도전자 상세 (단계별 성공 명단에서 이름을 누르면 열린다) -->
+  <div id="detail-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="dm-title">
+    <div class="dm-backdrop" id="dm-backdrop"></div>
+    <div class="dm-card">
+      <div class="dm-head">
+        <h3 id="dm-title">도전자 상세</h3>
+        <button type="button" class="icon-btn" id="dm-close" aria-label="닫기">✕</button>
+      </div>
+      <div class="dm-body" id="dm-body"></div>
+    </div>
+  </div>
 
   <script>
     // =========================
@@ -1163,7 +1246,7 @@
         const prize = Number(row.prize) || 0;
         const targetStage = prize > 0 ? stageOfRecord(row) || passed : passed;
         if (targetStage >= 1 && targetStage <= 5) {
-          byStage[targetStage].push({ name, prize, result: stageResultLabel(row) });
+          byStage[targetStage].push({ id: row.id, name, prize, result: stageResultLabel(row) });
         }
       });
       // 성공 건수는 실제로 상금을 지급한 건수로 통일한다(아래 지급 현황 바와 같은 기준).
@@ -1189,7 +1272,7 @@
               // 이름은 최종 단계 한 곳에만 올라가므로 칩에는 최종 결과 배지만 붙인다.
               const isPaid = p.prize > 0;
               const payLabel = isPaid ? `${prizeText(p.prize)} 지급` : "0원(탈락)";
-              return `<span class="stage-box-chip ${isPaid ? "is-paid" : "is-zero"}" title="${esc(`${p.result} · ${payLabel}`)}"><span class="chip-name">${esc(p.name)}</span><span class="chip-sep">·</span><span class="chip-pay">${payLabel}</span></span>`;
+              return `<button type="button" class="stage-box-chip ${isPaid ? "is-paid" : "is-zero"}" data-hof-id="${esc(String(p.id))}" title="${esc(`${p.result} · ${payLabel} · 눌러서 문제 상세 보기`)}"><span class="chip-name">${esc(p.name)}</span><span class="chip-sep">·</span><span class="chip-pay">${payLabel}</span></button>`;
             }).join("")
           : `<span class="stage-box-none">아직 없음</span>`;
         return `<div class="stage-box s${stage}">
@@ -1665,6 +1748,96 @@
       toast(done + "개 세션을 정리했어요.");
       tick();
     });
+
+    // =========================
+    // 🔎 도전자 상세 보기 (단계별 성공 명단에서 이름 클릭)
+    // =========================
+    function hofRowById(id) {
+      return hofRows.find((r) => String(r.id) === String(id)) || null;
+    }
+
+    function detailSummaryText(row) {
+      const prize = Number(row.prize) || 0;
+      const result = stageResultLabel(row);
+      return prize > 0 ? `${result} · ${prizeText(prize)} 지급` : `${result} · 0원`;
+    }
+
+    // 명단에 저장된 값만으로 "몇 문제 맞혔는지 / 몇 문제 도전했는지"를 되돌린다.
+    // · 단계당 1문제이므로 통과 단계 수 = 맞힌 문제 수
+    // · 상금을 받았으면 마지막 통과 단계에서 정산(추가 도전 없음)
+    // · 탈락은 통과 단계 + 1단계에서 한 문제 더 틀린 경우
+    function detailCounts(row) {
+      const prize = Number(row.prize) || 0;
+      const passed = passedStagesOfRecord(row);
+      const attempted = prize > 0 ? passed : Math.min(STAGE_PRIZES.length, passed + 1);
+      return { correct: passed, attempted };
+    }
+
+    function renderDetail(row) {
+      const title = $("dm-title");
+      const body = $("dm-body");
+      if (!body) return;
+      const name = String(row.name || "").trim() || "도전자";
+      if (title) title.textContent = `${name} · 문제 상세`;
+      const { correct, attempted } = detailCounts(row);
+      const log = Array.isArray(row.questionLog) ? row.questionLog : [];
+      const passed = (Number(row.prize) || 0) > 0;
+      const head = `
+        <div class="dm-summary">
+          <span class="dm-badge ${passed ? "pass" : "fail"}">${esc(detailSummaryText(row))}</span>
+          <span class="dm-count">⭕ <b>${correct}</b>문제 정답 / ${attempted}문제 도전</span>
+        </div>`;
+      let list = "";
+      if (log.length) {
+        list = `<ul class="dm-list">` + log.map((it) => {
+          const ok = !!it.ok;
+          return `<li class="dm-item ${ok ? "ok" : ""}">
+            <div class="dm-item-head">
+              <span class="dm-stage">${esc(String(it.s || ""))}단계</span>
+              <span class="dm-topic">${esc(String(it.t || ""))}${it.l ? ` · Lv.${esc(String(it.l))}` : ""}</span>
+              <span class="dm-mark ${ok ? "ok" : "bad"}">${ok ? "⭕ 정답" : "❌ 오답"}</span>
+            </div>
+            <div class="dm-q">${esc(String(it.q || ""))}</div>
+            <div class="dm-a">정답: <b>${esc(String(it.a || ""))}</b></div>
+          </li>`;
+        }).join("") + `</ul>`;
+      } else {
+        list = `<div class="dm-note">이전 기록이라 개별 문제 상세는 이후 도전부터 표시됩니다.</div>`;
+      }
+      body.innerHTML = head + list;
+      body.scrollTop = 0;
+    }
+
+    function openDetail(id) {
+      const row = hofRowById(id);
+      const modal = $("detail-modal");
+      if (!row || !modal) return;
+      renderDetail(row);
+      modal.classList.remove("hidden");
+    }
+
+    function closeDetail() {
+      const modal = $("detail-modal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    (function initDetailModal() {
+      const cards = $("stage-cards");
+      if (cards) {
+        cards.addEventListener("click", (e) => {
+          const chip = e.target && e.target.closest ? e.target.closest(".stage-box-chip") : null;
+          if (!chip) return;
+          openDetail(chip.dataset.hofId);
+        });
+      }
+      const close = $("dm-close");
+      if (close) close.onclick = closeDetail;
+      const backdrop = $("dm-backdrop");
+      if (backdrop) backdrop.onclick = closeDetail;
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeDetail();
+      });
+    })();
 
     // =========================
     // 시작
