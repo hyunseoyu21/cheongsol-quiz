@@ -3167,6 +3167,42 @@
     const LIVE_HEARTBEAT_MS = 8000;
     if (!SYNC.enabled) LIVE.enabled = false;
 
+    // 📱 도전자 기기 종류를 자동으로 알아내 관제 화면에 함께 보낸다.
+    // 최신 iPadOS Safari 는 UA 에 iPad 대신 Macintosh 를 보내므로, 터치 포인트 수로 iPad 를 먼저 가려낸다.
+    const DEVICE_INFO = { label: "" };
+    function detectDeviceLabel() {
+      if (DEVICE_INFO.label) return DEVICE_INFO.label;
+      const ua = navigator.userAgent || "";
+      const touch = Number(navigator.maxTouchPoints) || 0;
+      const scr = window.screen || {};
+      const shortSide = Math.min(Number(scr.width) || 0, Number(scr.height) || 0);
+      let label = "기타 기기";
+      if (/iPad/i.test(ua) || (/Macintosh/i.test(ua) && touch > 1)) {
+        label = "iPad";
+      } else if (/iPhone|iPod/i.test(ua)) {
+        label = "iPhone";
+      } else if (/Android/i.test(ua)) {
+        if (/Mobile/i.test(ua) && shortSide < 600) {
+          label = "안드로이드 폰";
+        } else if (/SM-[TPX]/i.test(ua)) {
+          label = "갤럭시 탭";
+        } else {
+          label = "안드로이드 태블릿";
+        }
+      } else if (/Macintosh|Mac OS X/i.test(ua)) {
+        label = touch > 1 ? "iPad" : "Mac";
+      } else if (/Windows/i.test(ua)) {
+        label = "Windows PC";
+      }
+      DEVICE_INFO.label = label;
+      return label;
+    }
+
+    // 같은 기종 2대도 구분할 수 있게 화면 크기(가로×세로)를 함께 보낸다.
+    function deviceScreenText() {
+      return `${window.innerWidth}×${window.innerHeight}`;
+    }
+
     function liveClientId() {
       if (LIVE.clientId) return LIVE.clientId;
       let id = "";
@@ -3204,7 +3240,7 @@
           fetch(liveSessionUrl(), {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ updatedAt: Date.now() }),
+            body: JSON.stringify({ updatedAt: Date.now(), deviceLabel: detectDeviceLabel(), deviceScreen: deviceScreenText() }),
             keepalive: true
           }).catch(() => { /* 조용히 무시 */ });
         } catch (e) { /* 조용히 무시 */ }
@@ -3227,6 +3263,8 @@
         id: liveClientId(),
         status: "left",
         awaitingStaffDecision: false,
+        deviceLabel: detectDeviceLabel(),
+        deviceScreen: deviceScreenText(),
         updatedAt: Date.now()
       };
       try {
@@ -3287,6 +3325,8 @@
         securedPrize: ladder ? ladder.securedPrize : 0,
         finalPrize: (ladder && state.finalPrize !== null) ? Number(state.finalPrize) : null,
         awaitingStaffDecision: !!(ladder && state.waitingStaff),
+        deviceLabel: detectDeviceLabel(),
+        deviceScreen: deviceScreenText(),
         updatedAt: Date.now()
       };
       if (extra && typeof extra === "object") Object.keys(extra).forEach(k => { msg[k] = extra[k]; });
@@ -3328,7 +3368,7 @@
               fetch(liveSessionUrl(), {
                 method: "PATCH",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ id: liveClientId(), status: "left", awaitingStaffDecision: false, updatedAt: Date.now() }),
+                body: JSON.stringify({ id: liveClientId(), status: "left", awaitingStaffDecision: false, deviceLabel: detectDeviceLabel(), deviceScreen: deviceScreenText(), updatedAt: Date.now() }),
                 keepalive: true
               }).catch(() => {});
             } catch (e) { /* 조용히 무시 */ }

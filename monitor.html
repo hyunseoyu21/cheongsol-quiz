@@ -300,6 +300,27 @@
       color: #cbd5e1;
       border: 1px solid rgba(148, 163, 184, 0.35);
     }
+    /* ---------- 📱 도전자 기기 배지 (iPad · 갤럭시 탭 · iPhone · Mac …) ---------- */
+    .device-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex: 0 0 auto;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0;
+      color: #d6ecff;
+      background: rgba(125, 211, 252, 0.14);
+      border: 1px solid rgba(125, 211, 252, 0.36);
+      white-space: nowrap;
+    }
+    .device-badge .device-size {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #9cc9ea;
+    }
     .card-top-right { display: flex; align-items: center; gap: 9px; flex: 0 0 auto; }
     .meter { font-size: 12.5px; font-weight: 700; color: var(--dim); white-space: nowrap; letter-spacing: 0; }
     .meter b { color: #fff; font-size: 15px; font-weight: 800; }
@@ -1490,6 +1511,22 @@
       </div>`;
     }
 
+    // 📱 도전자 기기 배지 — index.html 이 /live 로 보내 준 deviceLabel/deviceScreen 을 그린다.
+    // 예전 세션(기기 정보 없음)은 아무것도 그리지 않는다.
+    function deviceBadgeHtml(row) {
+      const label = String(row.deviceLabel || "").trim();
+      if (!label) return "";
+      const icon = /iPad|아이패드|태블릿|탭|폰|iPhone/i.test(label)
+        ? "📱"
+        : /Mac/i.test(label)
+          ? "💻"
+          : /Windows/i.test(label)
+            ? "🖥"
+            : "❓";
+      const size = String(row.deviceScreen || "").trim();
+      return `<span class="device-badge" title="도전자 기기">${icon} ${esc(label)}${size ? `<span class="device-size">${esc(size)}</span>` : ""}</span>`;
+    }
+
     function tagsHtml(row) {
       const parts = [
         row.mode ? esc(row.mode) : "",
@@ -1525,6 +1562,7 @@
             ${stateHtml}
             <span class="state">·</span>
             <span class="nick">${esc(row.nick || "익명")}</span>
+            ${deviceBadgeHtml(row)}
           </div>
           <div class="card-top-right">
             ${meterHtml}
