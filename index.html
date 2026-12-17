@@ -3734,44 +3734,18 @@
     };
 
     // 점수 카운트업 (high 이상에서 사용, jackpot 은 펄스 효과까지)
+    // 결과 카드의 큰 글자는 paintResultHero 가 정한다(상금 모드=지급 상금, 원샷=성공/실패).
+    // high 이상에서만 숫자를 세어 올리는 연출은 상금 모드에서 쓰지 않는다.
     function countUpResultScore(target, tier, ultra) {
       const el = document.getElementById("res-payout-amount");
       if (!el) return;
-      // 💰 상금 모드: 점수 대신 최종 지급 상금을 그대로 크게 보여 준다.
       if (state.mode === "ladder") {
         el.classList.remove("counting");
         el.textContent = prizeText(Number(state.finalPrize) || 0);
         el.classList.toggle("jackpot-count", tier === "jackpot");
         if (tier === "jackpot") setTimeout(() => el.classList.remove("jackpot-count"), 2600);
-        return;
       }
-      const jackpot = tier === "jackpot";
-      const dur = ultra ? 1500 : jackpot ? 1250 : (tier === "high" ? 950 : 0);
-      el.classList.toggle("counting", tier === "high" || jackpot);
-      el.classList.toggle("jackpot-count", jackpot);
-      if (!dur) {
-        el.textContent = target.toLocaleString() + "점";
-        return;
-      }
-      const start = performance.now();
-      let last = -1;
-      el.textContent = "0점";
-      function frame(now) {
-        const p = Math.min(1, (now - start) / dur);
-        const eased = 1 - Math.pow(1 - p, 3);
-        const val = Math.round(target * eased);
-        if (val !== last) {
-          el.textContent = val.toLocaleString() + "점";
-          last = val;
-        }
-        if (p < 1) {
-          requestAnimationFrame(frame);
-        } else {
-          el.textContent = target.toLocaleString() + "점";
-          if (jackpot) setTimeout(() => el.classList.remove("jackpot-count"), 2600);
-        }
-      }
-      requestAnimationFrame(frame);
+      return;
     }
 
     function resultImpact(info) {
@@ -4781,11 +4755,13 @@
       const passed = state.correctCount > 0;
       return {
         pass: passed, complete: passed, prize: null, stageReached: 1,
-        emoji: passed ? "⭕" : "❌",
-        stampText: passed ? "⭕ 원샷 성공" : "❌ 원샷 실패",
-        payoutLabel: "⭐ 획득 점수",
-        payoutValue: `${state.score.toLocaleString()}점`,
-        summary: `${total}문제 중 ${state.correctCount}문제 정답 · 최대 ${state.maxCombo}콤보${taSuffix}`,
+        emoji: "⚡",
+        stampText: passed ? "⭕ 1문제 원샷 성공" : "❌ 1문제 원샷 실패",
+        payoutLabel: "⚡ 1문제 원샷",
+        payoutValue: passed ? "성공!" : "실패",
+        summary: passed
+          ? "1문제 원샷 정답 · 바로 다음 분께 넘기세요!"
+          : "1문제 원샷 오답 · 다음 분께 넘겨 주세요",
         detail: `${state.correctCount}/${total}`,
         stamp: passed ? "⭕ 성공! · 1문제 원샷 클리어" : "❌ 실패 · 1문제 원샷"
       };
@@ -4812,8 +4788,7 @@
       const card = document.getElementById("res-payout");
       if (card) {
         card.classList.remove("zero", "is-points", "hidden");
-        if (state.mode === "ladder" && !(Number(status.prize) > 0)) card.classList.add("zero");
-        if (state.mode !== "ladder") card.classList.add("is-points");
+        if (!status.pass) card.classList.add("zero");
       }
     }
 

@@ -1426,7 +1426,7 @@
         const finalPrize = Number(row.finalPrize) || 0;
         const scoreLine = isPrize
           ? `최종 <b>${prizeText(finalPrize)}</b> · 정답 ${row.correctCount || 0}/${row.totalQ || 0}`
-          : `최종 <b>${Number(row.score || 0).toLocaleString()}점</b> · 정답 ${row.correctCount || 0}/${row.totalQ || 0}`;
+          : `최종 <b>${(Number(row.correctCount) || 0) > 0 ? "성공" : "실패"}</b> · 정답 ${row.correctCount || 0}/${row.totalQ || 0}`;
         if (isPrize) {
           const paid = finalPrize > 0;
           return `<div class="banner done${paid ? "" : " pay-zero"}">
@@ -1444,7 +1444,7 @@
         if (row.isCorrect === true) {
           return `<div class="banner ok">
             <span class="mark">⭕ 정답!</span>
-            <span class="sub">고른 답 <b>${esc(pickedText(row))}</b> · ${Number(row.score || 0).toLocaleString()}점 · 정답 ${row.correctCount || 0}/${row.totalQ || 0}</span>
+            <span class="sub">고른 답 <b>${esc(pickedText(row))}</b> · <b>성공</b> · 정답 ${row.correctCount || 0}/${row.totalQ || 0}</span>
           </div>`;
         }
         return `<div class="banner bad">
@@ -1514,7 +1514,7 @@
       const stage = Number(row.stage) || 0;
       const meterHtml = ladder
         ? `<span class="meter">${stage}/5단계 · <b>${prizeText(row.stagePrize)}</b></span>`
-        : `<span class="meter">${idx}/${total} · <b>${Number(row.score || 0).toLocaleString()}</b>점</span>`;
+        : `<span class="meter">${idx}/${total} · <b>${Number(row.correctCount || 0)}</b>문제 정답</span>`;
       const stateHtml = meta.badge
         ? `<span class="state-badge ${meta.badge}">${esc(meta.state)}</span>`
         : `<span class="state">${esc(meta.state)}</span>`;
