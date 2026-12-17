@@ -432,6 +432,8 @@
     }
     .tags span { white-space: nowrap; }
     .tags span + span::before { content: "·"; margin-right: 6px; color: var(--dim-2); }
+    /* 기기 배지는 알약 모양이라 뒤에 점 구분자를 붙이지 않는다 */
+    .tags .device-badge + span::before { content: none; margin: 0; }
 
     .qtext {
       position: relative;
@@ -1657,13 +1659,14 @@
     }
 
     function tagsHtml(row) {
+      const device = deviceBadgeHtml(row);
       const parts = [
         row.mode ? esc(row.mode) : "",
         row.topic ? esc(row.topic) : "",
         row.level ? "Lv." + esc(row.level) : ""
       ].filter(Boolean);
-      if (!parts.length) return "";
-      return `<div class="tags">${parts.map((p) => `<span>${p}</span>`).join("")}</div>`;
+      if (!parts.length && !device) return "";
+      return `<div class="tags">${device}${parts.map((p) => `<span>${p}</span>`).join("")}</div>`;
     }
 
     function cardHtml(row, stale, inZoom) {
@@ -1691,7 +1694,6 @@
             ${stateHtml}
             <span class="state">·</span>
             <span class="nick">${esc(row.nick || "익명")}</span>
-            ${deviceBadgeHtml(row)}
           </div>
           <div class="card-top-right">
             ${meterHtml}
@@ -1699,7 +1701,7 @@
           </div>
         </div>
         ${ladder
-          ? `<div class="tags"><span class="stage-pill${row.awaitingStaffDecision ? "" : " done"}">💰 ${stage}/5단계 · ${prizeText(row.stagePrize)} 도전</span>${row.topic ? `<span>${esc(row.topic)}</span>` : ""}${row.level ? `<span>Lv.${esc(row.level)}</span>` : ""}</div>`
+          ? `<div class="tags">${deviceBadgeHtml(row)}<span class="stage-pill${row.awaitingStaffDecision ? "" : " done"}">💰 ${stage}/5단계 · ${prizeText(row.stagePrize)} 도전</span>${row.topic ? `<span>${esc(row.topic)}</span>` : ""}${row.level ? `<span>Lv.${esc(row.level)}</span>` : ""}</div>`
           : tagsHtml(row)}
         <h2 class="qtext">${esc(row.question || "(문제 정보 없음)")}</h2>
         <div class="answer ans-callout"><span class="k">미리 보는 정답</span><span class="v">${esc(answerText(row))}</span></div>
