@@ -5,11 +5,12 @@
 <title>layout check</title>
 <style>
   html, body { margin: 0; padding: 0; background: #111; }
-  #f { display: block; border: 0; }
+  body { display: flex; align-items: flex-start; justify-content: center; }
+  #f { display: block; border: 0; background: #0b0c18; }
 </style>
 </head>
 <body>
-<iframe id="f" src="../index.html"></iframe>
+<iframe id="f" title="preview"></iframe>
 <script>
   const p = new URLSearchParams(location.search);
   const f = document.getElementById('f');
