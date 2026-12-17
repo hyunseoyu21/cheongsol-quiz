@@ -326,7 +326,7 @@
     .meter b { color: #fff; font-size: 15px; font-weight: 800; }
     .card-top-right .icon-btn { width: 34px; height: 34px; }
 
-    /* ---------- 💰 5단계 상금 도전 : 단계 배지 ---------- */
+    /* ---------- 💰 4단계 상금 도전 : 단계 배지 ---------- */
     .stage-pill {
       display: inline-flex;
       align-items: center;
@@ -615,7 +615,7 @@
     }
     .empty .big { display: block; margin-bottom: 8px; font-size: 21px; font-weight: 800; letter-spacing: -0.03em; color: #fff; }
 
-    /* ---------- 🎚️ 3~5단계 난이도 부스트 ---------- */
+    /* ---------- 🎚️ 3·4단계 난이도 부스트 ---------- */
     .boostbar {
       display: flex;
       align-items: center;
@@ -660,11 +660,13 @@
     .stages-sum b { color: var(--amber); font-weight: 800; }
     .stage-cards { display: grid; grid-template-columns: 1fr; gap: 9px; margin-top: 12px; }
     @media (min-width: 780px) { .stage-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (min-width: 1200px) { .stage-cards { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+    @media (min-width: 1200px) { .stage-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
     .stage-box { border-radius: 16px; padding: 11px 12px; background: var(--card-soft); border: 1px solid var(--line); }
-    .stage-box.s5 { border-color: rgba(255, 209, 102, 0.55); background: linear-gradient(180deg, rgba(255, 209, 102, 0.13), rgba(255, 209, 102, 0.03)); }
-    .stage-box.s4 { border-color: rgba(196, 181, 253, 0.35); }
-    .stage-box.s3 { border-color: rgba(125, 211, 252, 0.3); }
+    /* 1→4단계로 갈수록 뜨겁게: 민트 → 하늘 → 보라 → 금색(마지막 단계) */
+    .stage-box.s1 { border-color: rgba(46, 196, 118, 0.28); }
+    .stage-box.s2 { border-color: rgba(125, 211, 252, 0.3); }
+    .stage-box.s3 { border-color: rgba(196, 181, 253, 0.35); }
+    .stage-box.s4 { border-color: rgba(255, 209, 102, 0.55); background: linear-gradient(180deg, rgba(255, 209, 102, 0.13), rgba(255, 209, 102, 0.03)); }
     .stage-box-head { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
     .stage-box-title { font-size: 13px; font-weight: 800; }
     .stage-box-prize { font-size: 11.5px; font-weight: 800; color: var(--amber); }
@@ -842,12 +844,12 @@
       .icon-btn { width: 44px; height: 44px; }
     }
 
-    /* 단계별 성공 명단: 패드 세로는 한 줄에 하나(이름이 잘리지 않게), 가로는 5개 한 줄 */
+    /* 단계별 성공 명단: 패드 세로는 한 줄에 하나(이름이 잘리지 않게), 가로는 4개 한 줄 */
     @media (max-width: 979px) {
       .stage-cards { grid-template-columns: 1fr; }
     }
     @media (min-width: 980px) {
-      .stage-cards { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .stage-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .stages { padding: 18px 20px; }
     }
   </style>
@@ -909,7 +911,7 @@
           <span class="pill soft hidden" id="old-chip">지난 세션 <span id="old-num">0</span></span>
         </div>
         <div class="boostbar">
-          <span class="boost-label">🎚️ 3~5단계 난이도</span>
+          <span class="boost-label">🎚️ 3·4단계 난이도</span>
           <span class="boost-group">
             <button type="button" class="boost-btn down" data-boost="-2">-2단계 다운</button>
             <button type="button" class="boost-btn down" data-boost="-1">-1단계 다운</button>
@@ -917,7 +919,7 @@
             <button type="button" class="boost-btn" data-boost="1">+1단계 업</button>
             <button type="button" class="boost-btn" data-boost="2">+2단계 업</button>
           </span>
-          <span class="boost-state" id="boost-state">1·2단계 Lv.1·Lv.2 고정 · 3~5단계 Lv.3·Lv.4·Lv.5</span>
+          <span class="boost-state" id="boost-state">1·2단계 Lv.1·Lv.2 고정 · 3단계 Lv.3 · 4단계 Lv.5</span>
         </div>
       </div>
     </header>
@@ -936,7 +938,7 @@
         </div>
         <div class="payout-bar" id="payout-bar"></div>
         <div class="stage-cards" id="stage-cards"></div>
-        <div class="stages-foot" id="stages-foot">아직 5단계 상금 도전 기록이 없어요.</div>
+        <div class="stages-foot" id="stages-foot">아직 4단계 상금 도전 기록이 없어요.</div>
       </section>
     </main>
   </div>
@@ -1257,7 +1259,7 @@
     }
 
     // =========================
-    // 🎚️ 3~5단계 난이도 부스트 (/config/difficultyBoost)
+    // 🎚️ 3·4단계 난이도 부스트 (/config/difficultyBoost)
     // =========================
     let boostValue = 0;
     let boostBusy = false;
@@ -1273,9 +1275,10 @@
     };
 
     function stageLevelsText(b) {
-      // 1·2단계는 언제나 Lv.1·Lv.2 고정, 3~5단계만 b를 더한다(최소 Lv.1, 최대 Lv.5).
-      const lv = (s) => "Lv." + Math.max(1, Math.min(5, s + (s <= 2 ? 0 : b)));
-      return `1·2단계 ${lv(1)}·${lv(2)} 고정 · 3~5단계 ${lv(3)}·${lv(4)}·${lv(5)}`;
+      // 1·2단계는 언제나 Lv.1·Lv.2 고정, 3·4단계만 b를 더한다(최소 Lv.1, 최대 Lv.5).
+      // · 4단계(마지막)는 기본이 Lv.5 라서 업을 올려도 Lv.5 그대로다.
+      const lv = (base, s) => "Lv." + Math.max(1, Math.min(5, base + (s <= 2 ? 0 : b)));
+      return `1·2단계 ${lv(1, 1)}·${lv(2, 2)} 고정 · 3단계 ${lv(3, 3)} · 4단계 ${lv(5, 4)}`;
     }
 
     function paintBoost() {
@@ -1313,7 +1316,7 @@
         });
         if (!res.ok) throw new Error("HTTP " + res.status);
         boostValue = next;
-        toast(`3~5단계 난이도 ${BOOST_NAMES[String(next)] || "기본"} · ${stageLevelsText(next)}`);
+        toast(`3·4단계 난이도 ${BOOST_NAMES[String(next)] || "기본"} · ${stageLevelsText(next)}`);
       } catch (e) {
         toast("난이도 설정을 저장하지 못했어요. 연결을 확인해 주세요.");
       } finally {
@@ -1330,12 +1333,12 @@
     // =========================
     // 📋 단계별 성공 명단 (/hof · 순위 없음)
     // =========================
-    const STAGE_PRIZES = [5, 10, 15, 20, 30];
+    const STAGE_PRIZES = [5, 10, 20, 30];        // 1~4단계 상금(만원)
     let hofRows = [];
     let hofFetchedAt = 0;
     let stageSig = "";
 
-    // 💰 5단계 상금 도전 기록만 남긴다(원샷·옛 점수 기록은 표시하지 않음).
+    // 💰 4단계 상금 도전 기록만 남긴다(원샷·옛 점수 기록은 표시하지 않음).
     function isStageRecord(row) {
       return !!row && row.mode === "상금도전" && row.prize !== null && row.prize !== undefined && row.prize !== "";
     }
@@ -1344,7 +1347,7 @@
       return idx >= 0 ? idx + 1 : 0;
     }
 
-    // 통과한 단계 수(passedStages, 0~5). 도전자 화면(index.html)과 같은 규칙으로 기존 기록도 되돌린다.
+    // 통과한 단계 수(passedStages, 0~4). 도전자 화면(index.html)과 같은 규칙으로 기존 기록도 되돌린다.
     // · 새 기록은 저장할 때 passedStages가 함께 온다.
     // · 기존 기록 호환: passedStages가 없으면 prize>0일 때 정산 단계,
     //   prize===0일 때 detail의 "❌ N단계 실패"에서 N-1을 되돌린다.
@@ -1368,12 +1371,25 @@
       return Number(inferPassedStages(row, prize)) || 0;
     }
 
-    // 기록의 최종 결과 표시(성공 명단 칩 도움말): "3단계 정산" / "4단계 탈락" / "5단계 올클리어"
+    // 명단에서 이름을 올릴 칸(1~4단계).
+    // · 기존 5단계 시절 기록(passedStages 5)은 4단계(마지막) 칸에 그대로 모은다(상금은 저장된 값 그대로).
+    // · 그 밖에는 정산한 단계(상금 기준), 상금이 없으면 마지막으로 통과한 단계.
+    function stageForListing(row) {
+      const rawPassed = Number(row && row.passedStages);
+      if (Number.isFinite(rawPassed) && rawPassed >= STAGE_PRIZES.length) return STAGE_PRIZES.length;
+      const passed = passedStagesOfRecord(row);
+      const prize = Number(row && row.prize) || 0;
+      if (prize > 0) return stageOfRecord(row) || passed;
+      return passed;
+    }
+
+    // 기록의 최종 결과 표시(성공 명단 칩 도움말): "2단계 정산" / "3단계 탈락" / "4단계 올클리어"
     function stageResultLabel(row) {
       const prize = Number(row && row.prize) || 0;
       if (prize >= STAGE_PRIZES[STAGE_PRIZES.length - 1]) return `${STAGE_PRIZES.length}단계 올클리어`;
-      if (prize > 0) return `${stageOfRecord(row)}단계 정산`;
       const passed = passedStagesOfRecord(row);
+      const wasFinal = Number(row && row.passedStages) >= STAGE_PRIZES.length;
+      if (prize > 0) return `${wasFinal ? STAGE_PRIZES.length : (stageOfRecord(row) || passed)}단계 정산`;
       return `${Math.min(passed + 1, STAGE_PRIZES.length)}단계 탈락`;
     }
 
@@ -1397,7 +1413,7 @@
     function renderStages() {
       const box = $("stage-cards");
       if (!box) return;
-      const byStage = { 1: [], 2: [], 3: [], 4: [], 5: [] };
+      const byStage = { 1: [], 2: [], 3: [], 4: [] };
       // 같은 이름은 가장 최근 기록 하나로 묶는다(hofRows는 최신순).
       const seenNames = {};
       hofRows.forEach((row) => {
@@ -1407,10 +1423,9 @@
         // 도전자당 최종 도달·정산한 단계 한 곳에만 이름을 올린다.
         // · 상금을 받았으면 정산·올클리어한 단계, 중도 탈락이면 마지막으로 통과한 단계.
         // · 어느 단계도 통과하지 못했으면(0) 어느 명단에도 넣지 않는다.
-        const passed = passedStagesOfRecord(row);
         const prize = Number(row.prize) || 0;
-        const targetStage = prize > 0 ? stageOfRecord(row) || passed : passed;
-        if (targetStage >= 1 && targetStage <= 5) {
+        const targetStage = stageForListing(row);
+        if (targetStage >= 1 && targetStage <= STAGE_PRIZES.length) {
           byStage[targetStage].push({ id: row.id, name, prize, result: stageResultLabel(row) });
         }
       });
@@ -1430,7 +1445,7 @@
             : `<span class="payout-none">아직 상금을 지급한 도전자가 없어요</span>`);
       }
 
-      box.innerHTML = [5, 4, 3, 2, 1].map((stage) => {
+      box.innerHTML = [4, 3, 2, 1].map((stage) => {
         const people = byStage[stage];
         const chips = people.length
           ? people.map((p) => {
@@ -1454,7 +1469,7 @@
       if (foot) {
         foot.textContent = hofRows.length
           ? `도전자가 최종 성공·정산한 단계 한 곳에만 기록돼요 · 1문제 원샷은 저장하지 않아요 · ${hofFetchedAt ? "최근 갱신 " + timeAgo(hofFetchedAt) : ""}`
-          : "아직 5단계 상금 도전 기록이 없어요. 도전자가 결과 화면에 들어오면 여기에 바로 쌓여요.";
+          : "아직 4단계 상금 도전 기록이 없어요. 도전자가 결과 화면에 들어오면 여기에 바로 쌓여요.";
       }
     }
 
@@ -1703,7 +1718,7 @@
       const ladder = isLadderRow(row);
       const stage = Number(row.stage) || 0;
       const meterHtml = ladder
-        ? `<span class="meter">${stage}/5단계 · <b>${prizeText(row.stagePrize)}</b></span>`
+        ? `<span class="meter">${stage}/4단계 · <b>${prizeText(row.stagePrize)}</b></span>`
         : `<span class="meter">${idx}/${total} · <b>${Number(row.correctCount || 0)}</b>문제 정답</span>`;
       const stateHtml = meta.badge
         ? `<span class="state-badge ${meta.badge}">${esc(meta.state)}</span>`
@@ -1722,7 +1737,7 @@
           </div>
         </div>
         ${ladder
-          ? `<div class="tags">${deviceBadgeHtml(row)}<span class="stage-pill${row.awaitingStaffDecision ? "" : " done"}">💰 ${stage}/5단계 · ${prizeText(row.stagePrize)} 도전</span>${row.topic ? `<span>${esc(row.topic)}</span>` : ""}${row.level ? `<span>Lv.${esc(row.level)}</span>` : ""}</div>`
+          ? `<div class="tags">${deviceBadgeHtml(row)}<span class="stage-pill${row.awaitingStaffDecision ? "" : " done"}">💰 ${stage}/4단계 · ${prizeText(row.stagePrize)} 도전</span>${row.topic ? `<span>${esc(row.topic)}</span>` : ""}${row.level ? `<span>Lv.${esc(row.level)}</span>` : ""}</div>`
           : tagsHtml(row)}
         <h2 class="qtext">${esc(row.question || "(문제 정보 없음)")}</h2>
         <div class="answer ans-callout"><span class="k">미리 보는 정답</span><span class="v">${esc(answerText(row))}</span></div>
