@@ -1234,8 +1234,9 @@
     }
 
     // 스트림이 살아 있으면 5초 안전망, 끊겼으면 500ms 폴링.
+    // Firebase keep-alive 는 30초쯤 간격이라 45초까지는 스트림이 살아 있는 것으로 본다.
     function effectivePollMs() {
-      if (SSE.ready && Date.now() - SSE.lastMsgAt < 20000) return CFG.pollMsSse;
+      if (SSE.ready && Date.now() - SSE.lastMsgAt < 45000) return CFG.pollMsSse;
       return CFG.pollMs;
     }
 
@@ -1458,6 +1459,7 @@
         const freshMap = {};
         rows.forEach((r) => { if (r && r.id) freshMap[r.id] = Object.assign({}, r); });
         liveMap = freshMap;
+        if (SSE.ready) SSE.lastMsgAt = Date.now();   // 폴링이 성공해도 '연결 살아 있음'으로 본다.
         setConn("live", SSE.ready ? "LIVE · 실시간" : "LIVE");
         renderIfChanged();
         if (zoomId) renderZoom();
