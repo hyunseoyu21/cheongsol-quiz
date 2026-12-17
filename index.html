@@ -4577,7 +4577,8 @@
     // =========================
     // 도전자가 다음 단계로 갈지는 부스 스태프가 정한다. 도전자 화면은
     // /live/{id}/staffAction 을 짧게 폴링해서 결정을 받아 다음 단계로 넘어가거나 정산한다.
-    const STAFF_POLL_MS = 650;
+    // 관제 화면에서 허락을 누르자마자 넘어가도록 짧게(450ms) 확인한다.
+    const STAFF_POLL_MS = 450;
     // 🙋 도전자가 이번 대기에서 고른 요청("next" | "stop" | null)
     let staffWaitChoice = null;
 
