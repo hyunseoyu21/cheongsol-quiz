@@ -4344,14 +4344,19 @@
       if (stage < 3 || stage > LADDER_STAGES) return false;
       const topic = state.stageTopics ? state.stageTopics[stage - 1] : null;
       const easyTopic = topic ? isEasyTopic(topic) : false;
-      const target = easyTopic ? Math.min(stageTargetLevel(stage), EASY_TOPIC_MAX_LEVEL) : stageTargetLevel(stage);
+      // 4·5단계에 쉬운 분야가 걸려 있으면 일반 분야 문제로 바꿔 버린다(방어용).
+      const easyAtHardStage = easyTopic && stage > EASY_TOPIC_MAX_LEVEL;
+      const baseLevel = stageTargetLevel(stage);
+      const target = easyTopic && !easyAtHardStage ? Math.min(baseLevel, EASY_TOPIC_MAX_LEVEL) : baseLevel;
       const current = state.questions[stage - 1];
-      if (current && current.l === target) return false;
-      const topicPool = topic ? BANK_ALL.filter(x => x.t === topic) : BANK_ALL;
-      const pool = stageSafePool(topicPool, stage);
+      if (current && current.l === target && !easyAtHardStage) return false;
       const used = new Set(state.questions.filter((x, i) => x && i !== stage - 1));
-      let pick = pickNewQuestion(pool, target, used);
-      if (!pick) pick = pickNewQuestion(stageSafePool(BANK_ALL, stage), target, used);
+      let pick = null;
+      if (!easyAtHardStage) {
+        const topicPool = topic ? BANK_ALL.filter(x => x.t === topic) : BANK_ALL;
+        pick = pickNewQuestion(stageSafePool(topicPool, stage), target, used);
+      }
+      if (!pick) pick = pickNewQuestion(stageSafePool(NORMAL_BANK, stage), target, used);
       if (!pick) return false;
       state.questions[stage - 1] = pick;
       if (state.stageTopics) state.stageTopics[stage - 1] = pick.t;
