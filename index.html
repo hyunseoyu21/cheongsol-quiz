@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="상문고등학교 청솔제 상식 오락실 — 크리스마스 아케이드 감성의 상식 퀴즈 게임 (16개 분야 · Lv.1~5 · 4단계 상금 도전)" />
+  <meta name="description" content="상문고등학교 청솔제 상식 오락실 — 크리스마스 아케이드 감성의 상식 퀴즈 게임 (16개 분야 · Lv.1~5)" />
 
   <!-- 색상 / iOS 홈 화면 앱(PWA) 설정 -->
   <meta name="theme-color" content="#0b1026" />
@@ -437,14 +437,14 @@
     .random-level-banner .rlb-text strong { color: #fde047; }
     .random-level-banner .rlb-sub { font-size: 11.5px; color: #e8e2ff; }
 
-    /* ===== 💰 4단계 상금표 (설정 화면) ===== */
+    /* ===== 💰 5단계 상금표 (설정 화면) ===== */
     .prize-ladder {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 7px;
     }
     @media (min-width: 520px) {
-      .prize-ladder { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .prize-ladder { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     }
     .prize-step {
       position: relative;
@@ -465,15 +465,17 @@
     .prize-step.ps-1 .ps-prize { color: #7ef2b0; }
     .prize-step.ps-2 { border-color: rgba(125, 211, 252, 0.55); }
     .prize-step.ps-2 .ps-prize { color: #7dd3fc; }
-    .prize-step.ps-3 { border-color: rgba(253, 186, 116, 0.6); }
-    .prize-step.ps-3 .ps-prize { color: #fdba74; }
-    .prize-step.ps-4 {
+    .prize-step.ps-3 { border-color: rgba(253, 224, 71, 0.55); }
+    .prize-step.ps-3 .ps-prize { color: #fde047; }
+    .prize-step.ps-4 { border-color: rgba(253, 186, 116, 0.6); }
+    .prize-step.ps-4 .ps-prize { color: #fdba74; }
+    .prize-step.ps-5 {
       border-color: rgba(255, 209, 102, 0.9);
       background: linear-gradient(160deg, rgba(255, 209, 102, 0.22), rgba(0, 0, 0, 0.34));
       box-shadow: 0 0 0 1px rgba(255, 209, 102, 0.25), 0 0 18px rgba(255, 209, 102, 0.22);
     }
-    .prize-step.ps-4 .ps-prize { color: #ffe074; text-shadow: 0 0 12px rgba(255, 209, 102, 0.6); }
-    .prize-step.ps-4 .ps-stage { color: #ffd166; }
+    .prize-step.ps-5 .ps-prize { color: #ffe074; text-shadow: 0 0 12px rgba(255, 209, 102, 0.6); }
+    .prize-step.ps-5 .ps-stage { color: #ffd166; }
     .prize-note {
       margin-top: 9px;
       font-size: 12px;
@@ -1004,7 +1006,7 @@
     }
     @keyframes popIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* ===== 💰 4단계 상금 도전 : 스태프 결정 대기 콜아웃 ===== */
+    /* ===== 💰 5단계 상금 도전 : 스태프 결정 대기 콜아웃 ===== */
     /* 정답을 맞힌 직후 다음 상금을 "선택하시겠습니까?" 로 크게 띄우는 카드.
        도전자는 혼자 다음 단계로 넘어갈 수 없고, 스태프가 관제 화면에서 결정한다. */
     .staff-wait {
@@ -1431,11 +1433,9 @@
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.02));
       border: 1px solid rgba(255, 255, 255, 0.09);
     }
-    /* 1→4단계로 갈수록 뜨겁게: 민트 → 하늘 → 보라 → 금색(마지막 단계) */
-    .stage-card.stage-1 { border-color: rgba(46, 196, 118, 0.3); }
-    .stage-card.stage-2 { border-color: rgba(125, 211, 252, 0.36); }
-    .stage-card.stage-3 { border-color: rgba(196, 181, 253, 0.42); }
-    .stage-card.stage-4 { border-color: rgba(255, 209, 102, 0.55); background: linear-gradient(180deg, rgba(255, 209, 102, 0.14), rgba(255, 209, 102, 0.04)); }
+    .stage-card.stage-5 { border-color: rgba(255, 209, 102, 0.55); background: linear-gradient(180deg, rgba(255, 209, 102, 0.14), rgba(255, 209, 102, 0.04)); }
+    .stage-card.stage-4 { border-color: rgba(196, 181, 253, 0.42); }
+    .stage-card.stage-3 { border-color: rgba(125, 211, 252, 0.36); }
     .stage-head { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
     .stage-title { font-family: var(--font-display); font-size: 14px; color: var(--text); }
     .stage-prize { font-family: var(--font-pixel); font-size: 12px; color: #ffe074; }
@@ -2088,8 +2088,9 @@
       .pick-tile { min-height: 76px; }
       .tile-wide { grid-column: 1 / -1; }
 
-      /* 단계별 성공 명단: 1~4단계 네 칸을 2×2로 */
-      .stage-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+      /* 단계별 성공 명단: 2열, 5단계 카드는 한 줄 전체 */
+      .stage-list { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+      .stage-card.stage-5 { grid-column: 1 / -1; }
       .stage-chip { font-size: 12px; padding: 3px 5px 3px 10px; }
       .hof-table { font-size: 12.5px; }
       .hof-table td { padding: 8px 7px; }
@@ -2125,8 +2126,8 @@
       .guide-list { gap: 5px; }
       .guide-list li, .guide-lead { font-size: 13px; line-height: 1.55; }
 
-      /* 첫 화면: 단계별 성공 명단(1~4단계 네 칸을 한 줄에) */
-      .stage-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+      /* 첫 화면: 단계별 성공 명단(2열을 넓게) */
+      .stage-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
       .stage-card { padding: 12px 14px; }
       .stage-title { font-size: 15px; }
       .stage-chip { font-size: 12.5px; padding: 3px 5px 3px 11px; }
@@ -2298,10 +2299,10 @@
           </div>
         </div>
         <div class="version-split">
-          <!-- MODE 1: 4단계 상금 도전 (스태프 관제 연동) -->
+          <!-- MODE 1: 5단계 상금 도전 (스태프 관제 연동) -->
           <button type="button" class="version-card v-ladder" id="btn-choose-ladder">
             <div class="version-top">
-              <span class="version-tag">MAIN · 4단계 상금 도전</span>
+              <span class="version-tag">MAIN · 5단계 상금 도전</span>
               <svg class="version-art" viewBox="0 0 64 64" aria-hidden="true">
                 <rect x="6" y="44" width="10" height="14" rx="2" fill="#7ef2b0"/>
                 <rect x="18" y="36" width="10" height="22" rx="2" fill="#7dd3fc"/>
@@ -2311,10 +2312,10 @@
                 <text x="47" y="14.5" text-anchor="middle" font-size="10" font-weight="700" fill="#7a4b00">₩</text>
               </svg>
             </div>
-            <h3 class="version-title">💰 4단계 상금 도전</h3>
+            <h3 class="version-title">💰 5단계 상금 도전</h3>
             <p class="version-desc">정답을 맞히면 상금이 쌓이고, <strong>스태프가 다음 단계 진행을 결정</strong>해요! 한 번 틀리면 <strong>전액 몰수 0원</strong>.</p>
             <div class="version-bullets">
-              <span class="v-pill" style="border-color:#2ec476; color:#7ef2b0;">5만 → 10만 → 20만 → 30만원</span>
+              <span class="v-pill" style="border-color:#2ec476; color:#7ef2b0;">5만 → 10만 → 15만 → 20만 → 30만원</span>
               <span class="v-pill">🎚️ 난이도 Lv.1 → Lv.5</span>
               <span class="v-pill">⏱️ 문제당 5초 제한</span>
               <span class="v-pill">📡 스태프 관제 연동</span>
@@ -2369,11 +2370,11 @@
 
         <div class="guide-rules">
           <section class="guide-card guide-card-ladder">
-            <h3 class="guide-card-title">💰 4단계 상금 도전</h3>
+            <h3 class="guide-card-title">💰 5단계 상금 도전</h3>
             <ul class="guide-list">
               <li><strong>문제당 5초 제한</strong> · 시간이 다 되면 자동 오답 처리</li>
-              <li><strong>5만 → 10만 → 20만 → 30만원</strong> · 단계별 난이도 상승</li>
-              <li>분야 <strong>최대 3개</strong> 선택 · <strong>고른 분야에서 4문제 랜덤 출제</strong></li>
+              <li><strong>5만 → 10만 → 15만 → 20만 → 30만원</strong> · 단계별 난이도 상승</li>
+              <li>분야 <strong>최대 3개</strong> 선택 · <strong>고른 분야에서 5문제 랜덤 출제</strong></li>
               <li>정답 시 스태프 확인 후 다음 단계 or 정산 · <strong>오답 시 0원 몰수</strong> (최종 단계만 명단 기록)</li>
             </ul>
           </section>
@@ -2428,7 +2429,7 @@
     <section id="screen-config" class="panel hidden">
       <div class="config-header">
         <button type="button" class="btn-ghost" id="btn-back-home">← 모드 다시 고르기</button>
-        <h2 class="config-mode-title" id="config-mode-title">💰 4단계 상금 도전 설정</h2>
+        <h2 class="config-mode-title" id="config-mode-title">💰 5단계 상금 도전 설정</h2>
       </div>
 
       <div class="config-block">
@@ -2451,7 +2452,7 @@
         <div class="topic-note" id="topic-note"></div>
       </div>
 
-      <!-- 💰 4단계 상금 도전: 상금표 -->
+      <!-- 💰 5단계 상금 도전: 상금표 -->
       <div id="ladder-only-config" class="config-block hidden">
         <div class="config-label">
           <span>💰 단계별 상금</span>
@@ -2460,12 +2461,13 @@
         <div class="prize-ladder">
           <div class="prize-step ps-1"><span class="ps-stage">1단계</span><span class="ps-prize">5만원</span><span class="ps-lv">Lv.1</span></div>
           <div class="prize-step ps-2"><span class="ps-stage">2단계</span><span class="ps-prize">10만원</span><span class="ps-lv">Lv.2</span></div>
-          <div class="prize-step ps-3"><span class="ps-stage">3단계</span><span class="ps-prize">20만원</span><span class="ps-lv">Lv.3</span></div>
-          <div class="prize-step ps-4"><span class="ps-stage">4단계</span><span class="ps-prize">30만원</span><span class="ps-lv">Lv.5</span></div>
+          <div class="prize-step ps-3"><span class="ps-stage">3단계</span><span class="ps-prize">15만원</span><span class="ps-lv">Lv.3</span></div>
+          <div class="prize-step ps-4"><span class="ps-stage">4단계</span><span class="ps-prize">20만원</span><span class="ps-lv">Lv.4</span></div>
+          <div class="prize-step ps-5"><span class="ps-stage">5단계</span><span class="ps-prize">30만원</span><span class="ps-lv">Lv.5</span></div>
         </div>
         <div class="prize-note">
-          정답을 맞히면 그 단계 상금을 확보하고 <strong>스태프가 다음 단계로 갈지, 여기서 정산할지 결정</strong>해요. 4문제를 모두 맞히면 <strong style="color:#ffd166;">30만원</strong>!<br>
-          📌 고른 분야에서 4문제가 랜덤 출제돼요 · 출제 단계와 문제는 랜덤이에요!
+          정답을 맞히면 그 단계 상금을 확보하고 <strong>스태프가 다음 단계로 갈지, 여기서 정산할지 결정</strong>해요. 5단계까지 모두 맞히면 <strong style="color:#ffd166;">30만원</strong>!<br>
+          📌 고른 분야에서 5문제가 랜덤 출제돼요 · 출제 단계와 문제는 랜덤이에요!
         </div>
       </div>
 
@@ -2497,7 +2499,7 @@
     <!-- SCREEN 3: QUIZ -->
     <section id="screen-quiz" class="panel hidden">
       <div class="quiz-topbar">
-        <span class="quiz-progress-text" id="quiz-progress-label">Q1 / 4</span>
+        <span class="quiz-progress-text" id="quiz-progress-label">Q1 / 5</span>
         <div class="quiz-score-pill">
           <span id="quiz-score-label">SCORE <strong id="quiz-score-val" style="color:var(--gold);">0</strong></span>
           <span id="quiz-prize-label" class="hidden">💰 <strong id="quiz-prize-val">5만원</strong> 도전</span>
@@ -2536,7 +2538,7 @@
         <div class="feedback-exp" id="feedback-exp"></div>
       </div>
 
-      <!-- 💰 스태프 결정 대기 (4단계 상금 도전 전용) -->
+      <!-- 💰 스태프 결정 대기 (5단계 상금 도전 전용) -->
       <div class="staff-wait hidden" id="staff-wait">
         <div class="sw-topline">STAFF DECISION</div>
         <div class="sw-secured" id="sw-secured">✅ 1단계 성공 · 5만원 확보!</div>
@@ -3072,7 +3074,7 @@
     const MAX_TOPICS = 3;
 
     // 🎬🤣🎀 드라마·예능·캐릭터는 누구나 아는 쉬운 난이도(Lv.1~3)만 모은 분야다.
-    // · 1~3단계에서만 출제하고 4단계(마지막)에서는 뽑지 않는다.
+    // · 1~3단계에서만 출제하고 4·5단계에서는 뽑지 않는다.
     // · 화면에는 따로 안내하지 않고 출제 로직에서만 조용히 지킨다.
     const EASY_ONLY_TOPICS = new Set(["drama", "variety", "character"]);
     const EASY_TOPIC_MAX_LEVEL = 3;
@@ -3087,7 +3089,7 @@
       return isEasyTopic(t) ? Math.min(lv, EASY_TOPIC_MAX_LEVEL) : lv;
     }
 
-    // 4단계에는 쉬운 분야 문제가 섞이지 않게 풀에서 걸러 낸다.
+    // 4·5단계에는 쉬운 분야 문제가 섞이지 않게 풀에서 걸러 낸다.
     function stageSafePool(pool, stage) {
       if (stage <= EASY_TOPIC_MAX_LEVEL) return pool;
       return pool.filter((q) => !isEasyTopic(q.t));
@@ -3141,15 +3143,12 @@
     }
 
     // =========================
-    // 💰 4단계 상금 도전 상금표 (만원 단위)
+    // 💰 5단계 상금 도전 상금표 (만원 단위)
     // =========================
-    // 1단계 5만원 → 2단계 10만원 → 3단계 20만원 → 4단계 30만원 (총 4문제)
-    // · 단계별 기본 난이도는 [Lv.1, Lv.2, Lv.3, Lv.5] — 마지막 단계는 최고 난이도로 낸다.
-    // · 한 문제라도 틀리면 전액 몰수(0원).
-    const LADDER_PRIZES = [5, 10, 20, 30];
-    const LADDER_STAGES = LADDER_PRIZES.length;      // 4
-    const LADDER_STAGE_LEVELS = [1, 2, 3, 5];        // 단계별 기본 난이도
-    const MAX_LEVEL = 5;                             // 문제 은행의 최고 난이도
+    // 1단계 5만원 → 2단계 10만원 → 3단계 15만원 → 4단계 20만원 → 5단계 30만원
+    // 단계 = 난이도(1단계=Lv.1 … 5단계=Lv.5). 한 문제라도 틀리면 전액 몰수(0원).
+    const LADDER_PRIZES = [5, 10, 15, 20, 30];
+    const LADDER_STAGES = LADDER_PRIZES.length;
     function prizeText(man) {
       const n = Number(man) || 0;
       return n > 0 ? `${n}만원` : "0원";
@@ -3179,14 +3178,15 @@
       pollMs: 12000,
       timeoutMs: 7000,
       topN: 10,
-      maxN: 50
+      // 실패 포함 전체 도전 이력(표)에 보여 줄 최대 건수 — 지난 기록(12/16·12/17)이 잘리지 않게 넉넉히 둔다.
+      maxN: 600
     };
 
     // =========================
     // 🎚️ 관리자 난이도 부스트 (monitor.html 이 /config/difficultyBoost 를 쓴다)
     // =========================
     // 1·2단계는 관리자 설정과 무관하게 언제나 Lv.1·Lv.2 로 고정하고,
-    // 3·4단계에만 이 값을 더한다(기본 0 / -2~-1단계 다운 / +1~+2단계 업).
+    // 3~5단계에만 이 값을 더한다(기본 0 / -2~-1단계 다운 / +1~+2단계 업).
     const BOOST = {
       path: "config/difficultyBoost",
       cacheKey: "cheongsol_boost_v1",
@@ -3214,14 +3214,11 @@
       return normalizeBoost(remoteBoost);
     }
 
-    // 단계별 목표 난이도: 1·2단계는 고정, 3·4단계만 부스트를 더한다.
-    // · 기본값 = 1단계 Lv.1 · 2단계 Lv.2 · 3단계 Lv.3 · 4단계 Lv.5
-    // · -1이면 3·4단계가 Lv.2·Lv.4, -2면 Lv.1·Lv.3, +1·+2면 4단계는 Lv.5 그대로(최소 Lv.1, 최대 Lv.5).
+    // 단계별 목표 난이도: 1·2단계는 고정, 3~5단계만 부스트를 더한다.
+    // -1이면 3·4·5단계가 Lv.2·Lv.3·Lv.4, -2이면 Lv.1·Lv.2·Lv.3이 된다(최소 Lv.1, 최대 Lv.5).
     function stageTargetLevel(stage) {
-      const idx = Math.max(0, Math.min(LADDER_STAGES - 1, stage - 1));
-      const base = LADDER_STAGE_LEVELS[idx] || MAX_LEVEL;
-      if (stage <= 2) return base;
-      return Math.max(1, Math.min(MAX_LEVEL, base + currentBoost()));
+      if (stage <= 2) return stage;
+      return Math.max(1, Math.min(LADDER_STAGES, stage + currentBoost()));
     }
 
     async function refreshDifficultyBoost() {
@@ -3383,7 +3380,7 @@
       return state.mode === "ladder" ? "상금도전" : "1문제";
     }
 
-    // 💰 4단계 상금 도전 진행 정보 (다른 모드에서는 null)
+    // 💰 5단계 상금 도전 진행 정보 (다른 모드에서는 null)
     function ladderInfo() {
       if (state.mode !== "ladder") return null;
       const stage = Math.max(1, Math.min(LADDER_STAGES, state.currentIndex + 1));
@@ -3509,7 +3506,7 @@
       playerNick: "",
       lastEntryId: null,
 
-      // 💰 4단계 상금 도전: 확보한 상금(만원) · 판이 끝난 뒤 최종 상금 · 스태프 결정 대기 여부
+      // 💰 5단계 상금 도전: 확보한 상금(만원) · 판이 끝난 뒤 최종 상금 · 스태프 결정 대기 여부
       securedPrize: 0,
       finalPrize: null,
       waitingStaff: false,
@@ -3954,7 +3951,7 @@
       if (state.mode === "ladder") {
         const p = Number(state.finalPrize) || 0;
         if (p >= LADDER_PRIZES[LADDER_STAGES - 1]) return { tier: "jackpot", ratio: 1, ultra: true };
-        if (p >= 20) return { tier: "high", ratio: 1, ultra: false };
+        if (p >= 15) return { tier: "high", ratio: 1, ultra: false };
         if (p > 0) return { tier: "mid", ratio: 1, ultra: false };
         return { tier: "low", ratio: 0, ultra: false };
       }
@@ -4120,17 +4117,17 @@
       const isOne = state.mode === "one";
       document.getElementById("config-mode-title").textContent = isOne
         ? "⚡ 1문제 원샷 오락실 설정"
-        : "💰 4단계 상금 도전 설정";
+        : "💰 5단계 상금 도전 설정";
       document.getElementById("ladder-only-config").classList.toggle("hidden", isOne);
       document.getElementById("one-fixed-block").classList.toggle("hidden", !isOne);
       document.getElementById("topic-hint").innerHTML = isOne
         ? '최대 3개 선택 · <strong style="color:#c4b5fd;">고른 분야의 Lv.1~5에서 1문제만 랜덤 출제!</strong>'
-        : '최대 3개 선택 · <strong style="color:#7ef2b0;">고른 분야에서 4문제가 출제!</strong>';
+        : '최대 3개 선택 · <strong style="color:#7ef2b0;">고른 분야에서 5문제가 출제!</strong>';
       const topicNote = document.getElementById("topic-note");
       if (topicNote) {
         topicNote.innerHTML = isOne
           ? "📌 분야는 최대 3개까지 선택할 수 있어요 · 고른 분야의 Lv.1~5에서 1문제가 랜덤 출제돼요."
-          : "📌 분야는 최대 3개까지 선택할 수 있어요 · 고른 분야에서 4문제가 랜덤 출제돼요.";
+          : "📌 분야는 최대 3개까지 선택할 수 있어요 · 고른 분야에서 5문제가 랜덤 출제돼요.";
       }
 
       // Topics
@@ -4181,7 +4178,7 @@
       startBtn.disabled = false;
       startBtn.textContent = isOne
         ? "⚡ READY! 1문제 원샷 시작 ▶"
-        : `💰 READY! 4단계 상금 도전 시작 (최대 ${prizeText(LADDER_PRIZES[LADDER_STAGES - 1])}) ▶`;
+        : `💰 READY! 5단계 상금 도전 시작 (최대 ${prizeText(LADDER_PRIZES[LADDER_STAGES - 1])}) ▶`;
     }
 
     function shuffle(arr) {
@@ -4200,7 +4197,7 @@
       playTone("start");
       stopTimer();
       clearStaffWait();
-      // 🎚️ 관리자 난이도 설정을 시작 시점에 한 번 더 확인한다(3·4단계에만 적용).
+      // 🎚️ 관리자 난이도 설정을 시작 시점에 한 번 더 확인한다(3~5단계에만 적용).
       if (state.mode === "ladder") await refreshDifficultyBoost();
       let chosen = [];
       if (state.mode === "one") {
@@ -4215,7 +4212,7 @@
         chosen.forEach(markAsked);
         saveAskedSet();
       } else {
-        // 💰 4단계 상금 도전: 1단계=Lv.1, 2단계=Lv.2, 3·4단계=관리자 난이도 반영
+        // 💰 5단계 상금 도전: 1단계=Lv.1, 2단계=Lv.2, 3~5단계=관리자 난이도 반영
         chosen = buildLadderRun();
       }
 
@@ -4247,14 +4244,13 @@
       renderQuestion();
     }
 
-    // 💰 4단계 상금 도전 문제 뽑기 (총 4문제)
-    // · 1·2단계는 Lv.1·Lv.2 고정, 3·4단계는 관리자 난이도 설정(-2~+2)을 적용한다(stageTargetLevel).
-    // · 4단계(마지막)는 기본 Lv.5 — 30만원에 걸맞은 최고 난이도로 낸다.
-    // · 4문제 모두 도전자가 고른 분야에서만 낸다(경제·금융은 골랐을 때만 나온다).
-    // · 드라마·예능·캐릭터(쉬운 분야)는 Lv.1~3만 있어 1~3단계에서만 쓰고, 4단계는 일반 분야에서 낸다.
+    // 💰 5단계 상금 도전 문제 뽑기
+    // · 1·2단계는 Lv.1·Lv.2 고정, 3~5단계는 관리자 난이도 설정(-2~+2)을 적용한다(stageTargetLevel).
+    // · 5문제 모두 도전자가 고른 분야에서만 낸다(경제·금융은 골랐을 때만 나온다).
+    // · 드라마·예능·캐릭터(쉬운 분야)는 Lv.1~3만 있어 1~3단계에서만 쓰고, 4·5단계는 일반 분야에서 낸다.
     // · 최근에 나온 문제(cheongsol_asked_v1)는 같은 분야를 연속으로 골라도 다시 나오지 않는다.
     // · 같은 분야·같은 난이도의 미출제 문제가 모두 떨어졌을 때만 그 범위의 이력을 비우고 다시 뽑는다.
-    // · 어떤 주제 조합에서도 4문제가 꽉 차고, 한 판 안에서 같은 문제가 두 번 나오지 않는다.
+    // · 어떤 주제 조합에서도 5문제가 꽉 차고, 한 판 안에서 같은 문제가 두 번 나오지 않는다.
     function buildLadderRun() {
       const picks = state.selectedTopics.slice(0, MAX_TOPICS);
       const selectedPool = picks.length ? BANK_ALL.filter(q => picks.includes(q.t)) : BANK_ALL.slice();
@@ -4264,10 +4260,10 @@
       state.runBoost = currentBoost();
 
       // 해당 단계의 목표 난이도로 뽑고, 그 난이도에 문제가 없으면 가까운 난이도로 넓힌다.
-      // · 쉬운 분야는 Lv.3 위로 넓히지 않고, 4단계에서는 풀에서 아예 빼 버린다.
+      // · 쉬운 분야는 Lv.3 위로 넓히지 않고, 4·5단계에서는 풀에서 아예 빼 버린다.
       function pickFor(pool, stage, topicKey) {
         const level = topicKey ? topicLevelFor(topicKey, stage) : stageTargetLevel(stage);
-        const ceil = topicKey && isEasyTopic(topicKey) ? EASY_TOPIC_MAX_LEVEL : MAX_LEVEL;
+        const ceil = topicKey && isEasyTopic(topicKey) ? EASY_TOPIC_MAX_LEVEL : LADDER_STAGES;
         const safePool = stageSafePool(pool, stage);
         let pick = pickNewQuestion(safePool, level, used);
         if (!pick) {
@@ -4291,7 +4287,7 @@
         state.stageTopics[stage - 1] = topic || pick.t;
       }
 
-      // 4문제 모두 도전자가 고른 분야에서 출제한다(경제·금융은 골랐을 때만 나온다).
+      // 5문제 모두 도전자가 고른 분야에서 출제한다(경제·금융은 골랐을 때만 나온다).
       const pickTopics = picks.length ? picks.slice() : Object.keys(TOPICS);
       const fairTopics = pickTopics.slice();
       const remainingStages = [];
@@ -4299,7 +4295,7 @@
 
       // 단계별 우선 분야 정하기
       // · 고른 분야를 순서대로 돌려 가며 배분하되, 쉬운 분야는 1~3단계 자리에만 넣는다.
-      // · 4단계는 일반 분야에서만 고르고, 쉬운 분야만 골랐다면 일반 12분야(경제·금융 제외)를 돌린다.
+      // · 4·5단계는 일반 분야에서만 고르고, 쉬운 분야만 골랐다면 일반 12분야(경제·금융 제외)를 돌린다.
       const hardTopics = fairTopics.filter(t => !isEasyTopic(t));
       const hardFallback = hardTopics.length ? hardTopics : NORMAL_TOPIC_KEYS.filter(t => t !== "economy");
       const rotation = shuffle(fairTopics);
@@ -4337,12 +4333,12 @@
       return run.filter(Boolean);
     }
 
-    // 3·4단계에 들어설 때 관리자 난이도가 바뀌어 있으면 그 단계 문제를 새 난이도로 교체한다.
+    // 3~5단계에 들어설 때 관리자 난이도가 바뀌어 있으면 그 단계 문제를 새 난이도로 교체한다.
     function ensureStageQuestion(stage) {
       if (stage < 3 || stage > LADDER_STAGES) return false;
       const topic = state.stageTopics ? state.stageTopics[stage - 1] : null;
       const easyTopic = topic ? isEasyTopic(topic) : false;
-      // 4단계에 쉬운 분야가 걸려 있으면 일반 분야 문제로 바꿔 버린다(방어용).
+      // 4·5단계에 쉬운 분야가 걸려 있으면 일반 분야 문제로 바꿔 버린다(방어용).
       const easyAtHardStage = easyTopic && stage > EASY_TOPIC_MAX_LEVEL;
       const baseLevel = stageTargetLevel(stage);
       const target = easyTopic && !easyAtHardStage ? Math.min(baseLevel, EASY_TOPIC_MAX_LEVEL) : baseLevel;
@@ -4424,7 +4420,7 @@
     }
 
     function renderQuestion() {
-      // 3·4단계로 들어올 때 관리자가 난이도를 바꿨다면 그 단계 문제를 새 난이도로 바꾼다.
+      // 3~5단계로 들어올 때 관리자가 난이도를 바꿨다면 그 단계 문제를 새 난이도로 바꾼다.
       if (state.mode === "ladder" && state.currentIndex + 1 >= 3) {
         ensureStageQuestion(state.currentIndex + 1);
       }
@@ -4594,7 +4590,7 @@
         topic: (TOPICS[q.t] && TOPICS[q.t].label) || q.t
       });
 
-      // 💰 4단계 상금 도전은 점수 대신 상금으로 판정한다.
+      // 💰 5단계 상금 도전은 점수 대신 상금으로 판정한다.
       if (isLadder) {
         handleLadderAnswer(isCorrect, stage, isTimeout, selectedIdx);
         requestAnimationFrame(() => {
@@ -4626,9 +4622,9 @@
     }
 
     // =========================
-    // 💰 4단계 상금 도전 판정
+    // 💰 5단계 상금 도전 판정
     // =========================
-    // 정답 & 1~3단계 → 스태프 결정 대기 / 정답 & 4단계(마지막) → 30만원 확정 / 오답 → 즉시 0원(전액 몰수)
+    // 정답 & 1~4단계 → 스태프 결정 대기 / 정답 & 5단계 → 30만원 확정 / 오답 → 즉시 0원(전액 몰수)
     function handleLadderAnswer(isCorrect, stage, isTimeout, selectedIdx) {
       const prize = LADDER_PRIZES[stage - 1];
       const fbPrize = document.getElementById("feedback-prize");
@@ -4636,10 +4632,10 @@
       if (isCorrect) {
         state.securedPrize = prize;
         if (stage >= LADDER_STAGES) {
-          // 🏆 4단계까지 모두 통과 = 최고 상금 확정
+          // 🏆 5단계까지 모두 통과 = 최고 상금 확정
           state.finalPrize = prize;
           if (fbPrize) {
-            fbPrize.textContent = `🏆 ${LADDER_STAGES}단계 완주! 최종 상금 ${prizeText(prize)} 확정`;
+            fbPrize.textContent = `🏆 5단계 완주! 최종 상금 ${prizeText(prize)} 확정`;
             fbPrize.classList.remove("hidden");
           }
           showNextBar("🎁 결과 확인하기", "결과 ▶");
@@ -4891,7 +4887,7 @@
       playSound("fanfare-mid");
       burstBanner(`GO! ${stage + 1}단계`, `💰 ${prizeText(LADDER_PRIZES[stage])} 도전`);
       state.currentIndex = stage;                   // 다음 문제 = 다음 단계
-      // 🎚️ 1·2단계 사이에 스태프가 난이도를 바꿨다면 3·4단계 진입 순간에 최신 값으로 맞춘다.
+      // 🎚️ 1·2단계 사이에 스태프가 난이도를 바꿨다면 3~5단계 진입 순간에 최신 값으로 맞춘다.
       if (stage + 1 >= 3) await refreshDifficultyBoost();
       renderQuestion();
     }
@@ -4916,7 +4912,7 @@
       const now = Date.now();
       if (now - lastAdvanceAt < 250) return;
       lastAdvanceAt = now;
-      // 💰 상금 모드의 버튼은 항상 '결과 확인하기'(오답·마지막 단계 성공)이다.
+      // 💰 상금 모드의 버튼은 항상 '결과 확인하기'(오답·5단계 성공)이다.
       // 다음 단계로 가는 것은 스태프 결정(advanceAfterStaff)만 한다.
       if (state.mode === "ladder") { finishGame(); return; }
       state.currentIndex += 1;
@@ -5036,7 +5032,7 @@
       document.getElementById("quiz-progress-bar").style.width = "100%";
       updateResultModeUI();
       // 📡 라이브 관제: 판이 끝난 것을 알린다(마지막으로 푼 문제 정보를 함께 보냄)
-      // · 예전에는 목록의 마지막 단계 문제를 보내서, 2·3단계에서 정산·탈락한 판도
+      // · 예전에는 목록의 마지막(5단계) 문제를 보내서, 2·3단계에서 정산·탈락한 판도
       //   관제 화면에 실제로 풀지 않은 다른 문제의 정답·해설이 떠 버렸다. 지금 푼 문제를 보낸다.
       const lastSolvedIndex = Math.max(0, Math.min(state.currentIndex, state.questions.length - 1));
       liveSend(livePayload("finished", null, null, lastSolvedIndex));
@@ -5064,10 +5060,10 @@
       const finalNick = state.playerNick.trim() || "도전자";
       document.getElementById("nick-saved-msg").textContent = isLadder
         ? `✅ "${finalNick}" 기록을 저장했어요`
-        : `⚡ 원샷 모드는 기록에 저장하지 않아요 · 단계 성공 명단은 4단계 상금 도전만 남겨요`;
+        : `⚡ 원샷 모드는 기록에 저장하지 않아요 · 단계 성공 명단은 5단계 상금 도전만 남겨요`;
       hideResultRank();
       if (isLadder) {
-        // 💰 4단계 상금 도전만 단계 성공 명단에 남긴다.
+        // 💰 5단계 상금 도전만 단계 성공 명단에 남긴다.
         saveHofEntry(finalNick, false, status.stampText);
       } else {
         // ⚡ 1문제 원샷은 기록에 저장하지 않는다.
@@ -5123,7 +5119,7 @@
       } catch (e) { hofLocalFallback = kept; }
     }
 
-    // 통과한 단계 수(passedStages, 0~4). 상금 도전에서 도전자가 몇 단계까지 성공했는지 보관한다.
+    // 통과한 단계 수(passedStages, 0~5). 상금 도전에서 도전자가 몇 단계까지 성공했는지 보관한다.
     // · 새 기록: 저장할 때 state.correctCount를 그대로 넣는다(성공 명단에는 이 값으로 정해진 최종 단계 한 곳에만 이름을 올림).
     // · 기존 기록 호환: passedStages가 없으면 prize>0일 때 정산 단계, prize===0일 때
     //   detail의 "❌ N단계 실패"에서 N-1을 되돌린다.
@@ -5283,7 +5279,7 @@
       const foot = document.getElementById("hof-foot");
       if (!foot) return;
       foot.textContent = SYNC.enabled
-        ? "같은 주소(hyunseoyu21.github.io/cheongsol-quiz)를 연 모든 기기가 이 명단을 함께 써요. 4단계 상금 도전에서 도전자당 최종 성공·정산한 단계 한 곳에만 이름이 올라가요. 12초마다 자동으로 새로고침돼요."
+        ? "같은 주소(hyunseoyu21.github.io/cheongsol-quiz)를 연 모든 기기가 이 명단을 함께 써요. 5단계 상금 도전에서 도전자당 최종 성공·정산한 단계 한 곳에만 이름이 올라가요. 12초마다 자동으로 새로고침돼요."
         : "이 화면은 이 기기에만 저장돼요. 여러 기기가 함께 쓰는 단계별 성공 명단은 웹앱 hyunseoyu21.github.io/cheongsol-quiz 에서 동작해요.";
     }
 
@@ -5440,7 +5436,7 @@
     }
 
     // ---------- 단계별 성공 명단 그리기 (순위 없음) ----------
-    // 💰 4단계 상금 도전 기록만 남긴다. 1문제 원샷·옛 점수 기록은 화면에 보이지 않는다.
+    // 💰 5단계 상금 도전 기록만 남긴다. 1문제 원샷·옛 점수 기록은 화면에 보이지 않는다.
     function isStageRecord(row) {
       if (!row || row.mode !== "상금도전") return false;
       return row.prize !== null && row.prize !== undefined;
@@ -5452,25 +5448,12 @@
       return idx >= 0 ? idx + 1 : 0;
     }
 
-    // 명단에서 이름을 올릴 칸(1~4단계).
-    // · 기존 5단계 시절 기록(passedStages 5)은 4단계(마지막) 칸에 그대로 모은다(상금은 저장된 값 그대로).
-    // · 그 밖에는 정산한 단계(상금 기준), 상금이 없으면 마지막으로 통과한 단계.
-    function stageForListing(row) {
-      const rawPassed = Number(row && row.passedStages);
-      if (Number.isFinite(rawPassed) && rawPassed >= LADDER_STAGES) return LADDER_STAGES;
-      const passed = passedStagesOfRecord(row);
-      const prize = paidAmountOfRow(row);
-      if (prize > 0) return stageOfRecord(row) || passed;
-      return passed;
-    }
-
-    // 기록의 최종 결과 표시(성공 명단 칩 도움말): "2단계 정산" / "3단계 탈락" / "4단계 올클리어"
+    // 기록의 최종 결과 표시(성공 명단 칩 도움말): "3단계 정산" / "4단계 탈락" / "5단계 올클리어"
     function stageResultLabel(row) {
       const prize = Number(row && row.prize) || 0;
       if (prize >= LADDER_PRIZES[LADDER_STAGES - 1]) return `${LADDER_STAGES}단계 올클리어`;
+      if (prize > 0) return `${stageOfRecord(row)}단계 정산`;
       const passed = passedStagesOfRecord(row);
-      const wasFinal = Number(row && row.passedStages) >= LADDER_STAGES;
-      if (prize > 0) return `${wasFinal ? LADDER_STAGES : (stageOfRecord(row) || passed)}단계 정산`;
       return `${Math.min(passed + 1, LADDER_STAGES)}단계 탈락`;
     }
 
@@ -5491,7 +5474,7 @@
 
       updateHofMoreButton(all.length);
 
-      const byStage = { 1: [], 2: [], 3: [], 4: [] };
+      const byStage = { 1: [], 2: [], 3: [], 4: [], 5: [] };
       // 같은 이름은 가장 최근 기록 하나로 묶는다.
       const seenNames = {};
       all.forEach((row) => {
@@ -5501,8 +5484,9 @@
         // 도전자당 최종 도달·정산한 단계 한 곳에만 이름을 올린다.
         // · 상금을 받았으면 정산·올클리어한 단계, 중도 탈락이면 마지막으로 통과한 단계.
         // · 어느 단계도 통과하지 못했으면(0) 어느 명단에도 넣지 않는다.
+        const passed = passedStagesOfRecord(row);
         const prize = paidAmountOfRow(row);
-        const targetStage = stageForListing(row);
+        const targetStage = prize > 0 ? stageOfRecord(row) || passed : passed;
         if (targetStage >= 1 && targetStage <= LADDER_STAGES) {
           byStage[targetStage].push({ name: name, prize: prize, result: stageResultLabel(row) });
         }
@@ -5531,12 +5515,12 @@
       }
 
       if (!all.length) {
-        list.innerHTML = `<div class="stage-blank">아직 단계 도전 기록이 없어요.<br>4단계 상금 도전의 첫 성공자가 되어 보세요!</div>`;
+        list.innerHTML = `<div class="stage-blank">아직 단계 도전 기록이 없어요.<br>5단계 상금 도전의 첫 성공자가 되어 보세요!</div>`;
         renderHofHistory(all);
         return;
       }
 
-      list.innerHTML = [4, 3, 2, 1].map((stage) => {
+      list.innerHTML = [5, 4, 3, 2, 1].map((stage) => {
         const people = byStage[stage] || [];
         const chips = people.length
           ? people.map((p) => {
@@ -5995,7 +5979,7 @@
       }
 
       // 홈/결과 화면에선 단계별 성공 명단을 갱신하고, 다른 화면에서도 미전송 기록은 재시도한다.
-      // 🎚️ 관리자 난이도 설정도 같은 주기로 확인해 3·4단계에 반영한다.
+      // 🎚️ 관리자 난이도 설정도 같은 주기로 확인해 3~5단계에 반영한다.
       if (SYNC.enabled) {
         setInterval(() => {
           if (document.hidden) return;
