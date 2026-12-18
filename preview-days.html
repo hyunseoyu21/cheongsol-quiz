@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>관제 날짜별 보기 폭 미리보기(임시)</title>
+  <style>
+    html, body { margin: 0; padding: 0; background: #000; color: #8d8f9c; font-family: system-ui, sans-serif; }
+    figure { margin: 0; padding: 8px 0 0; }
+    figcaption { font-size: 12px; font-weight: 700; padding: 4px 10px 6px; }
+    iframe { display: block; border: 0; background: #08090c; }
+    .row { display: flex; gap: 14px; align-items: flex-start; padding: 0 8px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <script>
+    try { sessionStorage.setItem('cheongsol_monitor_unlocked', '1'); } catch (e) {}
+  </script>
+  <div class="row">
+    <figure data-w="390" data-h="844">
+      <figcaption>모바일 390×844 — 12/17 선택</figcaption>
+      <iframe id="pv-m" src="monitor.html?pv=m" width="390" height="844"></iframe>
+    </figure>
+    <figure data-w="768" data-h="1024">
+      <figcaption>태블릿 768×1024 — 12/17 선택</figcaption>
+      <iframe id="pv-t" src="monitor.html?pv=t" width="768" height="1024"></iframe>
+    </figure>
+    <figure data-w="1024" data-h="768">
+      <figcaption>패드 1024×768 — 12/17 선택</figcaption>
+      <iframe id="pv-p" src="monitor.html?pv=p" width="1024" height="768"></iframe>
+    </figure>
+  </div>
+  <script>
+    setTimeout(function () {
+      document.querySelectorAll('iframe').forEach(function (f) {
+        try {
+          var doc = f.contentDocument;
+          var chip = doc && doc.querySelector('[data-sumdate="2026-12-17"]');
+          if (chip) chip.click();
+        } catch (e) {}
+      });
+    }, 1800);
+  </script>
+</body>
+</html>
