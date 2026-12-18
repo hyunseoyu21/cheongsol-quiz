@@ -5558,8 +5558,14 @@
       }
       const body = rows.map((row) => {
         const s = stageOfRecord(row);
-        const detail = row.detail || (s > 0 ? `⭕ ${s}단계 성공` : "❌ 실패");
-        const detailCls = s > 0 ? " hof-detail-pass" : /^❌/.test(detail) ? " hof-detail-fail" : "";
+        // 🏆 최고 상금(30만원)을 받은 판은 5단계 올클리어로 표기한다.
+        // · 4단계 체제였던 12/17 오후 기록(passedStages 4 · 30만원)도 지금 상금표 기준으로는 올클리어라서,
+        //   명단의 5단계 칸과 같은 말로 맞춘다(지급 상금은 저장된 값 그대로).
+        const topClear = paidAmountOfRow(row) >= LADDER_PRIZES[LADDER_STAGES - 1];
+        const detail = topClear
+          ? `🏆 ${LADDER_STAGES}단계 올클리어`
+          : (row.detail || (s > 0 ? `⭕ ${s}단계 성공` : "❌ 실패"));
+        const detailCls = s > 0 || topClear ? " hof-detail-pass" : /^❌/.test(detail) ? " hof-detail-fail" : "";
         const paidRow = paidAmountOfRow(row) > 0;
         const prizeCell = paidRow
           ? `<span class="hof-prize won">💰 ${prizeText(row.prize)} 지급</span>`
