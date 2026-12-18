@@ -3245,6 +3245,85 @@
     }
 
     // =========================
+    // 🔐 스태프 허락 모드 (monitor.html 이 /config/approvalRequired 를 쓴다)
+    // =========================
+    // · 값이 true(또는 없음/null)이면 기존처럼 도전자가 고른 다음 단계·정산을 스태프가 허락한다.
+    // · 값이 false(허락 모드 OFF)이면 도전자가 고르는 즉시 다음 단계로 가거나 정산한다.
+    // · SYNC.enabled 가 false 인 미니앱 빌드는 스태프가 없으므로 항상 즉시 진행(허락 없음)이다.
+    const APPROVAL = {
+      path: "config/approvalRequired",
+      cacheKey: "cheongsol_approval_v1",
+      timeoutMs: 1600
+    };
+    let remoteApproval = (() => {
+      try {
+        const v = localStorage.getItem(APPROVAL.cacheKey);
+        return v === "false" ? false : true;
+      } catch (e) { return true; }
+    })();
+    let approvalSyncTask = null;
+
+    // true/false 가 아닌 값은 모두 기본값(true · 허락 모드 ON)으로 본다.
+    function normalizeApproval(v) {
+      return v === false || v === "false" ? false : true;
+    }
+
+    // 지금 허락 모드가 켜져 있는지 (미니앱 빌드는 스태프가 없어 허락 없이 진행)
+    function approvalRequired() {
+      if (!SYNC.enabled) return false;
+      return remoteApproval !== false;
+    }
+
+    async function refreshApprovalRequired() {
+      if (!SYNC.enabled) return false;
+      if (approvalSyncTask) return approvalSyncTask;
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), APPROVAL.timeoutMs);
+      approvalSyncTask = (async () => {
+        try {
+          const res = await fetch(`${SYNC.base}/${APPROVAL.path}.json?t=${Date.now()}`, { cache: "no-store", signal: ctrl.signal });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          const next = normalizeApproval(data && typeof data === "object" ? data.required : data);
+          const changed = next !== remoteApproval;
+          remoteApproval = next;
+          try { localStorage.setItem(APPROVAL.cacheKey, String(remoteApproval)); } catch (e) {}
+          if (changed) paintApprovalWaitUi();
+          return remoteApproval;
+        } catch (e) {
+          return remoteApproval;
+        } finally {
+          clearTimeout(timer);
+          approvalSyncTask = null;
+        }
+      })();
+      return approvalSyncTask;
+    }
+
+    // 🔐 허락 모드가 바뀌었을 때 대기 카드(staff-wait) 문구를 실제 동작에 맞게 바꾼다.
+    //    이미 고른 쪽이 있는데 허락 모드가 OFF로 바뀌면 그 선택을 바로 진행한다.
+    function paintApprovalWaitUi() {
+      if (!state.waitingStaff || !SYNC.enabled) return;
+      const needsApproval = approvalRequired();
+      const sub = document.getElementById("sw-sub");
+      const stage = Math.min(state.currentIndex + 1, LADDER_STAGES);
+      const prize = LADDER_PRIZES[stage - 1];
+      const nextPrize = LADDER_PRIZES[stage];
+      if (!needsApproval) {
+        if (staffWaitChoice === "next" || staffWaitChoice === "stop") {
+          if (staffWaitChoice === "next" && stage < LADDER_STAGES) advanceAfterStaff(stage);
+          else settleAfterStaff(stage);
+          return;
+        }
+        if (sub) sub.innerHTML = '틀리면 <b>0원!</b> 원하는 쪽을 고르면 <b>바로 진행돼요!</b>';
+        setSwLive(`🔓 허락 모드 OFF · 원하는 쪽을 누르면 바로 진행돼요 (${stage + 1}단계 · ${prizeText(nextPrize)})`);
+      } else if (!staffWaitChoice) {
+        if (sub) sub.innerHTML = '틀리면 <b>0원!</b> 스태프에게 선택을 알려주세요 · <b>스태프 결정 대기 중…</b>';
+        setSwLive(`스태프 관제 화면에서 결정을 기다리는 중… (${stage + 1}단계 · ${prizeText(nextPrize)})`);
+      }
+    }
+
+    // =========================
     // 📡 부스 스태프 라이브 관제 전송 (monitor.html 이 읽는다)
     // =========================
     // · 퀴즈 화면은 절대 기다리지 않는다. 전송은 fire-and-forget(응답 안 기다림, 실패해도 무시).
@@ -4198,7 +4277,11 @@
       stopTimer();
       clearStaffWait();
       // 🎚️ 관리자 난이도 설정을 시작 시점에 한 번 더 확인한다(3~5단계에만 적용).
-      if (state.mode === "ladder") await refreshDifficultyBoost();
+      // 🔐 스태프 허락 모드도 함께 확인한다(끄면 도전자 선택 즉시 진행).
+      if (state.mode === "ladder") {
+        await refreshDifficultyBoost();
+        await refreshApprovalRequired();
+      }
       let chosen = [];
       if (state.mode === "one") {
         // ⚡ 1문제 원샷: 고른 분야에 있는 난이도 중 하나를 골라 아직 안 나온 문제를 뽑는다.
@@ -4723,7 +4806,10 @@
       document.getElementById("sw-secured").textContent = `✅ ${stage}단계 성공 · ${prizeText(prize)} 확보!`;
       document.getElementById("sw-big").textContent = `🔥 ${prizeText(nextPrize)}`;
       document.getElementById("sw-question").textContent = "선택하시겠습니까?";
-      document.getElementById("sw-sub").innerHTML = '틀리면 <b>0원!</b> 스태프에게 선택을 알려주세요 · <b>스태프 결정 대기 중…</b>';
+      const needsApproval = approvalRequired();
+      document.getElementById("sw-sub").innerHTML = needsApproval
+        ? '틀리면 <b>0원!</b> 스태프에게 선택을 알려주세요 · <b>스태프 결정 대기 중…</b>'
+        : '틀리면 <b>0원!</b> 원하는 쪽을 고르면 <b>바로 진행돼요!</b>';
 
       // 🙋 도전자가 직접 '다음 단계 / 정산'을 골라 스태프에게 요청한다(미니앱은 누르면 바로 진행).
       staffWaitChoice = null;
@@ -4751,7 +4837,9 @@
       fxConfetti({ count: 34, power: 1.05, y: 0.34 });
 
       if (SYNC.enabled) {
-        setSwLive(`스태프 관제 화면에서 결정을 기다리는 중… (${nextStage}단계 · ${prizeText(nextPrize)})`);
+        setSwLive(needsApproval
+          ? `스태프 관제 화면에서 결정을 기다리는 중… (${nextStage}단계 · ${prizeText(nextPrize)})`
+          : `🔓 허락 모드 OFF · 원하는 쪽을 누르면 바로 진행돼요 (${nextStage}단계 · ${prizeText(nextPrize)})`);
         // 📡 PATCH: 스태프가 쓴 staffAction 을 덮어쓰지 않도록 부분 갱신한다.
         liveSend(livePayload("answered", pickedIndex, true, state.currentIndex, {
           stage: stage,
@@ -4776,6 +4864,22 @@
 
       // 오프라인(미니앱) 빌드는 스태프가 없으므로 누르는 즉시 진행한다.
       if (!SYNC.enabled) {
+        if (choice === "next") advanceAfterStaff(stage);
+        else settleAfterStaff(stage);
+        return;
+      }
+
+      // 🔓 허락 모드 OFF: 스태프 허락을 기다리지 않고 누르는 즉시 진행·정산한다.
+      if (!approvalRequired()) {
+        if (staffWaitChoice === choice) return;
+        staffWaitChoice = choice;
+        // 📡 관제 화면에는 어떤 쪽을 골랐는지 알려 둔다(스태프가 강제로 결정할 수도 있다).
+        liveSend({
+          id: liveClientId(),
+          playerChoice: choice,
+          playerChoiceAt: Date.now(),
+          updatedAt: Date.now()
+        }, { patch: true });
         if (choice === "next") advanceAfterStaff(stage);
         else settleAfterStaff(stage);
         return;
@@ -4868,7 +4972,9 @@
         ? (actStage === stage + 1 || actStage === stage)
         : action === "stop" ? (actStage === stage || actStage === 0) : false;
       if (!fresh) {
-        setSwLive("이전 결정은 무시했어요 · 스태프 결정 대기 중…");
+        setSwLive(approvalRequired()
+          ? "이전 결정은 무시했어요 · 스태프 결정 대기 중…"
+          : "이전 결정은 무시했어요 · 원하는 쪽을 누르면 바로 진행돼요");
         return false;
       }
       if (!matches) return false;
@@ -5986,6 +6092,7 @@
 
       // 홈/결과 화면에선 단계별 성공 명단을 갱신하고, 다른 화면에서도 미전송 기록은 재시도한다.
       // 🎚️ 관리자 난이도 설정도 같은 주기로 확인해 3~5단계에 반영한다.
+      // 🔐 스태프 허락 모드는 대기 중에도 확인해 문구·동작을 최신으로 유지한다.
       if (SYNC.enabled) {
         setInterval(() => {
           if (document.hidden) return;
@@ -5994,11 +6101,12 @@
           const rankVisible = [home, result].some(el => el && !el.classList.contains("hidden"));
           if (rankVisible || loadLocalHof().some(r => r.pending)) refreshHof({ quiet: true });
           if (!state.waitingStaff) refreshDifficultyBoost();
+          refreshApprovalRequired();
         }, SYNC.pollMs);
 
-        window.addEventListener("online", () => refreshHof({ quiet: true }));
+        window.addEventListener("online", () => { refreshHof({ quiet: true }); refreshApprovalRequired(); });
         document.addEventListener("visibilitychange", () => {
-          if (!document.hidden) refreshHof({ quiet: true });
+          if (!document.hidden) { refreshHof({ quiet: true }); refreshApprovalRequired(); }
         });
       }
     }
@@ -6007,6 +6115,7 @@
     initHofUi();
     refreshHof();
     refreshDifficultyBoost();
+    refreshApprovalRequired();
     paintCredit();
   </script>
 </body>

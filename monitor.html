@@ -645,6 +645,67 @@
     .boost-btn:disabled { opacity: 0.55; }
     .boost-state { font-size: 11.5px; color: var(--dim-2); font-weight: 600; }
 
+    /* ---------- 🔐 허락 모드 토글 (/config/approvalRequired) ---------- */
+    .approvalbar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 11px;
+      padding-top: 11px;
+      border-top: 1px solid var(--line);
+    }
+    .approval-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      padding: 7px 16px 7px 8px;
+      border-radius: 999px;
+      border: 1.5px solid var(--line-strong);
+      background: rgba(255, 255, 255, 0.04);
+      color: #fff;
+      text-align: left;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+    }
+    .approval-toggle:active { transform: scale(0.97); }
+    .approval-toggle:disabled { opacity: 0.6; }
+    .approval-knob {
+      position: relative;
+      flex: 0 0 auto;
+      width: 46px;
+      height: 26px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      transition: background 0.14s ease;
+    }
+    .approval-knob::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+      transition: transform 0.16s ease;
+    }
+    .approval-text { display: flex; flex-direction: column; gap: 1px; line-height: 1.2; }
+    .approval-main { font-size: 13.5px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; }
+    .approval-sub { font-size: 11.5px; font-weight: 600; color: var(--dim); white-space: nowrap; }
+    .approval-toggle.on { background: rgba(30, 215, 96, 0.16); border-color: var(--mint); }
+    .approval-toggle.on .approval-knob { background: var(--mint); }
+    .approval-toggle.on .approval-knob::after { transform: translateX(20px); }
+    .approval-toggle.on .approval-main { color: #9af2ba; }
+    .approval-toggle.on .approval-sub { color: #7fda9e; }
+    .approval-toggle.off { background: rgba(242, 139, 130, 0.16); border-color: var(--coral); }
+    .approval-toggle.off .approval-knob { background: var(--coral); }
+    .approval-toggle.off .approval-main { color: #ffb8b1; }
+    .approval-toggle.off .approval-sub { color: #f2a9a2; }
+    .approval-hint { font-size: 11.5px; font-weight: 600; color: var(--dim-2); }
+
     /* ---------- 📋 단계별 성공 명단 ---------- */
     .stages {
       margin-top: 18px;
@@ -943,6 +1004,11 @@
       .boost-btn { min-height: 44px; font-size: 13px; padding: 9px 13px; }
       .boost-label { font-size: 12.5px; }
       .boost-state { flex: 1 1 100%; font-size: 12px; }
+      .approvalbar { gap: 9px 12px; }
+      .approval-toggle { min-height: 52px; padding: 8px 19px 8px 9px; gap: 11px; }
+      .approval-main { font-size: 14.5px; }
+      .approval-sub { font-size: 12px; }
+      .approval-hint { flex: 1 1 100%; font-size: 12px; }
       main { padding: 16px 18px calc(34px + env(safe-area-inset-bottom)); }
       .stages { padding: 16px 18px; }
       .staff-btn { min-height: 54px; }
@@ -1014,6 +1080,16 @@
           <span class="pill alert hidden" id="wait-chip">🎬 스태프 결정 대기 <span id="wait-num">0</span></span>
           <span class="sep" id="updated-text"></span>
           <span class="pill soft hidden" id="old-chip">지난 세션 <span id="old-num">0</span></span>
+        </div>
+        <div class="approvalbar">
+          <button type="button" class="approval-toggle on" id="btn-approval" role="switch" aria-checked="true" title="허락 모드 켜기/끄기">
+            <span class="approval-knob" aria-hidden="true"></span>
+            <span class="approval-text">
+              <span class="approval-main" id="approval-main">🔐 허락 모드 ON</span>
+              <span class="approval-sub" id="approval-sub">스태프 허락 후 진행</span>
+            </span>
+          </button>
+          <span class="approval-hint" id="approval-hint">정답 뒤 다음 단계·정산은 스태프가 허락해야 진행돼요</span>
         </div>
         <div class="boostbar">
           <span class="boost-label">🎚️ 3~5단계 난이도</span>
@@ -1103,6 +1179,7 @@
       livePath: "live",
       hofPath: "hof",
       boostPath: "config/difficultyBoost",
+      approvalPath: "config/approvalRequired",
       // /hof(단계별 성공 명단)는 라이브 카드보다 느긋하게 확인한다.
       hofPollMs: 2500,
       pin: "1219",
@@ -1466,6 +1543,69 @@
     });
 
     // =========================
+    // 🔐 허락 모드 (/config/approvalRequired)
+    // =========================
+    // true(기본) = 스태프가 허락해야 다음 단계·정산으로 진행 / false = 도전자가 고르는 즉시 진행
+    let approvalRequired = true;
+    let approvalBusy = false;
+
+    function paintApproval() {
+      const btn = $("btn-approval");
+      if (!btn) return;
+      const main = $("approval-main");
+      const sub = $("approval-sub");
+      const hint = $("approval-hint");
+      btn.classList.toggle("on", approvalRequired);
+      btn.classList.toggle("off", !approvalRequired);
+      btn.setAttribute("aria-checked", approvalRequired ? "true" : "false");
+      btn.disabled = approvalBusy;
+      if (main) main.textContent = approvalRequired ? "🔐 허락 모드 ON" : "🔓 허락 모드 OFF";
+      if (sub) sub.textContent = approvalRequired ? "스태프 허락 후 진행" : "도전자 선택 즉시 진행";
+      if (hint) hint.textContent = approvalRequired
+        ? "정답 뒤 다음 단계·정산은 스태프가 허락해야 진행돼요"
+        : "도전자가 고른 쪽으로 스태프 허락 없이 바로 진행돼요";
+    }
+
+    async function loadApproval() {
+      try {
+        const res = await fetch(`${CFG.base}/${CFG.approvalPath}.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        // 값이 없거나 null 이면 기본값 true(허락 모드 ON)
+        approvalRequired = !(data === false || data === "false");
+        paintApproval();
+      } catch (e) { paintApproval(); }
+    }
+
+    async function setApproval(next) {
+      if (approvalBusy) return;
+      approvalBusy = true;
+      approvalRequired = !!next;          // 낙관적 반영: 버튼이 바로 바뀐 모습으로 바뀐다.
+      paintApproval();
+      try {
+        const res = await fetch(`${CFG.base}/${CFG.approvalPath}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(approvalRequired)
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        toast(approvalRequired
+          ? "🔐 허락 모드 ON · 스태프 허락 후 진행"
+          : "🔓 허락 모드 OFF · 도전자 선택 즉시 진행");
+      } catch (e) {
+        approvalRequired = !approvalRequired;   // 저장 실패 시 되돌린다
+        toast("허락 모드 설정을 저장하지 못했어요. 연결을 확인해 주세요.");
+      } finally {
+        approvalBusy = false;
+        paintApproval();
+        loadApproval();
+      }
+    }
+
+    const approvalBtn = $("btn-approval");
+    if (approvalBtn) approvalBtn.addEventListener("click", () => setApproval(!approvalRequired));
+
+    // =========================
     // 📋 단계별 성공 명단 (/hof · 순위 없음)
     // =========================
     const STAGE_PRIZES = [5, 10, 15, 20, 30];
@@ -1632,6 +1772,7 @@
             renderStages();
           }
           loadBoost();
+          loadApproval();
         }
       } catch (e) {
         setConn("err", "연결 실패 · 재시도 중");
@@ -2563,9 +2704,11 @@
     (function boot() {
       paintPauseBtn();
       paintBoost();
+      paintApproval();
       renderStages();
       renderSummary();
       loadBoost();
+      loadApproval();
       let unlocked = false;
       try { unlocked = sessionStorage.getItem(SS_PIN) === "1"; } catch (e) { unlocked = false; }
       paintPin();
