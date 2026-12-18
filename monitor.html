@@ -692,9 +692,10 @@
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
       transition: transform 0.16s ease;
     }
-    .approval-text { display: flex; flex-direction: column; gap: 1px; line-height: 1.2; }
-    .approval-main { font-size: 13.5px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; }
-    .approval-sub { font-size: 11.5px; font-weight: 600; color: var(--dim); white-space: nowrap; }
+    .approval-text { display: flex; flex-direction: column; gap: 3px; line-height: 1.2; }
+    .approval-main { display: inline-flex; align-items: center; gap: 5px; font-size: 13.5px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; line-height: 1.25; }
+    .approval-emoji { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; font-size: 13px; line-height: 1; flex: 0 0 auto; }
+    .approval-sub { font-size: 11.5px; font-weight: 600; color: var(--dim); white-space: nowrap; line-height: 1.25; }
     .approval-toggle.on { background: rgba(30, 215, 96, 0.16); border-color: var(--mint); }
     .approval-toggle.on .approval-knob { background: var(--mint); }
     .approval-toggle.on .approval-knob::after { transform: translateX(20px); }
@@ -1085,7 +1086,7 @@
           <button type="button" class="approval-toggle on" id="btn-approval" role="switch" aria-checked="true" title="허락 모드 켜기/끄기">
             <span class="approval-knob" aria-hidden="true"></span>
             <span class="approval-text">
-              <span class="approval-main" id="approval-main">🔐 허락 모드 ON</span>
+              <span class="approval-main"><span class="approval-emoji" id="approval-emoji" aria-hidden="true">🔐</span><span id="approval-main-text">허락 모드 ON</span></span>
               <span class="approval-sub" id="approval-sub">스태프 허락 후 진행</span>
             </span>
           </button>
@@ -1552,14 +1553,16 @@
     function paintApproval() {
       const btn = $("btn-approval");
       if (!btn) return;
-      const main = $("approval-main");
+      const emoji = $("approval-emoji");
+      const mainText = $("approval-main-text");
       const sub = $("approval-sub");
       const hint = $("approval-hint");
       btn.classList.toggle("on", approvalRequired);
       btn.classList.toggle("off", !approvalRequired);
       btn.setAttribute("aria-checked", approvalRequired ? "true" : "false");
       btn.disabled = approvalBusy;
-      if (main) main.textContent = approvalRequired ? "🔐 허락 모드 ON" : "🔓 허락 모드 OFF";
+      if (emoji) emoji.textContent = approvalRequired ? "🔐" : "🔓";
+      if (mainText) mainText.textContent = approvalRequired ? "허락 모드 ON" : "허락 모드 OFF";
       if (sub) sub.textContent = approvalRequired ? "스태프 허락 후 진행" : "도전자 선택 즉시 진행";
       if (hint) hint.textContent = approvalRequired
         ? "정답 뒤 다음 단계·정산은 스태프가 허락해야 진행돼요"
